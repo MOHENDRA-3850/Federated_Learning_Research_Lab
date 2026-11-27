@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.pt
+!experiments/prototype_checkpoint.pt
+!experiments/prototype_instrumented_checkpoint.pt

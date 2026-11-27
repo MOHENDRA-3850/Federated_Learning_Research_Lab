@@ -1,0 +1,462 @@
+"""Experiment lifecycle, background execution, pagination, reproduction, and deletion service."""
+
+import hashlib
+import json
+import sys
+import threading
+import time
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import numpy as np
+import torch
+from fastapi import HTTPException
+from torch.utils.data import DataLoader
+
+from datasets.download import load_synthetic_splits
+from datasets.partitioning import build_federated_partitions, compute_class_histogram
+from implementation.common.data import SyntheticDomainDataset
+from implementation.common.models import build_model
+from implementation.common.utils import get_device, save_checkpoint, save_json, set_seed
+from simulation.client import FedAvgClient
+from simulation.communication import CommunicationTracker
+from simulation.evaluation import evaluate_classifier
+from simulation.server import FedAvgServer
+from simulation.simulator import extract_client_representations
+from visualization.matrices import compute_scientific_matrices as compute_matrix_bundle
+from website.backend.config import EXP_DIR, RESULTS_DIR, safe_resolve
+from website.backend.database import (
+    create_experiment_record,
+    delete_experiment_record,
+    get_experiment_record,
+    log_experiment,
+    update_experiment_record,
+)
+from website.backend.schemas import SimulationRequest
+
+_sim_lock = threading.Lock()
+_sim_stop_event = threading.Event()
+_sim_thread: Optional[threading.Thread] = None
+_sim_state: Dict[str, Any] = {
+    "status": "idle",
+    "experiment_id": None,
+    "current_round": 0,
+    "total_rounds": 0,
+    "active_clients": 0,
+    "progress_pct": 0.0,
+    "message": "Ready to launch simulation.",
+    "config": None,
+    "history": [],
+    "error": None,
+    "result_file": None,
+}
+
+
+def list_experiment_files() -> List[Path]:
+    if not RESULTS_DIR.exists():
+        return []
+    return sorted(RESULTS_DIR.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+
+
+def list_experiments(
+    search: str = "",
+    algorithm: str = "",
+    partition: str = "",
+    sort_by: str = "newest",
+    page: int = 1,
+    page_size: int = 25,
+) -> Dict[str, Any]:
+    rows: List[Dict[str, Any]] = []
+    for p in list_experiment_files():
+        if p.name in {"domain_shift_investigation.json"}:
+            continue
+        try:
+            with open(p, "r", encoding="utf-8") as f:
+                d = json.load(f)
+            if "history" not in d:
+                continue
+            hist = d.get("history", [])
+            last = hist[-1] if hist else {}
+            cfg = d.get("config", {})
+            algo = cfg.get("algorithm", "FedAvg")
+            part = d.get("partition_type", cfg.get("partition", "unknown"))
+            name = d.get("experiment_name", p.stem)
+            if search and search.lower() not in name.lower() and search.lower() not in p.stem.lower():
+                continue
+            if algorithm and algorithm.lower() != algo.lower():
+                continue
+            if partition and partition.lower() not in part.lower():
+                continue
+
+            rows.append(
+                {
+                    "experiment_id": p.stem,
+                    "filename": p.name,
+                    "experiment_name": name,
+                    "algorithm": algo,
+                    "dataset": cfg.get("dataset", "SyntheticDomainDataset"),
+                    "device": d.get("device", "cpu"),
+                    "model_name": cfg.get("model_name", "SimpleCNN"),
+                    "num_clients": cfg.get("num_clients", 0),
+                    "rounds": len(hist),
+                    "seed": cfg.get("seed", 42),
+                    "partition": part,
+                    "use_domain_shift": cfg.get("use_domain_shift", False),
+                    "final_accuracy": d.get("final_accuracy", last.get("test_accuracy", 0.0)),
+                    "macro_f1": d.get("final_test_metrics", {}).get("macro_f1", last.get("macro_f1", 0.0)),
+                    "final_train_loss": last.get("train_loss", 0.0),
+                    "total_upload_mb": d.get("total_upload_mb", 0.0),
+                    "total_broadcast_mb": d.get("total_broadcast_mb", 0.0),
+                    "total_comm_mb": d.get("total_comm_mb", 0.0),
+                    "total_time_sec": d.get("total_time_sec", 0.0),
+                    "checkpoint_file": Path(cfg.get("checkpoint_path", "")).name or None,
+                    "status": "completed",
+                    "mtime": p.stat().st_mtime,
+                }
+            )
+        except Exception:
+            continue
+
+    if sort_by == "accuracy_desc":
+        rows.sort(key=lambda r: r["final_accuracy"], reverse=True)
+    elif sort_by == "accuracy_asc":
+        rows.sort(key=lambda r: r["final_accuracy"])
+    elif sort_by == "comm_asc":
+        rows.sort(key=lambda r: r["total_comm_mb"])
+    else:
+        rows.sort(key=lambda r: r["mtime"], reverse=True)
+
+    total = len(rows)
+    start_idx = max(0, (page - 1) * page_size)
+    paged = rows[start_idx : start_idx + page_size]
+    for r in paged:
+        r.pop("mtime", None)
+    return {"experiments": paged, "total": total, "page": page, "page_size": page_size}
+
+
+def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
+    global _sim_state
+    try:
+        set_seed(req.seed, single_thread=False)
+        device = get_device(prefer_gpu=True)
+        log_experiment(exp_id, f"Initialized {req.algorithm} ({req.model_name}) on {device} (seed={req.seed}).")
+
+        in_channels, num_classes, image_size = 3, 10, 32
+        val_ratio = 0.2
+        total_pool = int(round((req.num_clients * req.samples_per_client) / (1.0 - val_ratio)))
+        train_sub, val_sub, test_ds = load_synthetic_splits(
+            num_train_pool=total_pool,
+            num_test=200,
+            val_ratio=val_ratio,
+            num_classes=num_classes,
+            in_channels=in_channels,
+            image_size=image_size,
+            seed=req.seed,
+        )
+        val_loader = DataLoader(val_sub, batch_size=req.batch_size, shuffle=False)
+        test_loader = DataLoader(test_ds, batch_size=req.batch_size, shuffle=False)
+
+        client_datasets = build_federated_partitions(
+            train_sub,
+            num_clients=req.num_clients,
+            partition=req.partition,
+            alpha=req.dirichlet_alpha,
+            beta=req.quantity_beta,
+            use_domain_shift=req.use_domain_shift,
+            seed=req.seed,
+        )
+        class_histograms = {
+            f"client_{cid}": compute_class_histogram(client_datasets[cid], num_classes)
+            for cid in range(req.num_clients)
+        }
+
+        base_model_name = "SimpleCNN" if req.model_name == "HeterogeneousMix" else req.model_name
+        global_model = build_model(base_model_name, in_channels=in_channels, num_classes=num_classes)
+        server = FedAvgServer(global_model, device=device)
+
+        hetero_cycle = ["SimpleCNN", "ResNetMini", "MobileNetMini", "EfficientNetMini"]
+        clients = []
+        for cid in range(req.num_clients):
+            m_name = hetero_cycle[cid % len(hetero_cycle)] if req.model_name == "HeterogeneousMix" else req.model_name
+            clients.append(
+                FedAvgClient(
+                    client_id=cid,
+                    model=build_model(m_name, in_channels=in_channels, num_classes=num_classes),
+                    train_dataset=client_datasets[cid],
+                    batch_size=req.batch_size,
+                    lr=req.lr,
+                    num_classes=num_classes,
+                    seed=req.seed,
+                    device=device,
+                )
+            )
+
+        comm = CommunicationTracker()
+        history: List[Dict[str, Any]] = []
+        client_history: List[Dict[str, Any]] = []
+        best_val_acc = -1.0
+        best_state_dict = None
+        best_round = 0
+        matrix_bundle: Dict[str, Any] = {}
+        start_t = time.perf_counter()
+
+        for r in range(1, req.rounds + 1):
+            if _sim_stop_event.is_set():
+                with _sim_lock:
+                    _sim_state["status"] = "stopped"
+                    _sim_state["message"] = f"Stopped by user at round {r - 1}."
+                update_experiment_record(exp_id, status="stopped")
+                log_experiment(exp_id, f"Stopped by user at round {r - 1}.")
+                return
+
+            r_start = time.perf_counter()
+            global_weights = server.global_model.state_dict()
+            payloads = []
+            for idx, client in enumerate(clients):
+                if _sim_stop_event.is_set():
+                    with _sim_lock:
+                        _sim_state["status"] = "stopped"
+                        _sim_state["message"] = f"Stopped by user during round {r}."
+                    update_experiment_record(exp_id, status="stopped")
+                    log_experiment(exp_id, f"Stopped by user during round {r} (client {idx + 1}/{len(clients)}).")
+                    return
+                if req.model_name != "HeterogeneousMix":
+                    client.set_weights(global_weights)
+                p = client.local_train(local_epochs=req.local_epochs)
+                c_eval = client.evaluate(val_loader)
+                client_history.append(
+                    {
+                        "round": r,
+                        "client_id": client.client_id,
+                        "num_samples": client.num_samples,
+                        "train_loss": round(p["train_loss"], 4),
+                        "local_val_accuracy": round(c_eval["accuracy"], 4),
+                        "local_test_accuracy": round(c_eval["accuracy"], 4),
+                        "local_test_loss": round(c_eval["loss"], 4),
+                    }
+                )
+                payloads.append(p)
+                step_pct = round((((r - 1) + (idx + 1) / len(clients)) / req.rounds) * 100.0, 1)
+                with _sim_lock:
+                    _sim_state["current_round"] = r
+                    _sim_state["progress_pct"] = step_pct
+                    _sim_state["message"] = (
+                        f"Round {r}/{req.rounds} — Client {idx + 1}/{len(clients)} "
+                        f"(loss={p['train_loss']:.3f}, val_acc={c_eval['accuracy']*100:.1f}%)"
+                    )
+
+            if req.instrument and r == req.rounds and req.model_name != "HeterogeneousMix":
+                feats = extract_client_representations(clients, val_loader, device)
+                matrix_bundle = compute_matrix_bundle(feats)
+
+            if req.model_name != "HeterogeneousMix":
+                agg = server.aggregate(payloads)
+                down_bytes = agg["bytes_broadcast"]
+            else:
+                down_bytes = 0
+            up_bytes = sum(p["bytes_sent"] for p in payloads)
+            comm_rec = comm.record_round(r, up_bytes, down_bytes)
+
+            val_m = evaluate_classifier(server.global_model, val_loader, device, num_classes=num_classes)
+            if val_m["accuracy"] > best_val_acc:
+                best_val_acc = val_m["accuracy"]
+                best_state_dict = {k: v.clone() for k, v in server.global_model.state_dict().items()}
+                best_round = r
+            avg_loss = sum(p["train_loss"] for p in payloads) / max(1, len(payloads))
+
+            row = {
+                "round": r,
+                "train_loss": round(avg_loss, 4),
+                "val_accuracy": round(val_m["accuracy"], 4),
+                "test_accuracy": round(val_m["accuracy"], 4),
+                "test_loss": round(val_m["loss"], 4),
+                "macro_f1": round(val_m["macro_f1"], 4),
+                **{k: v for k, v in comm_rec.items() if k != "round"},
+                "round_time_sec": round(time.perf_counter() - r_start, 4),
+            }
+            history.append(row)
+            log_experiment(exp_id, f"Round {r}/{req.rounds}: loss={row['train_loss']}, val_acc={row['val_accuracy']:.4f}")
+
+            with _sim_lock:
+                _sim_state["current_round"] = r
+                _sim_state["progress_pct"] = round((r / req.rounds) * 100.0, 1)
+                _sim_state["history"] = list(history)
+                _sim_state["message"] = f"Round {r}/{req.rounds} — Val Acc: {row['val_accuracy']*100:.1f}%"
+
+        if best_state_dict is not None:
+            server.global_model.load_state_dict(best_state_dict)
+        final_test_metrics = evaluate_classifier(server.global_model, test_loader, device, num_classes=num_classes)
+
+        cfg_dump = req.model_dump()
+        cfg_hash = hashlib.sha1(json.dumps(cfg_dump, sort_keys=True).encode()).hexdigest()[:6]
+        ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+        stem = f"exp_{req.model_name.lower()}_{req.partition}_r{req.rounds}_{cfg_hash}_{ts}"
+        out_name = f"{stem}.json"
+        ckpt_name = f"{stem}.pt"
+
+        result_payload: Dict[str, Any] = {
+            "experiment_id": exp_id,
+            "experiment_name": req.experiment_name or stem,
+            "device": str(device),
+            "partition_type": "label_skew_non_iid" if req.partition == "dirichlet" else req.partition,
+            "metadata": {
+                "python_version": sys.version.split()[0],
+                "torch_version": torch.__version__,
+                "numpy_version": np.__version__,
+                "config_hash": cfg_hash,
+                "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+            },
+            "config": cfg_dump,
+            "class_histograms": class_histograms,
+            "best_val_round": best_round,
+            "best_val_accuracy": round(best_val_acc, 4),
+            "final_test_metrics": final_test_metrics,
+            "final_accuracy": round(final_test_metrics["accuracy"], 4),
+            "total_time_sec": round(time.perf_counter() - start_t, 4),
+            **comm.summary(),
+            "history": history,
+            "client_history": client_history,
+        }
+        if matrix_bundle:
+            result_payload["matrices"] = {
+                k: [[None if np.isnan(x) else round(float(x), 4) for x in row] for row in v]
+                for k, v in matrix_bundle["matrices"].items()
+            }
+            result_payload["matrix_validity_masks"] = {
+                k: mv.tolist() for k, mv in matrix_bundle["validity_masks"].items()
+            }
+            result_payload["matrix_metadata"] = matrix_bundle["metadata"]
+
+        save_json(result_payload, str(RESULTS_DIR / out_name))
+        save_checkpoint(
+            {
+                "round": len(history),
+                "model_name": base_model_name,
+                "config": cfg_dump,
+                "model_state_dict": server.global_model.state_dict(),
+            },
+            str(EXP_DIR / ckpt_name),
+        )
+
+        update_experiment_record(
+            exp_id,
+            status="completed",
+            result_file=out_name,
+            checkpoint_file=ckpt_name,
+            matrix_metadata=matrix_bundle.get("metadata") if matrix_bundle else None,
+        )
+        log_experiment(exp_id, f"Completed. Test acc={result_payload['final_accuracy']:.4f}. Saved {out_name}.")
+
+        with _sim_lock:
+            _sim_state["status"] = "completed"
+            _sim_state["result_file"] = out_name
+            _sim_state["message"] = f"Completed {req.rounds} rounds ({out_name})."
+    except Exception as exc:
+        log_experiment(exp_id, f"Error: {exc}")
+        update_experiment_record(exp_id, status="error", error_log=str(exc))
+        with _sim_lock:
+            _sim_state["status"] = "error"
+            _sim_state["error"] = str(exc)
+            _sim_state["message"] = f"Simulation error: {exc}"
+
+
+def start_simulation(req: SimulationRequest) -> Dict[str, Any]:
+    global _sim_thread
+    with _sim_lock:
+        if _sim_state["status"] == "running":
+            raise HTTPException(status_code=409, detail="A simulation is already running.")
+        exp_id = f"exp_{uuid.uuid4().hex[:8]}"
+        env_meta = {
+            "python": sys.version.split()[0],
+            "torch": torch.__version__,
+            "numpy": np.__version__,
+        }
+        create_experiment_record(
+            exp_id=exp_id,
+            name=req.experiment_name or f"{req.algorithm}_{req.model_name}_{req.partition}",
+            algorithm=req.algorithm,
+            dataset=req.dataset,
+            model_name=req.model_name,
+            seed=req.seed,
+            config=req.model_dump(),
+            environment=env_meta,
+            status="running",
+        )
+        _sim_stop_event.clear()
+        _sim_state.update(
+            {
+                "status": "running",
+                "experiment_id": exp_id,
+                "current_round": 0,
+                "total_rounds": req.rounds,
+                "active_clients": req.num_clients,
+                "progress_pct": 0.0,
+                "message": f"Starting {exp_id}: {req.algorithm} ({req.model_name}, {req.num_clients} clients)...",
+                "config": req.model_dump(),
+                "history": [],
+                "error": None,
+                "result_file": None,
+            }
+        )
+        _sim_thread = threading.Thread(target=_run_live_simulation, args=(req, exp_id), daemon=True)
+        _sim_thread.start()
+        return dict(_sim_state)
+
+
+def stop_simulation() -> Dict[str, Any]:
+    with _sim_lock:
+        if _sim_state["status"] != "running":
+            return dict(_sim_state)
+        _sim_stop_event.set()
+        _sim_state["message"] = "Stop requested — halting after current step..."
+        return dict(_sim_state)
+
+
+def get_simulation_status() -> Dict[str, Any]:
+    with _sim_lock:
+        return dict(_sim_state)
+
+
+def reproduce_experiment(experiment_id: str) -> Dict[str, Any]:
+    """Re-run an existing experiment from its stored configuration."""
+    target = safe_resolve(RESULTS_DIR, f"{experiment_id}.json")
+    with open(target, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    cfg = data.get("config", {})
+    req = SimulationRequest(
+        experiment_name=f"{data.get('experiment_name', experiment_id)}_repro",
+        algorithm=cfg.get("algorithm", "FedAvg"),
+        num_clients=int(cfg.get("num_clients", 4)),
+        rounds=int(cfg.get("rounds", 5)),
+        local_epochs=int(cfg.get("local_epochs", 2)),
+        batch_size=int(cfg.get("batch_size", 32)),
+        lr=float(cfg.get("lr", 0.01)),
+        optimizer=cfg.get("optimizer", "SGD"),
+        partition=cfg.get("partition", "dirichlet"),
+        dirichlet_alpha=float(cfg.get("dirichlet_alpha", 0.5)),
+        use_domain_shift=bool(cfg.get("use_domain_shift", False)),
+        model_name=cfg.get("model_name", "SimpleCNN"),
+        dataset=cfg.get("dataset", "SyntheticDomainDataset"),
+        samples_per_client=int(cfg.get("samples_per_client", 200)),
+        seed=int(cfg.get("seed", 42)),
+    )
+    return start_simulation(req)
+
+
+def delete_experiment(experiment_id: str, confirm: bool) -> Dict[str, Any]:
+    if not confirm:
+        raise HTTPException(status_code=400, detail="Explicit confirmation (confirm=true) is required.")
+    if experiment_id in {"prototype_run", "prototype_instrumented_run", "exp_proto_001", "exp_proto_inst_002"}:
+        raise HTTPException(status_code=403, detail="Baseline reference experiments cannot be deleted.")
+    rec = get_experiment_record(experiment_id)
+    deleted_db = delete_experiment_record(experiment_id)
+    json_path = RESULTS_DIR / f"{experiment_id}.json"
+    deleted_file = False
+    if json_path.exists() and json_path.is_file():
+        json_path.unlink()
+        deleted_file = True
+    if not deleted_db and not deleted_file and not rec:
+        raise HTTPException(status_code=404, detail=f"Experiment '{experiment_id}' not found.")
+    return {"deleted": True, "experiment_id": experiment_id}

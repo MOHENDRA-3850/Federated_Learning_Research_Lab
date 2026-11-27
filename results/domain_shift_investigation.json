@@ -1,0 +1,861 @@
+{
+  "cases": [
+    {
+      "name": "1_no_shift_iid",
+      "config": {
+        "partition": "iid",
+        "alpha": 0.5,
+        "contrast_scale": 0.0,
+        "bias_scale": 0.0,
+        "permute_channels": false,
+        "rounds": 5,
+        "local_epochs": 2,
+        "lr": 0.01,
+        "signal_amp": 0.65,
+        "noise_scale": 1.0,
+        "label_noise": 0.05
+      },
+      "round_val_accs": [
+        0.09,
+        0.205,
+        0.235,
+        0.55,
+        0.61
+      ],
+      "round_val_losses": [
+        2.294,
+        2.2793,
+        2.2019,
+        2.0715,
+        1.8114
+      ],
+      "final_test_accuracy": 0.565,
+      "final_test_loss": 1.8305,
+      "final_macro_f1": 0.522,
+      "predicted_class_counts": [
+        21,
+        42,
+        3,
+        2,
+        39,
+        17,
+        4,
+        42,
+        10,
+        20
+      ],
+      "per_client_final": [
+        {
+          "client_id": 0,
+          "train_loss": 1.9611,
+          "intra_domain_acc": 0.52,
+          "inter_domain_acc": 0.52,
+          "unshifted_test_acc": 0.52
+        },
+        {
+          "client_id": 1,
+          "train_loss": 1.9401,
+          "intra_domain_acc": 0.535,
+          "inter_domain_acc": 0.535,
+          "unshifted_test_acc": 0.535
+        },
+        {
+          "client_id": 2,
+          "train_loss": 1.9328,
+          "intra_domain_acc": 0.58,
+          "inter_domain_acc": 0.58,
+          "unshifted_test_acc": 0.58
+        },
+        {
+          "client_id": 3,
+          "train_loss": 1.9114,
+          "intra_domain_acc": 0.405,
+          "inter_domain_acc": 0.405,
+          "unshifted_test_acc": 0.405
+        }
+      ]
+    },
+    {
+      "name": "2_mild_shift_iid",
+      "config": {
+        "partition": "iid",
+        "alpha": 0.5,
+        "contrast_scale": 0.05,
+        "bias_scale": 0.1,
+        "permute_channels": false,
+        "rounds": 5,
+        "local_epochs": 2,
+        "lr": 0.01,
+        "signal_amp": 0.65,
+        "noise_scale": 1.0,
+        "label_noise": 0.05
+      },
+      "round_val_accs": [
+        0.08,
+        0.205,
+        0.27,
+        0.59,
+        0.59
+      ],
+      "round_val_losses": [
+        2.295,
+        2.2809,
+        2.2076,
+        2.0889,
+        1.857
+      ],
+      "final_test_accuracy": 0.615,
+      "final_test_loss": 1.8681,
+      "final_macro_f1": 0.5527,
+      "predicted_class_counts": [
+        21,
+        38,
+        3,
+        1,
+        33,
+        24,
+        2,
+        41,
+        19,
+        18
+      ],
+      "per_client_final": [
+        {
+          "client_id": 0,
+          "train_loss": 1.9632,
+          "intra_domain_acc": 0.51,
+          "inter_domain_acc": 0.4767,
+          "unshifted_test_acc": 0.51
+        },
+        {
+          "client_id": 1,
+          "train_loss": 1.9433,
+          "intra_domain_acc": 0.53,
+          "inter_domain_acc": 0.4767,
+          "unshifted_test_acc": 0.535
+        },
+        {
+          "client_id": 2,
+          "train_loss": 1.934,
+          "intra_domain_acc": 0.57,
+          "inter_domain_acc": 0.57,
+          "unshifted_test_acc": 0.56
+        },
+        {
+          "client_id": 3,
+          "train_loss": 1.9151,
+          "intra_domain_acc": 0.375,
+          "inter_domain_acc": 0.3917,
+          "unshifted_test_acc": 0.385
+        }
+      ]
+    },
+    {
+      "name": "3_moderate_shift_iid",
+      "config": {
+        "partition": "iid",
+        "alpha": 0.5,
+        "contrast_scale": 0.15,
+        "bias_scale": 0.25,
+        "permute_channels": false,
+        "rounds": 5,
+        "local_epochs": 2,
+        "lr": 0.01,
+        "signal_amp": 0.65,
+        "noise_scale": 1.0,
+        "label_noise": 0.05
+      },
+      "round_val_accs": [
+        0.08,
+        0.17,
+        0.295,
+        0.55,
+        0.555
+      ],
+      "round_val_losses": [
+        2.2964,
+        2.2884,
+        2.2211,
+        2.1253,
+        1.9495
+      ],
+      "final_test_accuracy": 0.6,
+      "final_test_loss": 1.9486,
+      "final_macro_f1": 0.5123,
+      "predicted_class_counts": [
+        21,
+        33,
+        3,
+        1,
+        28,
+        28,
+        0,
+        41,
+        34,
+        11
+      ],
+      "per_client_final": [
+        {
+          "client_id": 0,
+          "train_loss": 1.96,
+          "intra_domain_acc": 0.55,
+          "inter_domain_acc": 0.4117,
+          "unshifted_test_acc": 0.55
+        },
+        {
+          "client_id": 1,
+          "train_loss": 1.9398,
+          "intra_domain_acc": 0.515,
+          "inter_domain_acc": 0.41,
+          "unshifted_test_acc": 0.5
+        },
+        {
+          "client_id": 2,
+          "train_loss": 1.9326,
+          "intra_domain_acc": 0.545,
+          "inter_domain_acc": 0.5367,
+          "unshifted_test_acc": 0.485
+        },
+        {
+          "client_id": 3,
+          "train_loss": 1.915,
+          "intra_domain_acc": 0.355,
+          "inter_domain_acc": 0.3583,
+          "unshifted_test_acc": 0.325
+        }
+      ]
+    },
+    {
+      "name": "4_strong_shift_perm_iid",
+      "config": {
+        "partition": "iid",
+        "alpha": 0.5,
+        "contrast_scale": 0.15,
+        "bias_scale": 0.25,
+        "permute_channels": true,
+        "rounds": 5,
+        "local_epochs": 2,
+        "lr": 0.01,
+        "signal_amp": 0.65,
+        "noise_scale": 1.0,
+        "label_noise": 0.05
+      },
+      "round_val_accs": [
+        0.08,
+        0.09,
+        0.215,
+        0.165,
+        0.16
+      ],
+      "round_val_losses": [
+        2.3046,
+        2.3156,
+        2.2884,
+        2.277,
+        2.2754
+      ],
+      "final_test_accuracy": 0.12,
+      "final_test_loss": 2.2683,
+      "final_macro_f1": 0.0503,
+      "predicted_class_counts": [
+        0,
+        1,
+        0,
+        0,
+        134,
+        0,
+        0,
+        65,
+        0,
+        0
+      ],
+      "per_client_final": [
+        {
+          "client_id": 0,
+          "train_loss": 2.1998,
+          "intra_domain_acc": 0.2,
+          "inter_domain_acc": 0.1183,
+          "unshifted_test_acc": 0.2
+        },
+        {
+          "client_id": 1,
+          "train_loss": 2.2349,
+          "intra_domain_acc": 0.155,
+          "inter_domain_acc": 0.1317,
+          "unshifted_test_acc": 0.13
+        },
+        {
+          "client_id": 2,
+          "train_loss": 2.2365,
+          "intra_domain_acc": 0.235,
+          "inter_domain_acc": 0.1417,
+          "unshifted_test_acc": 0.085
+        },
+        {
+          "client_id": 3,
+          "train_loss": 2.1756,
+          "intra_domain_acc": 0.17,
+          "inter_domain_acc": 0.1,
+          "unshifted_test_acc": 0.095
+        }
+      ]
+    },
+    {
+      "name": "5_label_skew_only",
+      "config": {
+        "partition": "dirichlet",
+        "alpha": 0.5,
+        "contrast_scale": 0.0,
+        "bias_scale": 0.0,
+        "permute_channels": false,
+        "rounds": 5,
+        "local_epochs": 2,
+        "lr": 0.01,
+        "signal_amp": 0.65,
+        "noise_scale": 1.0,
+        "label_noise": 0.05
+      },
+      "round_val_accs": [
+        0.08,
+        0.145,
+        0.25,
+        0.31,
+        0.47
+      ],
+      "round_val_losses": [
+        2.3314,
+        2.3048,
+        2.2677,
+        2.0899,
+        1.7912
+      ],
+      "final_test_accuracy": 0.46,
+      "final_test_loss": 1.7852,
+      "final_macro_f1": 0.401,
+      "predicted_class_counts": [
+        42,
+        36,
+        9,
+        2,
+        59,
+        12,
+        0,
+        1,
+        33,
+        6
+      ],
+      "per_client_final": [
+        {
+          "client_id": 0,
+          "train_loss": 1.752,
+          "intra_domain_acc": 0.11,
+          "inter_domain_acc": 0.11,
+          "unshifted_test_acc": 0.11
+        },
+        {
+          "client_id": 1,
+          "train_loss": 1.4374,
+          "intra_domain_acc": 0.49,
+          "inter_domain_acc": 0.49,
+          "unshifted_test_acc": 0.49
+        },
+        {
+          "client_id": 2,
+          "train_loss": 1.6199,
+          "intra_domain_acc": 0.49,
+          "inter_domain_acc": 0.49,
+          "unshifted_test_acc": 0.49
+        },
+        {
+          "client_id": 3,
+          "train_loss": 1.74,
+          "intra_domain_acc": 0.235,
+          "inter_domain_acc": 0.235,
+          "unshifted_test_acc": 0.235
+        }
+      ]
+    },
+    {
+      "name": "6_domain_shift_only",
+      "config": {
+        "partition": "iid",
+        "alpha": 0.5,
+        "contrast_scale": 0.15,
+        "bias_scale": 0.25,
+        "permute_channels": true,
+        "rounds": 5,
+        "local_epochs": 2,
+        "lr": 0.01,
+        "signal_amp": 0.65,
+        "noise_scale": 1.0,
+        "label_noise": 0.05
+      },
+      "round_val_accs": [
+        0.08,
+        0.09,
+        0.215,
+        0.165,
+        0.16
+      ],
+      "round_val_losses": [
+        2.3046,
+        2.3156,
+        2.2884,
+        2.277,
+        2.2754
+      ],
+      "final_test_accuracy": 0.12,
+      "final_test_loss": 2.2683,
+      "final_macro_f1": 0.0503,
+      "predicted_class_counts": [
+        0,
+        1,
+        0,
+        0,
+        134,
+        0,
+        0,
+        65,
+        0,
+        0
+      ],
+      "per_client_final": [
+        {
+          "client_id": 0,
+          "train_loss": 2.1998,
+          "intra_domain_acc": 0.2,
+          "inter_domain_acc": 0.1183,
+          "unshifted_test_acc": 0.2
+        },
+        {
+          "client_id": 1,
+          "train_loss": 2.2349,
+          "intra_domain_acc": 0.155,
+          "inter_domain_acc": 0.1317,
+          "unshifted_test_acc": 0.13
+        },
+        {
+          "client_id": 2,
+          "train_loss": 2.2365,
+          "intra_domain_acc": 0.235,
+          "inter_domain_acc": 0.1417,
+          "unshifted_test_acc": 0.085
+        },
+        {
+          "client_id": 3,
+          "train_loss": 2.1756,
+          "intra_domain_acc": 0.17,
+          "inter_domain_acc": 0.1,
+          "unshifted_test_acc": 0.095
+        }
+      ]
+    },
+    {
+      "name": "7_combined_skew_and_shift",
+      "config": {
+        "partition": "dirichlet",
+        "alpha": 0.5,
+        "contrast_scale": 0.15,
+        "bias_scale": 0.25,
+        "permute_channels": true,
+        "rounds": 5,
+        "local_epochs": 2,
+        "lr": 0.01,
+        "signal_amp": 0.65,
+        "noise_scale": 1.0,
+        "label_noise": 0.05
+      },
+      "round_val_accs": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "round_val_losses": [
+        2.3493,
+        2.3585,
+        2.3997,
+        2.3784,
+        2.3825
+      ],
+      "final_test_accuracy": 0.075,
+      "final_test_loss": 2.3574,
+      "final_macro_f1": 0.014,
+      "predicted_class_counts": [
+        0,
+        0,
+        0,
+        0,
+        200,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "per_client_final": [
+        {
+          "client_id": 0,
+          "train_loss": 1.9632,
+          "intra_domain_acc": 0.095,
+          "inter_domain_acc": 0.095,
+          "unshifted_test_acc": 0.095
+        },
+        {
+          "client_id": 1,
+          "train_loss": 1.7534,
+          "intra_domain_acc": 0.375,
+          "inter_domain_acc": 0.09,
+          "unshifted_test_acc": 0.09
+        },
+        {
+          "client_id": 2,
+          "train_loss": 1.9696,
+          "intra_domain_acc": 0.345,
+          "inter_domain_acc": 0.0883,
+          "unshifted_test_acc": 0.06
+        },
+        {
+          "client_id": 3,
+          "train_loss": 1.9427,
+          "intra_domain_acc": 0.15,
+          "inter_domain_acc": 0.0817,
+          "unshifted_test_acc": 0.095
+        }
+      ]
+    },
+    {
+      "name": "8_diag_no_shift_12rounds",
+      "config": {
+        "partition": "iid",
+        "alpha": 0.5,
+        "contrast_scale": 0.0,
+        "bias_scale": 0.0,
+        "permute_channels": false,
+        "rounds": 12,
+        "local_epochs": 2,
+        "lr": 0.01,
+        "signal_amp": 0.65,
+        "noise_scale": 1.0,
+        "label_noise": 0.05
+      },
+      "round_val_accs": [
+        0.09,
+        0.205,
+        0.235,
+        0.55,
+        0.61,
+        0.765,
+        0.9,
+        0.92,
+        0.92,
+        0.92,
+        0.925,
+        0.93
+      ],
+      "round_val_losses": [
+        2.294,
+        2.2793,
+        2.2019,
+        2.0715,
+        1.8114,
+        1.3637,
+        0.9191,
+        0.66,
+        0.545,
+        0.5247,
+        0.4901,
+        0.4887
+      ],
+      "final_test_accuracy": 0.91,
+      "final_test_loss": 0.5292,
+      "final_macro_f1": 0.907,
+      "predicted_class_counts": [
+        19,
+        19,
+        17,
+        18,
+        14,
+        31,
+        22,
+        21,
+        20,
+        19
+      ],
+      "per_client_final": [
+        {
+          "client_id": 0,
+          "train_loss": 0.395,
+          "intra_domain_acc": 0.915,
+          "inter_domain_acc": 0.915,
+          "unshifted_test_acc": 0.915
+        },
+        {
+          "client_id": 1,
+          "train_loss": 0.307,
+          "intra_domain_acc": 0.89,
+          "inter_domain_acc": 0.89,
+          "unshifted_test_acc": 0.89
+        },
+        {
+          "client_id": 2,
+          "train_loss": 0.2369,
+          "intra_domain_acc": 0.91,
+          "inter_domain_acc": 0.91,
+          "unshifted_test_acc": 0.91
+        },
+        {
+          "client_id": 3,
+          "train_loss": 0.2642,
+          "intra_domain_acc": 0.895,
+          "inter_domain_acc": 0.895,
+          "unshifted_test_acc": 0.895
+        }
+      ]
+    },
+    {
+      "name": "9_diag_high_snr_no_shift",
+      "config": {
+        "partition": "iid",
+        "alpha": 0.5,
+        "contrast_scale": 0.0,
+        "bias_scale": 0.0,
+        "permute_channels": false,
+        "rounds": 8,
+        "local_epochs": 2,
+        "lr": 0.01,
+        "signal_amp": 2.0,
+        "noise_scale": 0.5,
+        "label_noise": 0.05
+      },
+      "round_val_accs": [
+        0.77,
+        0.935,
+        0.935,
+        0.935,
+        0.935,
+        0.935,
+        0.935,
+        0.935
+      ],
+      "round_val_losses": [
+        1.9739,
+        0.5082,
+        0.4064,
+        0.4109,
+        0.4147,
+        0.4187,
+        0.422,
+        0.4234
+      ],
+      "final_test_accuracy": 0.935,
+      "final_test_loss": 0.4202,
+      "final_macro_f1": 0.9326,
+      "predicted_class_counts": [
+        20,
+        19,
+        17,
+        19,
+        15,
+        32,
+        22,
+        19,
+        19,
+        18
+      ],
+      "per_client_final": [
+        {
+          "client_id": 0,
+          "train_loss": 0.2547,
+          "intra_domain_acc": 0.935,
+          "inter_domain_acc": 0.935,
+          "unshifted_test_acc": 0.935
+        },
+        {
+          "client_id": 1,
+          "train_loss": 0.2461,
+          "intra_domain_acc": 0.935,
+          "inter_domain_acc": 0.935,
+          "unshifted_test_acc": 0.935
+        },
+        {
+          "client_id": 2,
+          "train_loss": 0.1382,
+          "intra_domain_acc": 0.935,
+          "inter_domain_acc": 0.935,
+          "unshifted_test_acc": 0.935
+        },
+        {
+          "client_id": 3,
+          "train_loss": 0.172,
+          "intra_domain_acc": 0.935,
+          "inter_domain_acc": 0.935,
+          "unshifted_test_acc": 0.935
+        }
+      ]
+    },
+    {
+      "name": "10_diag_high_snr_with_perm",
+      "config": {
+        "partition": "iid",
+        "alpha": 0.5,
+        "contrast_scale": 0.15,
+        "bias_scale": 0.25,
+        "permute_channels": true,
+        "rounds": 8,
+        "local_epochs": 2,
+        "lr": 0.01,
+        "signal_amp": 2.0,
+        "noise_scale": 0.5,
+        "label_noise": 0.05
+      },
+      "round_val_accs": [
+        0.435,
+        0.935,
+        0.935,
+        0.935,
+        0.935,
+        0.935,
+        0.935,
+        0.935
+      ],
+      "round_val_losses": [
+        2.1521,
+        1.1814,
+        0.5368,
+        0.5165,
+        0.5452,
+        0.5531,
+        0.5697,
+        0.5697
+      ],
+      "final_test_accuracy": 0.935,
+      "final_test_loss": 0.5864,
+      "final_macro_f1": 0.9326,
+      "predicted_class_counts": [
+        20,
+        19,
+        17,
+        19,
+        15,
+        32,
+        22,
+        19,
+        19,
+        18
+      ],
+      "per_client_final": [
+        {
+          "client_id": 0,
+          "train_loss": 0.2736,
+          "intra_domain_acc": 0.935,
+          "inter_domain_acc": 0.69,
+          "unshifted_test_acc": 0.935
+        },
+        {
+          "client_id": 1,
+          "train_loss": 0.2452,
+          "intra_domain_acc": 0.935,
+          "inter_domain_acc": 0.875,
+          "unshifted_test_acc": 0.935
+        },
+        {
+          "client_id": 2,
+          "train_loss": 0.1333,
+          "intra_domain_acc": 0.935,
+          "inter_domain_acc": 0.9217,
+          "unshifted_test_acc": 0.935
+        },
+        {
+          "client_id": 3,
+          "train_loss": 0.1666,
+          "intra_domain_acc": 0.935,
+          "inter_domain_acc": 0.8817,
+          "unshifted_test_acc": 0.795
+        }
+      ]
+    },
+    {
+      "name": "11_diag_high_snr_combined_skew_shift",
+      "config": {
+        "partition": "dirichlet",
+        "alpha": 0.5,
+        "contrast_scale": 0.15,
+        "bias_scale": 0.25,
+        "permute_channels": true,
+        "rounds": 8,
+        "local_epochs": 2,
+        "lr": 0.01,
+        "signal_amp": 2.0,
+        "noise_scale": 0.5,
+        "label_noise": 0.05
+      },
+      "round_val_accs": [
+        0.08,
+        0.555,
+        0.78,
+        0.84,
+        0.88,
+        0.89,
+        0.93,
+        0.91
+      ],
+      "round_val_losses": [
+        2.2668,
+        1.8032,
+        1.1855,
+        0.9505,
+        0.8679,
+        0.8453,
+        0.8269,
+        0.821
+      ],
+      "final_test_accuracy": 0.855,
+      "final_test_loss": 0.9092,
+      "final_macro_f1": 0.8639,
+      "predicted_class_counts": [
+        20,
+        27,
+        17,
+        20,
+        22,
+        16,
+        22,
+        19,
+        19,
+        18
+      ],
+      "per_client_final": [
+        {
+          "client_id": 0,
+          "train_loss": 0.1827,
+          "intra_domain_acc": 0.835,
+          "inter_domain_acc": 0.6733,
+          "unshifted_test_acc": 0.835
+        },
+        {
+          "client_id": 1,
+          "train_loss": 0.2007,
+          "intra_domain_acc": 0.81,
+          "inter_domain_acc": 0.6467,
+          "unshifted_test_acc": 0.925
+        },
+        {
+          "client_id": 2,
+          "train_loss": 0.1175,
+          "intra_domain_acc": 0.935,
+          "inter_domain_acc": 0.8083,
+          "unshifted_test_acc": 0.815
+        },
+        {
+          "client_id": 3,
+          "train_loss": 0.2213,
+          "intra_domain_acc": 0.73,
+          "inter_domain_acc": 0.8183,
+          "unshifted_test_acc": 0.64
+        }
+      ]
+    }
+  ]
+}

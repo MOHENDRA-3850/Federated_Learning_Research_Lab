@@ -1,0 +1,20 @@
+{
+  "experiment_name": "prototype_fedavg_non_iid",
+  "seed": 42,
+  "prefer_gpu": true,
+  "num_clients": 4,
+  "num_classes": 10,
+  "input_channels": 3,
+  "image_size": 32,
+  "samples_per_client": 200,
+  "test_samples": 200,
+  "partition": "dirichlet",
+  "dirichlet_alpha": 0.5,
+  "rounds": 5,
+  "local_epochs": 2,
+  "batch_size": 32,
+  "lr": 0.01,
+  "model_name": "SimpleCNN",
+  "checkpoint_path": "experiments/prototype_checkpoint.pt",
+  "results_path": "results/prototype_run.json"
+}
