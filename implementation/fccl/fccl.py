@@ -15,6 +15,8 @@ from implementation.common.model_registry import ClientModelProfile
 
 def cross_correlation_matrix(z_i: torch.Tensor, z_bar: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
     """Compute C x C cross-correlation matrix M_i between Z_i and Z_bar along batch dim (Eq. 1)."""
+    if z_i.ndim != 2 or z_i.shape != z_bar.shape:
+        raise ValueError(f"Expected matching 2D (B, C) logits, got {tuple(z_i.shape)} and {tuple(z_bar.shape)}.")
     z_i_norm = z_i / (torch.norm(z_i, p=2, dim=0, keepdim=True) + eps)
     z_bar_norm = z_bar / (torch.norm(z_bar, p=2, dim=0, keepdim=True) + eps)
     return z_i_norm.T @ z_bar_norm

@@ -95,8 +95,9 @@ class TestPrototypeFL(unittest.TestCase):
 
             # Exact reproducibility across runs with same seed
             self.assertEqual(res1["history"][0]["train_loss"], res2["history"][0]["train_loss"])
-            # Non-triviality: after 1 round, accuracy must be strictly < 100%
-            self.assertLess(res1["history"][0]["test_accuracy"], 1.0)
+            # Non-triviality: after 1 round, val_accuracy must be strictly < 100% and test_accuracy is None during training
+            self.assertIsNone(res1["history"][0]["test_accuracy"])
+            self.assertLess(res1["history"][0]["val_accuracy"], 1.0)
             self.assertIn("class_histograms", res1)
             self.assertIn("client_linear_cka", res1["matrices"])
 

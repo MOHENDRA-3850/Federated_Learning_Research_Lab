@@ -1,0 +1,54 @@
+cff-version: 1.2.0
+message: "If you use FL_Research_Lab in your research, please cite this software and the underlying algorithm papers."
+title: "FL_Research_Lab: Heterogeneous Federated Learning Research Platform"
+type: software
+version: "0.4.0"
+date-released: "2026-11-28"
+license: MIT
+repository-code: "https://github.com/MOHENDRA-3850/Federated_Learning_Research_Lab"
+authors:
+  - family-names: Dey
+    given-names: Mohendra
+references:
+  - type: conference-paper
+    title: "Communication-Efficient Learning of Deep Networks from Decentralized Data"
+    authors:
+      - family-names: McMahan
+        given-names: H. Brendan
+    year: 2017
+    collection-title: "AISTATS"
+  - type: conference-paper
+    title: "Learn from Others and Be Yourself in Heterogeneous Federated Learning"
+    authors:
+      - family-names: Huang
+        given-names: Wenke
+    year: 2022
+    collection-title: "CVPR"
+  - type: article
+    title: "Generalizable Heterogeneous Federated Cross-Correlation and Instance Similarity Learning"
+    authors:
+      - family-names: Huang
+        given-names: Wenke
+    year: 2024
+    journal: "IEEE Transactions on Pattern Analysis and Machine Intelligence"
+  - type: conference-paper
+    title: "FedHARM: Harmonizing Model Architectural Diversity in Federated Learning"
+    authors:
+      - family-names: Kastellos
+        given-names: Georgios
+    year: 2024
+    collection-title: "ECCV"
+  - type: article
+    title: "Feature Correlation-Guided Knowledge Transfer for Federated Self-Supervised Learning"
+    authors:
+      - family-names: Liu
+        given-names: Z.
+    year: 2025
+    journal: "IEEE Transactions on Neural Networks and Learning Systems"
+  - type: conference-paper
+    title: "Unified Unsupervised Domain Adaptation for Heterogeneous Medical Image Segmentation"
+    authors:
+      - family-names: Zhang
+        given-names: X.
+    year: 2024
+    collection-title: "CVPR"

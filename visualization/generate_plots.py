@@ -43,9 +43,18 @@ def generate_static_graphs(result_path: str = "results/prototype_run.json", pref
         return []
     history = data["history"]
     rounds = [h["round"] for h in history]
-    test_acc = [h["test_accuracy"] * 100.0 for h in history]
+    has_round_test = all(h.get("test_accuracy") is not None for h in history)
+    eval_acc = [
+        (h["test_accuracy"] if has_round_test else h.get("val_accuracy", 0.0)) * 100.0
+        for h in history
+    ]
+    eval_acc_label = "Global Test Accuracy" if has_round_test else "Global Validation Accuracy"
     train_loss = [h["train_loss"] for h in history]
-    test_loss = [h["test_loss"] for h in history]
+    eval_loss = [
+        (h["test_loss"] if has_round_test and h.get("test_loss") is not None else h.get("val_loss", 0.0))
+        for h in history
+    ]
+    eval_loss_label = "Global Test Loss" if has_round_test else "Global Validation Loss"
     up_mb = [h.get("upload_mb", h["round_comm_mb"] * 0.5) for h in history]
     down_mb = [h.get("broadcast_mb", h["round_comm_mb"] * 0.5) for h in history]
     cum_comm_mb = np.cumsum([u + d for u, d in zip(up_mb, down_mb)]).tolist()
@@ -59,15 +68,15 @@ def generate_static_graphs(result_path: str = "results/prototype_run.json", pref
     # 1. Global Accuracy vs Communication Rounds
     fig, ax = plt.subplots(figsize=(6.8, 4.4))
     style_axes(ax, grid_axis="y")
-    ax.plot(rounds, test_acc, marker="o", markersize=6, linewidth=2.0, color=C["blue"], label="Global Test Accuracy")
-    for x, y in zip(rounds, test_acc):
+    ax.plot(rounds, eval_acc, marker="o", markersize=6, linewidth=2.0, color=C["blue"], label=eval_acc_label)
+    for x, y in zip(rounds, eval_acc):
         ax.annotate(f"{y:.1f}%", (x, y), textcoords="offset points", xytext=(0, 8),
                     ha="center", fontsize=8.5, color=C["text"])
-    ax.set_title(f"Global Test Accuracy vs. Communication Rounds ({model_name}, {part_name})", fontweight="bold", loc="left", pad=10)
+    ax.set_title(f"{eval_acc_label} vs. Rounds ({model_name}, {part_name})", fontweight="bold", loc="left", pad=10)
     ax.set_xlabel("Communication Round")
-    ax.set_ylabel("Test Accuracy (%)")
+    ax.set_ylabel("Accuracy (%)")
     ax.set_xticks(rounds)
-    ax.set_ylim(0, max(105, max(test_acc) + 12))
+    ax.set_ylim(0, max(105, max(eval_acc) + 12))
     ax.legend(loc="upper left")
     p1 = FIG_DIR / f"{prefix}accuracy_curve.png"
     save_figure(fig, p1, src_name)
@@ -77,7 +86,7 @@ def generate_static_graphs(result_path: str = "results/prototype_run.json", pref
     fig, ax = plt.subplots(figsize=(6.8, 4.4))
     style_axes(ax, grid_axis="y")
     ax.plot(rounds, train_loss, marker="o", markersize=5.5, linewidth=2.0, color=C["blue"], label="Avg Client Train Loss")
-    ax.plot(rounds, test_loss, marker="s", markersize=5.5, linewidth=2.0, linestyle="--", color=C["teal"], label="Global Test Loss")
+    ax.plot(rounds, eval_loss, marker="s", markersize=5.5, linewidth=2.0, linestyle="--", color=C["teal"], label=eval_loss_label)
     ax.set_title("Training and Evaluation Loss Convergence", fontweight="bold", loc="left", pad=10)
     ax.set_xlabel("Communication Round")
     ax.set_ylabel("Cross-Entropy Loss")
@@ -138,7 +147,11 @@ def generate_static_graphs(result_path: str = "results/prototype_run.json", pref
         style_axes(ax, grid_axis="y")
         for idx, cid in enumerate(c_ids):
             rows = [c for c in ch if c["client_id"] == cid]
-            ax.plot([r["round"] for r in rows], [r["local_test_accuracy"] * 100 for r in rows],
+            y_vals = [
+                (r.get("local_val_accuracy") if r.get("local_val_accuracy") is not None else r.get("local_test_accuracy", 0.0)) * 100.0
+                for r in rows
+            ]
+            ax.plot([r["round"] for r in rows], y_vals,
                     marker="o", markersize=5, linewidth=1.8, color=SERIES_PALETTE[idx % len(SERIES_PALETTE)],
                     label=f"Client {cid+1} (n={rows[0]['num_samples']})")
         ax.set_title("Client-Wise Local Accuracy Across Rounds", fontweight="bold", loc="left", pad=10)

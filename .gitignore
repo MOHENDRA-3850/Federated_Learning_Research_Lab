@@ -7,3 +7,4 @@ venv/
 *.pt
 !experiments/prototype_checkpoint.pt
 !experiments/prototype_instrumented_checkpoint.pt
+results/reproduced_proto/

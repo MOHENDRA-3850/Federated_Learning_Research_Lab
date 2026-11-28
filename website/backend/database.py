@@ -1,5 +1,6 @@
 """SQLite persistent experiment registry & provenance store (Part 14)."""
 
+from contextlib import closing
 import json
 import sqlite3
 from datetime import datetime, timezone
@@ -12,7 +13,7 @@ from website.backend.config import DB_PATH, RESULTS_DIR
 def init_db() -> None:
     """Create SQLite tables if missing and register existing verified JSON artifacts."""
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(DB_PATH) as conn:
+    with closing(sqlite3.connect(DB_PATH)) as conn:
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS experiments (
@@ -100,7 +101,7 @@ def init_db() -> None:
 def log_experiment(exp_id: str, msg: str) -> None:
     """Append a timestamped log line for an experiment."""
     now = datetime.now(timezone.utc).isoformat()
-    with sqlite3.connect(DB_PATH) as conn:
+    with closing(sqlite3.connect(DB_PATH)) as conn:
         conn.execute(
             "INSERT INTO experiment_logs (experiment_id, ts, message) VALUES (?, ?, ?)",
             (exp_id, now, msg),
@@ -120,7 +121,7 @@ def create_experiment_record(
     status: str = "running",
 ) -> None:
     now = datetime.now(timezone.utc).isoformat()
-    with sqlite3.connect(DB_PATH) as conn:
+    with closing(sqlite3.connect(DB_PATH)) as conn:
         conn.execute(
             """
             INSERT INTO experiments
@@ -144,7 +145,7 @@ def update_experiment_record(
     error_log: Optional[str] = None,
 ) -> None:
     now = datetime.now(timezone.utc).isoformat()
-    with sqlite3.connect(DB_PATH) as conn:
+    with closing(sqlite3.connect(DB_PATH)) as conn:
         conn.execute(
             """
             UPDATE experiments
@@ -170,14 +171,14 @@ def update_experiment_record(
 
 
 def get_experiment_record(exp_id: str) -> Optional[Dict[str, Any]]:
-    with sqlite3.connect(DB_PATH) as conn:
+    with closing(sqlite3.connect(DB_PATH)) as conn:
         conn.row_factory = sqlite3.Row
         row = conn.execute("SELECT * FROM experiments WHERE experiment_id = ?", (exp_id,)).fetchone()
     return dict(row) if row else None
 
 
 def get_experiment_logs(exp_id: str) -> List[Dict[str, str]]:
-    with sqlite3.connect(DB_PATH) as conn:
+    with closing(sqlite3.connect(DB_PATH)) as conn:
         rows = conn.execute(
             "SELECT ts, message FROM experiment_logs WHERE experiment_id = ? ORDER BY id ASC",
             (exp_id,),
@@ -186,7 +187,7 @@ def get_experiment_logs(exp_id: str) -> List[Dict[str, str]]:
 
 
 def delete_experiment_record(exp_id: str) -> bool:
-    with sqlite3.connect(DB_PATH) as conn:
+    with closing(sqlite3.connect(DB_PATH)) as conn:
         cur = conn.execute("DELETE FROM experiments WHERE experiment_id = ?", (exp_id,))
         conn.execute("DELETE FROM experiment_logs WHERE experiment_id = ?", (exp_id,))
         conn.commit()

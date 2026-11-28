@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 
-def set_seed(seed: int = 42, single_thread: bool = True) -> None:
+def set_seed(seed: int = 42, single_thread: bool = True, deterministic_algorithms: bool = False) -> None:
     """Fix random seeds across Python, NumPy, and PyTorch for exact reproducibility."""
     random.seed(seed)
     np.random.seed(seed)
@@ -21,6 +21,31 @@ def set_seed(seed: int = 42, single_thread: bool = True) -> None:
         torch.set_num_threads(1)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
+    if deterministic_algorithms:
+        torch.use_deterministic_algorithms(True, warn_only=True)
+
+
+def capture_rng_state() -> Dict[str, Any]:
+    """Capture Python, NumPy, PyTorch CPU, and CUDA RNG states for exact resume."""
+    state: Dict[str, Any] = {
+        "python": random.getstate(),
+        "numpy": np.random.get_state(),
+        "torch_cpu": torch.get_rng_state(),
+        "torch_cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
+    }
+    return state
+
+
+def restore_rng_state(state: Dict[str, Any]) -> None:
+    """Restore Python, NumPy, PyTorch CPU, and CUDA RNG states."""
+    if state.get("python") is not None:
+        random.setstate(state["python"])
+    if state.get("numpy") is not None:
+        np.random.set_state(state["numpy"])
+    if state.get("torch_cpu") is not None:
+        torch.set_rng_state(state["torch_cpu"])
+    if state.get("torch_cuda") is not None and torch.cuda.is_available():
+        torch.cuda.set_rng_state_all(state["torch_cuda"])
 
 
 def make_generator(seed: int = 42) -> torch.Generator:

@@ -91,6 +91,9 @@ class FedFoAClient:
         r_accum: torch.Tensor | None = None
         batches = 0
         total_loss = 0.0
+        total_lc = 0.0
+        total_la = 0.0
+        eligible_downloaded = 0
 
         for x, _ in self.loader:
             x = x.to(self.device)
@@ -103,11 +106,13 @@ class FedFoAClient:
             _, r_cur = qr_factorize_features(z1.detach())
             r_accum = r_cur if r_accum is None else (r_accum + r_cur)
 
+            l_a = torch.tensor(0.0, device=self.device)
             loss = l_c
             if not warmup and server_r_pool:
                 my_trace = torch.trace(r_cur.abs())
                 better = [r for r in server_r_pool if torch.trace(r.abs()) > my_trace]
                 if better:
+                    eligible_downloaded = max(eligible_downloaded, len(better))
                     r_hat = torch.stack(better, dim=0).mean(dim=0).to(self.device)
                     l_a = feature_calibration_loss(z1, r_hat)
                     loss = l_c + self.lam * l_a
@@ -115,10 +120,20 @@ class FedFoAClient:
             loss.backward()
             opt.step()
             total_loss += float(loss.item())
+            total_lc += float(l_c.item())
+            total_la += float(l_a.item())
             batches += 1
 
         r_bar = (r_accum / max(1, batches)).detach() if r_accum is not None else torch.zeros(self.profile.feature_dim, self.profile.feature_dim)
-        return {"train_loss": total_loss / max(1, batches), "r_bar": r_bar}
+        r_bytes = int(r_bar.numel() * r_bar.element_size())
+        return {
+            "train_loss": total_loss / max(1, batches),
+            "l_c": total_lc / max(1, batches),
+            "l_a": total_la / max(1, batches),
+            "r_bar": r_bar,
+            "bytes_uploaded": r_bytes,
+            "bytes_downloaded": r_bytes * eligible_downloaded,
+        }
 
 
 class FedFoAServer:

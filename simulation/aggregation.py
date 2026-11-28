@@ -19,13 +19,17 @@ def fedavg_aggregate(client_payloads: List[Dict[str, Any]]) -> Dict[str, torch.T
     if not client_payloads:
         raise ValueError("Cannot aggregate zero client payloads.")
 
+    for idx, p in enumerate(client_payloads):
+        n_k = int(p["num_samples"])
+        if n_k < 0:
+            raise ValueError(f"Invalid negative aggregation weight (num_samples={n_k}) on client {idx}.")
     total_samples = sum(int(p["num_samples"]) for p in client_payloads)
     if total_samples <= 0:
         raise ValueError("Total participating sample count must be positive.")
 
     ref_sd = client_payloads[0]["state_dict"]
     ref_keys = set(ref_sd.keys())
-    for idx, p in enumerate(client_payloads[1:], start=1):
+    for idx, p in enumerate(client_payloads):
         sd = p["state_dict"]
         if set(sd.keys()) != ref_keys:
             raise ValueError(f"Client {idx} state_dict keys do not match reference model.")
@@ -34,6 +38,8 @@ def fedavg_aggregate(client_payloads: List[Dict[str, Any]]) -> Dict[str, torch.T
                 raise ValueError(
                     f"Shape mismatch for '{k}' on client {idx}: {sd[k].shape} vs {ref_sd[k].shape}"
                 )
+            if sd[k].is_floating_point() and not torch.isfinite(sd[k]).all():
+                raise ValueError(f"Non-finite (NaN/Inf) parameter tensor '{k}' on client {idx}.")
 
     global_dict = copy.deepcopy(ref_sd)
     for key in global_dict.keys():

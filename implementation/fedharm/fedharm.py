@@ -51,8 +51,9 @@ def extract_grad_topk_descriptor(
     else:
         _, logits = wrapper.extract_features(x)
 
-    # Target-class prediction sum for gradient saliency
-    target_scores = logits.gather(1, y.view(-1, 1)).sum()
+    # Target-class softmax probability sum for gradient saliency: |d(p_c) / d(F^b)| (Eq. 1)
+    probs = F.softmax(logits, dim=1)
+    target_scores = probs.gather(1, y.view(-1, 1)).sum()
     grads = torch.autograd.grad(
         target_scores, blocks, retain_graph=True, allow_unused=True
     )
