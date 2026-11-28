@@ -1,12 +1,17 @@
 """Modular FastAPI application entrypoint for FL_Research_Lab (Part 13)."""
 
+from contextlib import closing
+import csv
+import io
 import sqlite3
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+
+from experiments.reproducibility import collect_environment_manifest
 
 from website.backend.config import (
     CORS_ORIGINS,
@@ -134,7 +139,7 @@ def download_checkpoint(filename: str) -> FileResponse:
 @app.get("/api/project/overview")
 def get_overview() -> Dict[str, Any]:
     exp_files = list_experiment_files()
-    with sqlite3.connect(DB_PATH) as conn:
+    with closing(sqlite3.connect(DB_PATH)) as conn:
         rows = conn.execute("SELECT status FROM experiments").fetchall()
     completed = sum(1 for (s,) in rows if s == "completed")
     active = sum(1 for (s,) in rows if s == "running")
@@ -205,11 +210,53 @@ def get_experiments(
     search: str = Query(default=""),
     algorithm: str = Query(default=""),
     partition: str = Query(default=""),
+    dataset: str = Query(default=""),
+    seed: Optional[int] = Query(default=None),
     sort_by: str = Query(default="newest"),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=100),
 ) -> Dict[str, Any]:
-    return list_experiments(search=search, algorithm=algorithm, partition=partition, sort_by=sort_by, page=page, page_size=page_size)
+    return list_experiments(
+        search=search, algorithm=algorithm, partition=partition,
+        dataset=dataset, seed=seed, sort_by=sort_by, page=page, page_size=page_size,
+    )
+
+
+@app.get("/api/experiments/{experiment_id}/csv")
+def export_experiment_csv(experiment_id: str) -> StreamingResponse:
+    data = load_json_safe(safe_resolve(RESULTS_DIR, f"{experiment_id}.json"))
+    history = data.get("history", [])
+    buf = io.StringIO()
+    if history:
+        writer = csv.DictWriter(buf, fieldnames=list(history[0].keys()))
+        writer.writeheader()
+        writer.writerows(history)
+    buf.seek(0)
+    return StreamingResponse(
+        iter([buf.getvalue()]),
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{experiment_id}_metrics.csv"'},
+    )
+
+
+@app.get("/api/benchmarks/suite")
+def get_benchmark_suite() -> Dict[str, Any]:
+    return load_json_safe(RESULTS_DIR / "benchmarks" / "benchmark_suite.json")
+
+
+@app.get("/api/benchmarks/ablations")
+def get_ablation_studies() -> Dict[str, Any]:
+    return load_json_safe(RESULTS_DIR / "benchmarks" / "ablation_studies.json")
+
+
+@app.get("/api/benchmarks/non-iid")
+def get_non_iid_suite() -> Dict[str, Any]:
+    return load_json_safe(RESULTS_DIR / "benchmarks" / "non_iid_suite.json")
+
+
+@app.get("/api/reproducibility/manifest")
+def get_reproducibility_manifest() -> Dict[str, Any]:
+    return collect_environment_manifest()
 
 
 @app.get("/api/experiments/confusion")

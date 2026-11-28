@@ -58,13 +58,18 @@ def evaluate_classifier(
     for x, y in loader:
         x, y = x.to(device), y.to(device)
         logits = model(x)
-        total_loss += float(criterion(logits, y).item())
+        if not torch.isfinite(logits).all():
+            raise ValueError("Non-finite (NaN/Inf) logits encountered during evaluation.")
+        batch_loss = float(criterion(logits, y).item())
+        if not np.isfinite(batch_loss):
+            raise ValueError("Non-finite evaluation loss encountered.")
+        total_loss += batch_loss
         probs = torch.softmax(logits, dim=1).cpu().numpy()
         all_probs.append(probs)
         all_labels.append(y.cpu().numpy())
 
     if not all_labels:
-        return {"accuracy": 0.0, "loss": 0.0}
+        raise ValueError("Cannot evaluate on an empty DataLoader.")
 
     probs_np = np.concatenate(all_probs, axis=0)
     labels_np = np.concatenate(all_labels, axis=0)

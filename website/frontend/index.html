@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FL_Research_Lab — Federated Learning Research Platform</title>
+  <title>FL Research Lab — Scientific Federated Learning Platform</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -20,24 +20,25 @@
       <div class="brand">
         <div class="brand-mark">FL</div>
         <div class="brand-text">
-          <span class="brand-name">FL_Research_Lab</span>
-          <span class="brand-sub">v4.0 • Scientific Platform</span>
+          <span class="brand-name">FL Research Lab</span>
+          <span class="brand-sub">v4.1 • Scientific Platform</span>
         </div>
       </div>
       <button id="sidebar-toggle" class="icon-btn" title="Collapse Sidebar" aria-label="Collapse Sidebar">⇄</button>
     </div>
 
     <nav class="nav" id="main-nav">
-      <button class="nav-item active" data-page="p01"><span class="nav-num">01</span><span class="nav-label">Research Overview</span></button>
-      <button class="nav-item" data-page="p02"><span class="nav-num">02</span><span class="nav-label">Research Papers</span></button>
-      <button class="nav-item" data-page="p03"><span class="nav-num">03</span><span class="nav-label">Architecture Explorer</span></button>
-      <button class="nav-item" data-page="p04"><span class="nav-num">04</span><span class="nav-label">FL Simulator</span></button>
-      <button class="nav-item" data-page="p05"><span class="nav-num">05</span><span class="nav-label">Live Dashboard</span></button>
-      <button class="nav-item" data-page="p06"><span class="nav-num">06</span><span class="nav-label">Matrix Explorer</span></button>
-      <button class="nav-item" data-page="p07"><span class="nav-num">07</span><span class="nav-label">Performance Compare</span></button>
+      <button class="nav-item active" data-page="p01"><span class="nav-num">01</span><span class="nav-label">Overview</span></button>
+      <button class="nav-item" data-page="p02"><span class="nav-num">02</span><span class="nav-label">Experiment Studio</span></button>
+      <button class="nav-item" data-page="p03"><span class="nav-num">03</span><span class="nav-label">Federated Client Network</span></button>
+      <button class="nav-item" data-page="p04"><span class="nav-num">04</span><span class="nav-label">Research Algorithms</span></button>
+      <button class="nav-item" data-page="p05"><span class="nav-num">05</span><span class="nav-label">Scientific Analytics</span></button>
+      <button class="nav-item" data-page="p06"><span class="nav-num">06</span><span class="nav-label">Model Comparison</span></button>
+      <button class="nav-item" data-page="p07"><span class="nav-num">07</span><span class="nav-label">Ablation Studies</span></button>
       <button class="nav-item" data-page="p08"><span class="nav-num">08</span><span class="nav-label">Experiment History</span></button>
-      <button class="nav-item" data-page="p09"><span class="nav-num">09</span><span class="nav-label">Results &amp; Reports</span></button>
-      <button class="nav-item" data-page="p10"><span class="nav-num">10</span><span class="nav-label">Bengali Learning</span></button>
+      <button class="nav-item" data-page="p09"><span class="nav-num">09</span><span class="nav-label">Reproducibility Center</span></button>
+      <button class="nav-item" data-page="p10"><span class="nav-num">10</span><span class="nav-label">Research Reports</span></button>
+      <button class="nav-item" data-page="p11"><span class="nav-num">11</span><span class="nav-label">System Settings</span></button>
     </nav>
 
     <div class="sidebar-footer">
@@ -50,111 +51,58 @@
     <header class="topbar">
       <div class="topbar-left">
         <button id="mobile-menu-btn" class="icon-btn mobile-only" aria-label="Open Navigation">☰</button>
-        <div class="page-title" id="page-title">01 — Research Overview</div>
+        <div class="page-title" id="page-title">01 — Overview</div>
       </div>
       <div class="topbar-right">
         <span class="badge badge-muted" id="top-compute-pill">Device: --</span>
-        <button id="theme-toggle" class="btn btn-sm" type="button" aria-label="Toggle Light/Dark Theme">Theme: Light</button>
+        <button id="theme-toggle" class="btn btn-sm" type="button">Theme: Light</button>
       </div>
     </header>
 
     <main class="stage">
-      <!-- 01. RESEARCH OVERVIEW -->
+      <!-- 01. OVERVIEW -->
       <section id="page-p01" class="page active">
         <div class="kpi-grid" id="overview-kpis"></div>
-
         <div class="grid-2">
           <div class="sci-card">
             <div class="card-header">
               <div>
-                <div class="card-title">Latest Experiment Convergence</div>
+                <div class="card-title">Training &amp; Validation Convergence</div>
                 <div class="card-sub" id="ov-latest-label">Loading from backend...</div>
               </div>
               <span class="badge badge-blue" id="ov-device-badge">--</span>
             </div>
             <div id="ov-conv-plot" class="plot-box"></div>
           </div>
-
           <div class="sci-card">
             <div class="card-header">
               <div>
-                <div class="card-title">Domain-Shift Failure Investigation (Part 8)</div>
-                <div class="card-sub">Controlled ablation isolating channel permutation &amp; Dirichlet skew</div>
+                <div class="card-title">Controlled Domain-Shift Analysis</div>
+                <div class="card-sub">Independent held-out test accuracy across controlled regimes</div>
               </div>
               <span class="badge badge-amber">Verified Finding</span>
             </div>
             <div id="ov-domain-plot" class="plot-box"></div>
           </div>
         </div>
-
         <div class="sci-card">
           <div class="card-header">
-            <div class="card-title">Recent Research Activity</div>
+            <div class="card-title">Recent Experiments</div>
             <button class="btn btn-sm" id="btn-refresh-overview" type="button">Refresh</button>
           </div>
           <div class="table-wrap" id="ov-recent-table"></div>
         </div>
       </section>
 
-      <!-- 02. RESEARCH PAPER EXPLORER -->
+      <!-- 02. EXPERIMENT STUDIO -->
       <section id="page-p02" class="page">
         <div class="sci-card">
           <div class="card-header">
             <div>
-              <div class="card-title">Research Paper &amp; Algorithm Explorer</div>
-              <div class="card-sub">Truthful implementation statuses, equations, architectures, and source PDFs</div>
+              <div class="card-title">Experiment Studio — Configuration &amp; Launch</div>
+              <div class="card-sub">Validated configuration executed via PyTorch with strict train/val/test separation</div>
             </div>
-          </div>
-          <div id="papers-grid" class="grid-2"></div>
-        </div>
-      </section>
-
-      <!-- 03. ARCHITECTURE EXPLORER -->
-      <section id="page-p03" class="page">
-        <div class="sci-card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">Heterogeneous Federated Learning Flow</div>
-              <div class="card-sub">Interactive topology: Server, Heterogeneous Clients, Feature Extractors, and Knowledge Transfer</div>
-            </div>
-          </div>
-          <div id="arch-flow-diagram" class="grid-3"></div>
-        </div>
-
-        <div class="grid-2">
-          <div class="sci-card">
-            <div class="card-header">
-              <div class="card-title">Model Registry (Real PyTorch Introspection)</div>
-              <select id="model-select" aria-label="Select Model Architecture"></select>
-            </div>
-            <div id="model-meta-box"></div>
-          </div>
-
-          <div class="sci-card">
-            <div class="card-header">
-              <div class="card-title">Layer-by-Layer Forward Hook Trace</div>
-              <span class="badge badge-teal" id="model-macs-badge">--</span>
-            </div>
-            <div class="table-wrap" id="model-layers-table" style="max-height: 360px; overflow-y: auto;"></div>
-          </div>
-        </div>
-
-        <div class="sci-card">
-          <div class="card-header">
-            <div class="card-title">Repository Module Map</div>
-          </div>
-          <div class="table-wrap" id="sys-arch-table"></div>
-        </div>
-      </section>
-
-      <!-- 04. FEDERATED LEARNING SIMULATOR -->
-      <section id="page-p04" class="page">
-        <div class="sci-card">
-          <div class="card-header">
-            <div>
-              <div class="card-title">Federated Learning Experiment Configurator</div>
-              <div class="card-sub">Validated configuration executed via real PyTorch training &amp; SQLite persistence</div>
-            </div>
+            <span class="badge badge-blue" id="live-status-badge">idle</span>
           </div>
           <form id="sim-form">
             <div class="form-grid">
@@ -162,15 +110,15 @@
               <div class="field"><label for="sim-algo">Algorithm</label><select id="sim-algo"><option value="FedAvg">FedAvg (Baseline)</option></select></div>
               <div class="field"><label for="sim-dataset">Dataset</label><select id="sim-dataset"><option value="SyntheticDomainDataset">SyntheticDomainDataset</option></select></div>
               <div class="field"><label for="sim-model">Client Model</label><select id="sim-model"><option value="SimpleCNN">SimpleCNN (128-D)</option><option value="ResNetMini">ResNetMini (256-D)</option><option value="MobileNetMini">MobileNetMini (64-D)</option><option value="EfficientNetMini">EfficientNetMini (96-D)</option><option value="HeterogeneousMix">HeterogeneousMix (Local Only)</option></select></div>
-              <div class="field"><label for="sim-clients">Num Clients (2–12)</label><input id="sim-clients" type="number" min="2" max="12" value="4" /></div>
-              <div class="field"><label for="sim-partition">Partition Strategy</label><select id="sim-partition"><option value="dirichlet">Dirichlet Label-Skew</option><option value="iid">IID</option><option value="quantity_skew">Quantity-Skew</option></select></div>
+              <div class="field"><label for="sim-clients">Clients (2–12)</label><input id="sim-clients" type="number" min="2" max="12" value="4" /></div>
+              <div class="field"><label for="sim-partition">Partition</label><select id="sim-partition"><option value="dirichlet">Dirichlet Label-Skew</option><option value="iid">IID</option><option value="quantity_skew">Quantity-Skew</option></select></div>
               <div class="field"><label for="sim-alpha">Dirichlet Alpha</label><input id="sim-alpha" type="number" step="0.1" min="0.1" max="10" value="0.5" /></div>
               <div class="field"><label for="sim-rounds">Rounds (1–50)</label><input id="sim-rounds" type="number" min="1" max="50" value="5" /></div>
-              <div class="field"><label for="sim-epochs">Local Epochs (1–10)</label><input id="sim-epochs" type="number" min="1" max="10" value="2" /></div>
+              <div class="field"><label for="sim-epochs">Local Epochs</label><input id="sim-epochs" type="number" min="1" max="10" value="2" /></div>
               <div class="field"><label for="sim-batch">Batch Size</label><input id="sim-batch" type="number" min="8" max="256" value="32" /></div>
               <div class="field"><label for="sim-lr">Learning Rate</label><input id="sim-lr" type="number" step="0.001" min="0.0001" max="1" value="0.01" /></div>
               <div class="field"><label for="sim-seed">Random Seed</label><input id="sim-seed" type="number" min="0" value="42" /></div>
-              <div class="field"><label for="sim-shift">Domain Shift</label><select id="sim-shift"><option value="false">Disabled</option><option value="true">Enabled (Per-Client Shift)</option></select></div>
+              <div class="field"><label for="sim-shift">Domain Shift</label><select id="sim-shift"><option value="false">Disabled</option><option value="true">Enabled (Per-Client)</option></select></div>
             </div>
             <div style="margin-top: 16px; display: flex; gap: 10px;">
               <button class="btn btn-primary" type="submit" id="btn-start-sim">Launch Experiment</button>
@@ -178,49 +126,93 @@
             </div>
           </form>
         </div>
-      </section>
 
-      <!-- 05. LIVE EXPERIMENT DASHBOARD -->
-      <section id="page-p05" class="page">
         <div class="sci-card">
           <div class="card-header">
             <div>
               <div class="card-title">Live Experiment Monitor</div>
               <div class="card-sub" id="live-status-msg">Status: Idle</div>
             </div>
-            <div style="display:flex; gap:8px; align-items:center;">
-              <span class="badge badge-blue" id="live-status-badge">idle</span>
-              <button class="btn btn-danger btn-sm" type="button" id="btn-live-stop" disabled>Stop</button>
-            </div>
           </div>
           <div class="progress-track" style="margin-bottom: 14px;"><div id="live-progress-bar" class="progress-fill"></div></div>
-          <div class="kpi-grid" id="live-kpis"></div>
-        </div>
-
-        <div class="grid-2">
-          <div class="sci-card">
-            <div class="card-header"><div class="card-title">Real-Time Accuracy &amp; Loss</div></div>
+          <div class="kpi-grid" id="live-kpis" style="margin-bottom: 14px;"></div>
+          <div class="grid-2">
             <div id="live-plot" class="plot-box"></div>
-          </div>
-          <div class="sci-card">
-            <div class="card-header"><div class="card-title">Execution Logs</div></div>
             <div id="live-logs" class="log-box">No active simulation logs.</div>
           </div>
         </div>
       </section>
 
-      <!-- 06. MATRIX EXPLORER -->
-      <section id="page-p06" class="page">
+      <!-- 03. FEDERATED CLIENT NETWORK -->
+      <section id="page-p03" class="page">
         <div class="sci-card">
           <div class="card-header">
             <div>
-              <div class="card-title">Scientific Matrix Explorer</div>
-              <div class="card-sub">Linear CKA, Cosine Similarity, Feature Correlation, Confusion Matrix (NaN-masked when undefined)</div>
+              <div class="card-title">Federated Client Network &amp; Heterogeneous Topologies</div>
+              <div class="card-sub">Client architectures, parameter counts, communication overhead, and client-level performance</div>
+            </div>
+          </div>
+          <div id="arch-flow-diagram" class="grid-3"></div>
+        </div>
+        <div class="grid-2">
+          <div class="sci-card">
+            <div class="card-header">
+              <div class="card-title">Client-Level Performance Distribution</div>
+              <span class="badge badge-teal" id="client-perf-source">--</span>
+            </div>
+            <div id="client-perf-plot" class="plot-box"></div>
+          </div>
+          <div class="sci-card">
+            <div class="card-header">
+              <div class="card-title">Communication Cost per Round</div>
+              <span class="badge badge-blue">Upload + Broadcast</span>
+            </div>
+            <div id="comm-cost-plot" class="plot-box"></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="sci-card">
+            <div class="card-header">
+              <div class="card-title">Model Registry (PyTorch Introspection)</div>
+              <select id="model-select" aria-label="Select Model Architecture"></select>
+            </div>
+            <div id="model-meta-box"></div>
+          </div>
+          <div class="sci-card">
+            <div class="card-header">
+              <div class="card-title">Layer-by-Layer Forward Hook Trace</div>
+              <span class="badge badge-teal" id="model-macs-badge">--</span>
+            </div>
+            <div class="table-wrap" id="model-layers-table" style="max-height: 320px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04. RESEARCH ALGORITHMS -->
+      <section id="page-p04" class="page">
+        <div class="sci-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Research Algorithms &amp; Truthful Implementation Status</div>
+              <div class="card-sub">Paper-mapped mathematical formulations, limitations, and PDF references</div>
+            </div>
+          </div>
+          <div id="papers-grid" class="grid-2"></div>
+        </div>
+      </section>
+
+      <!-- 05. SCIENTIFIC ANALYTICS -->
+      <section id="page-p05" class="page">
+        <div class="sci-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Scientific Analytics — Matrices &amp; Confusion Inspection</div>
+              <div class="card-sub">Linear CKA, Cosine Similarity, Feature Correlation, and Confusion Matrix (NaN-masked when undefined)</div>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <select id="matrix-exp-select" aria-label="Select Experiment for Matrices"></select>
+              <select id="matrix-exp-select" aria-label="Select Experiment"></select>
               <select id="matrix-type-select" aria-label="Select Matrix Type">
-                <option value="client_linear_cka">Linear CKA</option>
+                <option value="client_linear_cka">Linear CKA Matrix</option>
                 <option value="client_cosine_similarity">Client Cosine Similarity</option>
                 <option value="client_feature_correlation">Client Feature Correlation</option>
                 <option value="feature_dimension_correlation">Feature-Dimension Correlation</option>
@@ -235,17 +227,50 @@
         </div>
       </section>
 
-      <!-- 07. PERFORMANCE COMPARISON -->
+      <!-- 06. MODEL COMPARISON -->
+      <section id="page-p06" class="page">
+        <div class="sci-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Multi-Seed Benchmark Comparison (Mean ± 95% CI)</div>
+              <div class="card-sub">Derived strictly from real benchmark outputs (`results/benchmarks/benchmark_suite.json`); incompatible methods are marked explicitly</div>
+            </div>
+          </div>
+          <div id="bench-compare-plot" class="plot-box"></div>
+          <div class="table-wrap" id="bench-compare-table" style="margin-top: 14px;"></div>
+        </div>
+        <div class="sci-card">
+          <div class="card-header">
+            <div class="card-title">Saved Experiments — Convergence &amp; Independent Test Comparison</div>
+          </div>
+          <div id="compare-plot" class="plot-box"></div>
+          <div class="table-wrap" id="compare-table" style="margin-top: 14px;"></div>
+        </div>
+      </section>
+
+      <!-- 07. ABLATION STUDIES -->
       <section id="page-p07" class="page">
         <div class="sci-card">
           <div class="card-header">
             <div>
-              <div class="card-title">Cross-Experiment Performance Comparison</div>
-              <div class="card-sub">Derived strictly from saved experiment JSONs; unrun benchmarks remain unpopulated</div>
+              <div class="card-title">Ablation Studies (FCCL+, FedFoA, FedHARM, MAPSeg)</div>
+              <div class="card-sub">Real results from `results/benchmarks/ablation_studies.json`</div>
             </div>
+            <select id="ablation-method-select" aria-label="Select Ablation Method">
+              <option value="fccl_plus">FCCL+ Ablations</option>
+              <option value="fedfoa">FedFoA Ablations</option>
+              <option value="fedharm">FedHARM Ablations</option>
+              <option value="mapseg">MAPSeg 3D Ablations</option>
+            </select>
           </div>
-          <div id="compare-plot" class="plot-box"></div>
-          <div class="table-wrap" id="compare-table" style="margin-top: 16px;"></div>
+          <div id="ablation-plot" class="plot-box"></div>
+          <div class="table-wrap" id="ablation-table" style="margin-top: 14px;"></div>
+        </div>
+        <div class="sci-card">
+          <div class="card-header">
+            <div class="card-title">Controlled Non-IID Regimes (IID, Label Skew, Quantity Skew, Domain Shift)</div>
+          </div>
+          <div id="noniid-plot" class="plot-box"></div>
         </div>
       </section>
 
@@ -255,22 +280,62 @@
           <div class="card-header">
             <div class="card-title">Experiment History &amp; Provenance</div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-              <input id="hist-search" type="search" placeholder="Search experiments..." style="padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: 7px;" />
-              <select id="hist-sort">
-                <option value="newest">Newest First</option>
-                <option value="accuracy_desc">Accuracy (High → Low)</option>
-                <option value="accuracy_asc">Accuracy (Low → High)</option>
-                <option value="comm_asc">Lowest Comm Cost</option>
+              <input id="hist-search" type="search" placeholder="Search name..." style="padding: 6px 10px; border: 1px solid var(--border-strong); border-radius: 7px;" />
+              <select id="hist-filter-algo" aria-label="Filter by Algorithm">
+                <option value="">All Algorithms</option>
+                <option value="FedAvg">FedAvg</option>
               </select>
-              <button id="hist-refresh" class="btn btn-sm" type="button">Refresh</button>
+              <select id="hist-filter-dataset" aria-label="Filter by Dataset">
+                <option value="">All Datasets</option>
+                <option value="SyntheticDomainDataset">SyntheticDomainDataset</option>
+              </select>
+              <input id="hist-filter-seed" type="number" placeholder="Seed" style="width: 90px; padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: 7px;" />
+              <select id="hist-sort">
+                <option value="newest">Newest</option>
+                <option value="accuracy_desc">Accuracy ↓</option>
+                <option value="accuracy_asc">Accuracy ↑</option>
+                <option value="comm_asc">Lowest Comm</option>
+              </select>
+              <button id="hist-refresh" class="btn btn-sm" type="button">Apply</button>
             </div>
           </div>
           <div class="table-wrap" id="hist-table"></div>
         </div>
+
+        <div class="sci-card" id="exp-detail-card" style="display:none;">
+          <div class="card-header">
+            <div>
+              <div class="card-title" id="exp-detail-title">Experiment Details</div>
+              <div class="card-sub" id="exp-detail-sub">--</div>
+            </div>
+            <button class="btn btn-sm" type="button" id="btn-close-detail">Close</button>
+          </div>
+          <div class="kpi-grid" id="exp-detail-kpis" style="margin-bottom: 14px;"></div>
+          <div class="grid-2">
+            <div id="exp-detail-plot" class="plot-box"></div>
+            <pre id="exp-detail-config" class="log-box"></pre>
+          </div>
+        </div>
       </section>
 
-      <!-- 09. RESULTS AND REPORTS -->
+      <!-- 09. REPRODUCIBILITY CENTER -->
       <section id="page-p09" class="page">
+        <div class="sci-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Reproducibility &amp; Environment Manifest</div>
+              <div class="card-sub">Live system, Git commit SHA, and version compatibility verification</div>
+            </div>
+            <button class="btn btn-sm" type="button" id="btn-refresh-repro">Refresh Manifest</button>
+          </div>
+          <div class="kpi-grid" id="repro-kpis" style="margin-bottom: 14px;"></div>
+          <div class="card-sub" style="margin-bottom: 6px;">Exact CLI Reproduction &amp; Artifact Export Command:</div>
+          <pre class="log-box" id="repro-cli-cmd">python -m experiments.reproducibility --from-result results/prototype_run.json --export-dir results/reproduced_proto</pre>
+        </div>
+      </section>
+
+      <!-- 10. RESEARCH REPORTS -->
+      <section id="page-p10" class="page">
         <div class="grid-2">
           <div class="sci-card">
             <div class="card-header">
@@ -279,28 +344,31 @@
             </div>
             <pre id="report-markdown" class="log-box" style="max-height: 440px; white-space: pre-wrap;">Select an experiment to view its reproducibility report.</pre>
           </div>
-
           <div class="sci-card">
             <div class="card-header"><div class="card-title">Artifact Downloads (PNG, SVG, PDF, CSV, Checkpoints)</div></div>
             <div id="downloads-list" class="log-box" style="max-height: 440px;"></div>
           </div>
         </div>
-
         <div class="sci-card">
           <div class="card-header"><div class="card-title">Publication Figures Gallery (300 DPI)</div></div>
           <div id="figures-gallery" class="grid-2"></div>
         </div>
       </section>
 
-      <!-- 10. BENGALI LEARNING CENTER -->
-      <section id="page-p10" class="page">
+      <!-- 11. SYSTEM SETTINGS -->
+      <section id="page-p11" class="page">
         <div class="sci-card">
           <div class="card-header">
-            <div>
-              <div class="card-title">বাংলা ফেডারেটেড লার্নিং শিক্ষা কেন্দ্র (Bengali Learning Center)</div>
-              <div class="card-sub">সহজ বাংলায় FL মূলনীতি, Non-IID, Domain Shift এবং ৫টি রিসার্চ মেথডের গাণিতিক ব্যাখ্যা ও কোড</div>
-            </div>
+            <div class="card-title">Hardware &amp; Compute Configuration</div>
           </div>
+          <div class="kpi-grid" id="sys-compute-kpis"></div>
+        </div>
+        <div class="sci-card">
+          <div class="card-header"><div class="card-title">Repository Module Map</div></div>
+          <div class="table-wrap" id="sys-arch-table"></div>
+        </div>
+        <div class="sci-card">
+          <div class="card-header"><div class="card-title">বাংলা ফেডারেটেড লার্নিং শিক্ষা কেন্দ্র (Bengali Learning Guide)</div></div>
           <div id="bengali-topics" class="grid-2"></div>
         </div>
       </section>

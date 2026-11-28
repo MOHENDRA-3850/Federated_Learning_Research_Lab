@@ -163,11 +163,10 @@ def hybrid_ce_dice_loss(logits: torch.Tensor, targets: torch.Tensor, eps: float 
 
 
 def glc_cosine_loss(chi_loc: torch.Tensor, chi_glo: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
-    """GLC latent cosine similarity regularization (Eq. 4)."""
+    """GLC latent cosine similarity regularization: 1 - cos(v_loc, v_glo) in [0, 2] (Eq. 4)."""
     v_loc = chi_loc.flatten(1)
     v_glo = chi_glo.flatten(1)
-    denom = torch.clamp(torch.maximum(v_loc.norm(dim=1), v_glo.norm(dim=1)), min=eps)
-    cos = torch.sum(v_loc * v_glo, dim=1) / denom
+    cos = F.cosine_similarity(v_loc, v_glo, dim=1, eps=eps)
     return torch.mean(1.0 - cos)
 
 
@@ -181,6 +180,69 @@ def dice_score_3d(logits: torch.Tensor, targets: torch.Tensor, num_classes: int,
         inter = torch.sum(p * t)
         dices.append(float(((2.0 * inter + eps) / (p.sum() + t.sum() + eps)).item()))
     return float(np.mean(dices))
+
+
+def _surface_voxels(mask_3d: np.ndarray) -> np.ndarray:
+    """Extract surface coordinates of a 3D binary mask via 6-neighbor erosion."""
+    if not np.any(mask_3d):
+        return np.empty((0, 3), dtype=np.float64)
+    padded = np.pad(mask_3d, 1, mode="constant", constant_values=False)
+    interior = (
+        padded[1:-1, 1:-1, 1:-1]
+        & padded[:-2, 1:-1, 1:-1] & padded[2:, 1:-1, 1:-1]
+        & padded[1:-1, :-2, 1:-1] & padded[1:-1, 2:, 1:-1]
+        & padded[1:-1, 1:-1, :-2] & padded[1:-1, 1:-1, 2:]
+    )
+    surface = mask_3d & (~interior)
+    return np.argwhere(surface).astype(np.float64)
+
+
+def evaluate_segmentation_3d(
+    logits: torch.Tensor, targets: torch.Tensor, num_classes: int, eps: float = 1e-6
+) -> Dict[str, object]:
+    """Compute Dice, per-class Dice, IoU, HD95, and ASSD on 3D volumetric predictions."""
+    preds = logits.argmax(dim=1).detach().cpu().numpy()
+    targs = targets.detach().cpu().numpy()
+
+    per_class_dice: List[float] = []
+    per_class_iou: List[float] = []
+    for c in range(num_classes):
+        p = (preds == c)
+        t = (targs == c)
+        inter = float(np.sum(p & t))
+        p_sum = float(np.sum(p))
+        t_sum = float(np.sum(t))
+        union = float(np.sum(p | t))
+        per_class_dice.append(round((2.0 * inter + eps) / (p_sum + t_sum + eps), 6))
+        per_class_iou.append(round((inter + eps) / (union + eps), 6))
+
+    # Surface metrics (HD95, ASSD) over foreground (class > 0) across batch
+    hd95_vals: List[float] = []
+    assd_vals: List[float] = []
+    for b in range(preds.shape[0]):
+        s_p = _surface_voxels(preds[b] > 0)
+        s_t = _surface_voxels(targs[b] > 0)
+        if len(s_p) > 0 and len(s_t) > 0:
+            # Chunked Euclidean distance for memory safety on 3D surfaces
+            min_pt = np.empty(len(s_p), dtype=np.float64)
+            for i in range(0, len(s_p), 256):
+                d_blk = np.sqrt(np.sum((s_p[i : i + 256, None, :] - s_t[None, :, :]) ** 2, axis=-1))
+                min_pt[i : i + 256] = d_blk.min(axis=1)
+            min_tp = np.empty(len(s_t), dtype=np.float64)
+            for j in range(0, len(s_t), 256):
+                d_blk = np.sqrt(np.sum((s_t[j : j + 256, None, :] - s_p[None, :, :]) ** 2, axis=-1))
+                min_tp[j : j + 256] = d_blk.min(axis=1)
+            both = np.concatenate([min_pt, min_tp])
+            hd95_vals.append(float(np.percentile(both, 95)))
+            assd_vals.append(float((min_pt.mean() + min_tp.mean()) / 2.0))
+
+    return {
+        "dice_mean": round(float(np.mean(per_class_dice)), 6),
+        "iou_mean": round(float(np.mean(per_class_iou)), 6),
+        "per_class_dice": per_class_dice,
+        "hd95": round(float(np.mean(hd95_vals)), 6) if hd95_vals else None,
+        "assd": round(float(np.mean(assd_vals)), 6) if assd_vals else None,
+    }
 
 
 @torch.no_grad()
@@ -251,10 +313,23 @@ class FedMAPSegClient:
 
 
 class FedMAPSegServer:
-    """Federated UDA server aggregating client EMA teacher weights via FedAvg (Sec. 3.5)."""
+    """Federated UDA server: source-domain supervision + aggregating client EMA teachers (Sec. 3.5)."""
 
     def __init__(self, model: MAPSegModel, device: torch.device = torch.device("cpu")):
         self.model = model.to(device)
+        self.device = device
+
+    def source_train_step(self, x_source: torch.Tensor, y_source: torch.Tensor, lr: float = 1e-3) -> float:
+        """Supervised source-domain training on the server (never accesses client target data)."""
+        self.model.train()
+        x_source, y_source = x_source.to(self.device), y_source.to(self.device)
+        opt = torch.optim.Adam(self.model.parameters(), lr=lr)
+        opt.zero_grad()
+        logits, chi_loc, chi_glo = self.model.forward_glc(x_source, x_source)
+        loss = hybrid_ce_dice_loss(logits, y_source) + 0.025 * glc_cosine_loss(chi_loc, chi_glo)
+        loss.backward()
+        opt.step()
+        return float(loss.item())
 
     def aggregate_teachers(self, payloads: List[Dict[str, object]]) -> Dict[str, torch.Tensor]:
         agg = fedavg_aggregate(payloads)

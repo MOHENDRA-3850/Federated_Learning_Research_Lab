@@ -64,6 +64,8 @@ def list_experiments(
     search: str = "",
     algorithm: str = "",
     partition: str = "",
+    dataset: str = "",
+    seed: Optional[int] = None,
     sort_by: str = "newest",
     page: int = 1,
     page_size: int = 25,
@@ -81,11 +83,17 @@ def list_experiments(
             last = hist[-1] if hist else {}
             cfg = d.get("config", {})
             algo = cfg.get("algorithm", "FedAvg")
+            ds_name = cfg.get("dataset", "SyntheticDomainDataset")
+            exp_seed = int(cfg.get("seed", 42))
             part = d.get("partition_type", cfg.get("partition", "unknown"))
             name = d.get("experiment_name", p.stem)
             if search and search.lower() not in name.lower() and search.lower() not in p.stem.lower():
                 continue
             if algorithm and algorithm.lower() != algo.lower():
+                continue
+            if dataset and dataset.lower() != ds_name.lower():
+                continue
+            if seed is not None and exp_seed != seed:
                 continue
             if partition and partition.lower() not in part.lower():
                 continue
@@ -232,9 +240,10 @@ def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
                         "client_id": client.client_id,
                         "num_samples": client.num_samples,
                         "train_loss": round(p["train_loss"], 4),
+                        "train_accuracy": round(p.get("train_accuracy", 0.0), 4),
                         "local_val_accuracy": round(c_eval["accuracy"], 4),
-                        "local_test_accuracy": round(c_eval["accuracy"], 4),
-                        "local_test_loss": round(c_eval["loss"], 4),
+                        "local_test_accuracy": None,
+                        "local_val_loss": round(c_eval["loss"], 4),
                     }
                 )
                 payloads.append(p)
@@ -270,8 +279,9 @@ def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
                 "round": r,
                 "train_loss": round(avg_loss, 4),
                 "val_accuracy": round(val_m["accuracy"], 4),
-                "test_accuracy": round(val_m["accuracy"], 4),
-                "test_loss": round(val_m["loss"], 4),
+                "val_loss": round(val_m["loss"], 4),
+                "test_accuracy": None,
+                "test_loss": None,
                 "macro_f1": round(val_m["macro_f1"], 4),
                 **{k: v for k, v in comm_rec.items() if k != "round"},
                 "round_time_sec": round(time.perf_counter() - r_start, 4),

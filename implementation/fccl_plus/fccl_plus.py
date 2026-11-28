@@ -14,6 +14,8 @@ from implementation.common.model_registry import ClientModelProfile
 
 def fccm_cross_correlation(z_i: torch.Tensor, z_bar: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
     """Mean-subtracted batch-normalized cross-correlation matrix M_i (Eq. 1)."""
+    if z_i.ndim != 2 or z_i.shape != z_bar.shape:
+        raise ValueError(f"Expected matching 2D (B, C) logits, got {tuple(z_i.shape)} and {tuple(z_bar.shape)}.")
     zi_c = z_i - z_i.mean(dim=0, keepdim=True)
     zb_c = z_bar - z_bar.mean(dim=0, keepdim=True)
     zi_n = zi_c / (torch.norm(zi_c, p=2, dim=0, keepdim=True) + eps)

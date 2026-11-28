@@ -65,6 +65,7 @@ def run_simulation(config: Dict[str, Any], instrument: bool = False) -> Dict[str
     rounds = int(config.get("rounds", 5))
     local_epochs = int(config.get("local_epochs", 2))
     lr = float(config.get("lr", 0.01))
+    optimizer_name = str(config.get("optimizer", "SGD"))
     model_name = config.get("model_name", "SimpleCNN")
     partition = config.get("partition", "dirichlet")
     alpha = float(config.get("dirichlet_alpha", 0.5))
@@ -104,22 +105,34 @@ def run_simulation(config: Dict[str, Any], instrument: bool = False) -> Dict[str
         for cid in range(num_clients)
     }
 
-    global_model = build_model(model_name, in_channels=in_channels, num_classes=num_classes)
+    hetero_models = config.get("client_models")
+    base_model_name = "SimpleCNN" if model_name == "HeterogeneousMix" else model_name
+    global_model = build_model(base_model_name, in_channels=in_channels, num_classes=num_classes)
     server = FedAvgServer(global_model, device=device)
-    clients = [
-        FedAvgClient(
-            client_id=cid,
-            model=build_model(model_name, in_channels=in_channels, num_classes=num_classes),
-            train_dataset=client_datasets[cid],
-            batch_size=batch_size, lr=lr, num_classes=num_classes, seed=seed, device=device,
+    hetero_cycle = ["SimpleCNN", "ResNetMini", "MobileNetMini", "EfficientNetMini"]
+    clients = []
+    for cid in range(num_clients):
+        if isinstance(hetero_models, list) and cid < len(hetero_models):
+            m_name = hetero_models[cid]
+        elif model_name == "HeterogeneousMix":
+            m_name = hetero_cycle[cid % len(hetero_cycle)]
+        else:
+            m_name = model_name
+        clients.append(
+            FedAvgClient(
+                client_id=cid,
+                model=build_model(m_name, in_channels=in_channels, num_classes=num_classes),
+                train_dataset=client_datasets[cid],
+                batch_size=batch_size, lr=lr, optimizer_name=optimizer_name,
+                num_classes=num_classes, seed=seed, device=device,
+            )
         )
-        for cid in range(num_clients)
-    ]
 
     comm = CommunicationTracker()
     rng = np.random.default_rng(seed)
     history: List[Dict[str, Any]] = []
     client_history: List[Dict[str, Any]] = []
+    client_selection_history: List[Dict[str, Any]] = []
     matrices: Dict[str, np.ndarray] = {}
     best_val_acc = -1.0
     best_state_dict = None
@@ -129,11 +142,14 @@ def run_simulation(config: Dict[str, Any], instrument: bool = False) -> Dict[str
     for r in range(1, rounds + 1):
         round_start = time.perf_counter()
         selected = server.select_clients(clients, participation_rate=participation_rate, rng=rng)
+        client_selection_history.append({"round": r, "selected_clients": [c.client_id for c in selected]})
         global_weights = server.global_model.state_dict()
         payloads = []
+        is_hetero = len({type(c.model).__name__ for c in clients}) > 1
 
         for client in selected:
-            client.set_weights(global_weights)
+            if not is_hetero:
+                client.set_weights(global_weights)
             failed = bool(failure_rate > 0.0 and rng.random() < failure_rate)
             p = client.local_train(local_epochs=local_epochs, simulate_failure=failed)
             if instrument and not p["failed"]:
@@ -143,9 +159,11 @@ def run_simulation(config: Dict[str, Any], instrument: bool = False) -> Dict[str
                     "client_id": client.client_id,
                     "num_samples": client.num_samples,
                     "train_loss": round(p["train_loss"], 4),
+                    "train_accuracy": round(p["train_accuracy"], 4),
                     "local_val_accuracy": round(c_val["accuracy"], 4),
                     "local_val_loss": round(c_val["loss"], 4),
-                    "local_test_accuracy": round(c_val["accuracy"], 4),
+                    "local_test_accuracy": None,
+                    "compute_time_sec": p["compute_time_sec"],
                 }
                 if use_domain_shift and domain_test_loaders:
                     intra = client.evaluate(domain_test_loaders[client.client_id])["accuracy"]
@@ -158,34 +176,45 @@ def run_simulation(config: Dict[str, Any], instrument: bool = False) -> Dict[str
                 client_history.append(c_row)
             payloads.append(p)
 
-        if instrument and r == rounds:
+        if instrument and r == rounds and not is_hetero:
             client_feats = extract_client_representations(clients, val_loader, device)
             matrix_bundle = _compute_matrix_bundle(client_feats)
             matrices = matrix_bundle["matrices"]
 
-        agg = server.aggregate(payloads)
+        agg_start = time.perf_counter()
+        if not is_hetero:
+            agg = server.aggregate(payloads)
+            down_bytes = agg["bytes_broadcast"]
+        else:
+            down_bytes = 0
+        server_agg_sec = round(time.perf_counter() - agg_start, 6)
         up_bytes = sum(p["bytes_sent"] for p in payloads)
-        comm_rec = comm.record_round(r, up_bytes, agg["bytes_broadcast"])
+        comm_rec = comm.record_round(r, up_bytes, down_bytes)
 
-        # Evaluate ONLY on validation set during training rounds (never select checkpoints on test!)
+        # Evaluate ONLY on validation set during training rounds (never copy val metrics into test fields!)
         val_metrics = evaluate_classifier(server.global_model, val_loader, device, num_classes=num_classes)
         if val_metrics["accuracy"] > best_val_acc:
             best_val_acc = val_metrics["accuracy"]
             best_state_dict = {k: v.clone() for k, v in server.global_model.state_dict().items()}
             best_round = r
 
-        valid_losses = [p["train_loss"] for p in payloads if not p.get("failed", False)]
-        avg_train_loss = sum(valid_losses) / max(1, len(valid_losses))
+        valid_payloads = [p for p in payloads if not p.get("failed", False)]
+        avg_train_loss = sum(p["train_loss"] for p in valid_payloads) / max(1, len(valid_payloads))
+        avg_train_acc = sum(p["train_accuracy"] for p in valid_payloads) / max(1, len(valid_payloads))
+        client_compute_sec = round(sum(p.get("compute_time_sec", 0.0) for p in payloads), 6)
         history.append(
             {
                 "round": r,
                 "train_loss": round(avg_train_loss, 4),
+                "train_accuracy": round(avg_train_acc, 4),
                 "val_accuracy": round(val_metrics["accuracy"], 4),
                 "val_loss": round(val_metrics["loss"], 4),
-                "test_accuracy": round(val_metrics["accuracy"], 4),
-                "test_loss": round(val_metrics["loss"], 4),
+                "test_accuracy": None,
+                "test_loss": None,
                 "macro_f1": round(val_metrics["macro_f1"], 4),
                 **{k: v for k, v in comm_rec.items() if k != "round"},
+                "client_compute_sec": client_compute_sec,
+                "server_agg_sec": server_agg_sec,
                 "round_time_sec": round(time.perf_counter() - round_start, 4),
             }
         )
@@ -214,6 +243,7 @@ def run_simulation(config: Dict[str, Any], instrument: bool = False) -> Dict[str
         "final_test_metrics": final_test_metrics,
         "final_accuracy": round(final_test_metrics["accuracy"], 4),
         "total_time_sec": round(time.perf_counter() - start_time, 4),
+        "client_selection_history": client_selection_history,
         **comm.summary(),
         "history": history,
     }

@@ -23,6 +23,21 @@ class TestAPIAndDBLifecycle(unittest.TestCase):
         self.assertEqual(rep.status_code, 200)
         self.assertIn("Held-Out Test Results", rep.json()["markdown"])
 
+        csv_resp = client.get("/api/experiments/prototype_run/csv")
+        self.assertEqual(csv_resp.status_code, 200)
+        self.assertIn("round,train_loss", csv_resp.text)
+
+        filtered = client.get("/api/experiments?algorithm=FedAvg&dataset=SyntheticDomainDataset&seed=42")
+        self.assertEqual(filtered.status_code, 200)
+        self.assertGreaterEqual(filtered.json()["total"], 1)
+
+        manifest = client.get("/api/reproducibility/manifest")
+        self.assertEqual(manifest.status_code, 200)
+        self.assertIn("git_commit_sha", manifest.json())
+
+        for ep in ("/api/benchmarks/suite", "/api/benchmarks/ablations", "/api/benchmarks/non-iid"):
+            self.assertEqual(client.get(ep).status_code, 200)
+
     def test_security_guards_and_validation(self):
         client = TestClient(app)
         # Invalid model name rejected by Pydantic
