@@ -531,17 +531,15 @@ export const ExperimentsSection: React.FC = () => {
                     className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--ink-primary)]"
                   />
 
-                  <input
-                    type="password"
-                    value={apiKey}
-                    onChange={(e) => setApiKey(e.target.value)}
-                    placeholder={
-                      authRequired
-                        ? 'Required X-API-Key (FL_LAB_API_TOKEN)'
-                        : 'Optional X-API-Key (if backend token enabled)'
-                    }
-                    className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--ink-primary)]"
-                  />
+                  {authRequired && (
+                    <input
+                      type="password"
+                      value={apiKey}
+                      onChange={(e) => setApiKey(e.target.value)}
+                      placeholder="Required X-API-Key (FL_LAB_API_TOKEN)"
+                      className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--ink-primary)]"
+                    />
+                  )}
 
                   <div className="flex gap-2">
                     <button
