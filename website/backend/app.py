@@ -1,5 +1,11 @@
 """Modular FastAPI application entrypoint for FL_Research_Lab (Part 13)."""
 
+import os
+
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
 from contextlib import closing
 import csv
 import io
@@ -64,6 +70,10 @@ _REQUIRED_CORS_ORIGINS = [
     "https://federated-learning.netlify.app",
     "http://localhost:5173",
     "http://127.0.0.1:5173",
+    "http://localhost:4173",
+    "http://127.0.0.1:4173",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
 ]
 _ALLOWED_ORIGINS = list(
     dict.fromkeys([*_REQUIRED_CORS_ORIGINS, *(o for o in CORS_ORIGINS if o != "*")])
