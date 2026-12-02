@@ -13,16 +13,15 @@ import {
   History,
 } from 'lucide-react';
 import {
-  ARCHIVE_CATALOG,
   ArchiveCatalogEntry,
   DEFAULT_CONFIG,
   ExperimentConfigState,
   ExperimentPayload,
-  RECORDED_PRESETS,
-  fetchAndNormalizeArtifact,
-  loadRecordedExperimentForConfig,
-  resolveRecordedExperimentForConfig,
-  validateExperimentConfig,
+  findExactCatalogEntry,
+  getCompatibleFieldOptions,
+  loadArchiveCatalog,
+  loadExperimentForCatalogEntry,
+  reconcileConfigForChange,
 } from '../data/experimentsCatalog';
 import { ExperimentChart2D } from './ExperimentChart2D';
 
@@ -32,46 +31,64 @@ const ExperimentChart3D = lazy(() =>
 
 type StudioMode = 'config' | 'recorded';
 type GraphDimension = '2d' | '3d';
-type RunState = 'ready' | 'validating' | 'replaying' | 'completed' | 'stopped' | 'failed';
+type RunState = 'ready' | 'loading' | 'replaying' | 'completed' | 'stopped' | 'failed';
 
-const ALGORITHM_OPTIONS: { name: ExperimentConfigState['algorithm']; implemented: boolean }[] = [
-  { name: 'FedAvg', implemented: true },
-  { name: 'FCCL', implemented: true },
-  { name: 'FCCL+', implemented: true },
-  { name: 'FedHARM', implemented: true },
-  { name: 'FedFoA', implemented: true },
-];
-
-const DATASET_OPTIONS = [
-  { id: 'SyntheticDomainDataset', name: 'SyntheticDomainDataset', available: true },
-];
+const PARTITION_LABELS: Record<string, string> = {
+  dirichlet: 'Dirichlet (Non-IID)',
+  iid: 'IID',
+  quantity_skew: 'Quantity Skew',
+};
 
 export const ExperimentsSection: React.FC = () => {
   const [mode, setMode] = useState<StudioMode>('config');
   const [graphMode, setGraphMode] = useState<GraphDimension>('2d');
+  const [catalogEntries, setCatalogEntries] = useState<ArchiveCatalogEntry[]>([]);
   const [config, setConfig] = useState<ExperimentConfigState>(DEFAULT_CONFIG);
-  const [selectedPresetId, setSelectedPresetId] = useState<string>('prototype_instrumented');
+  const [selectedArchiveId, setSelectedArchiveId] = useState<string>('prototype_instrumented_run');
 
   // Replay & loaded experiment state
-  const [runState, setRunState] = useState<RunState>('ready');
+  const [runState, setRunState] = useState<RunState>('loading');
   const [activeExpId, setActiveExpId] = useState<string | null>(null);
   const [progressMsg, setProgressMsg] = useState<string>(
-    'Select a configuration or recorded preset and click Run Experiment to replay verified archive telemetry.'
+    'Scanning repository experiment archives...'
   );
   const [progressPct, setProgressPct] = useState<number>(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [suggestions, setSuggestions] = useState<ArchiveCatalogEntry[]>([]);
   const [experiment, setExperiment] = useState<ExperimentPayload | null>(null);
   const [showProvenance, setShowProvenance] = useState<boolean>(false);
 
   const replayAbortRef = useRef<boolean>(false);
-  const validation = useMemo(() => validateExperimentConfig(config), [config]);
 
-  // Load initial verified recorded artifact on mount (cached statically)
+  const fieldOptions = useMemo(
+    () => getCompatibleFieldOptions(catalogEntries, config),
+    [catalogEntries, config]
+  );
+
+  const matchedEntry = useMemo(
+    () => findExactCatalogEntry(catalogEntries, config),
+    [catalogEntries, config]
+  );
+
+  const instrumentedEntry = useMemo(
+    () =>
+      catalogEntries.find((e) => e.id === 'prototype_instrumented_run') ??
+      catalogEntries.find((e) => e.has_client_history) ??
+      null,
+    [catalogEntries]
+  );
+
+  // Load scanned repository archive catalog + initial verified experiment on mount
   useEffect(() => {
     let mounted = true;
-    loadRecordedExperimentForConfig(DEFAULT_CONFIG, 'prototype_instrumented')
-      .then((payload) => {
+    loadArchiveCatalog()
+      .then(async (entries) => {
+        if (!mounted) return;
+        setCatalogEntries(entries);
+        const initialEntry =
+          entries.find((e) => e.id === 'prototype_instrumented_run') ?? entries[0];
+        setConfig(initialEntry.config);
+        setSelectedArchiveId(initialEntry.id);
+        const payload = await loadExperimentForCatalogEntry(initialEntry);
         if (!mounted) return;
         setExperiment(payload);
         setActiveExpId(payload.experiment_id);
@@ -82,7 +99,7 @@ export const ExperimentsSection: React.FC = () => {
       .catch(() => {
         if (!mounted) return;
         setRunState('failed');
-        setErrorMsg('Failed to load initial recorded repository artifact.');
+        setErrorMsg('Failed to load repository archive manifest.');
       });
 
     return () => {
@@ -94,7 +111,6 @@ export const ExperimentsSection: React.FC = () => {
   const replayExperimentRounds = async (payload: ExperimentPayload) => {
     replayAbortRef.current = false;
     setActiveExpId(payload.experiment_id);
-    setSuggestions([]);
     const totalRounds = payload.history.length;
 
     if (totalRounds <= 1) {
@@ -111,7 +127,7 @@ export const ExperimentsSection: React.FC = () => {
 
     setRunState('replaying');
     setProgressPct(10);
-    setProgressMsg(`Replaying precomputed rounds for ${payload.experiment_name} (${totalRounds} rounds)...`);
+    setProgressMsg(`Replaying archived rounds for ${payload.experiment_name} (${totalRounds} rounds)...`);
 
     for (let idx = 0; idx < totalRounds; idx++) {
       if (replayAbortRef.current) {
@@ -157,49 +173,33 @@ export const ExperimentsSection: React.FC = () => {
     );
   };
 
-  const handleLoadRecordedPreset = async (presetId: string) => {
-    setSelectedPresetId(presetId);
-    const preset = RECORDED_PRESETS.find((p) => p.id === presetId);
-    if (!preset) return;
-    setConfig(preset.defaultConfig);
-    setRunState('validating');
-    setProgressPct(35);
-    setProgressMsg(`Loading repository archive ${preset.file}...`);
-    setErrorMsg(null);
-    setSuggestions([]);
-    try {
-      const payload = await loadRecordedExperimentForConfig(preset.defaultConfig, preset.id);
-      await replayExperimentRounds(payload);
-    } catch (err) {
-      setRunState('failed');
-      setProgressPct(0);
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to load recorded artifact.');
-    }
-  };
-
   const handleLoadCatalogEntry = async (entry: ArchiveCatalogEntry) => {
     setConfig(entry.config);
+    setSelectedArchiveId(entry.id);
     setErrorMsg(null);
-    setSuggestions([]);
-    setRunState('validating');
+    setRunState('loading');
     setProgressPct(35);
-    setProgressMsg(`Loading archived record ${entry.id}...`);
+    setProgressMsg(`Loading repository archive ${entry.experiment_name}...`);
     try {
-      const payload = await fetchAndNormalizeArtifact(
-        entry.file,
-        `Loaded archived repository record (${entry.id}).`,
-        {
-          focusAlgo: entry.focusAlgo,
-          focusSeed: entry.focusSeed,
-          caseName: entry.caseName,
-          regimeKey: entry.regimeKey,
-        }
-      );
+      const payload = await loadExperimentForCatalogEntry(entry);
       await replayExperimentRounds(payload);
     } catch (err) {
       setRunState('failed');
       setProgressPct(0);
       setErrorMsg(err instanceof Error ? err.message : 'Failed to load archived record.');
+    }
+  };
+
+  const updateConfigField = <K extends keyof ExperimentConfigState>(
+    field: K,
+    value: ExperimentConfigState[K]
+  ) => {
+    setErrorMsg(null);
+    const updated = reconcileConfigForChange(catalogEntries, config, field, value);
+    setConfig(updated);
+    const nextMatch = findExactCatalogEntry(catalogEntries, updated);
+    if (nextMatch) {
+      setSelectedArchiveId(nextMatch.id);
     }
   };
 
@@ -211,47 +211,17 @@ export const ExperimentsSection: React.FC = () => {
   };
 
   const handleRunExperiment = async () => {
-    if (runState === 'replaying' || runState === 'validating') {
+    if (runState === 'replaying' || runState === 'loading') {
       return;
     }
 
-    setErrorMsg(null);
-    setSuggestions([]);
-    setRunState('validating');
-    setProgressPct(10);
-    setProgressMsg('Matching configuration against repository experiment archives...');
+    const entryToRun =
+      mode === 'recorded'
+        ? catalogEntries.find((e) => e.id === selectedArchiveId) ?? matchedEntry
+        : matchedEntry;
 
-    if (!validation.valid) {
-      setRunState('failed');
-      setProgressPct(0);
-      setErrorMsg(validation.errors[0]);
-      return;
-    }
-
-    if (mode === 'recorded') {
-      await handleLoadRecordedPreset(selectedPresetId);
-      return;
-    }
-
-    try {
-      const resolved = await resolveRecordedExperimentForConfig(config);
-      if (!resolved.matched) {
-        setExperiment(null);
-        setActiveExpId(null);
-        setRunState('failed');
-        setProgressPct(0);
-        setSuggestions(resolved.suggestions);
-        setErrorMsg(resolved.reason);
-        return;
-      }
-      await replayExperimentRounds(resolved.payload);
-    } catch (err) {
-      setExperiment(null);
-      setActiveExpId(null);
-      setRunState('failed');
-      setProgressPct(0);
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to replay archived experiment.');
-    }
+    if (!entryToRun) return;
+    await handleLoadCatalogEntry(entryToRun);
   };
 
   const exportJson = () => {
@@ -285,11 +255,13 @@ export const ExperimentsSection: React.FC = () => {
 
   const cfgAlgo = String(experiment?.config.algorithm ?? config.algorithm);
   const cfgDataset = String(experiment?.config.dataset ?? config.dataset);
-  const cfgClients = String(experiment?.config.num_clients ?? '—');
-  const cfgRounds = String(experiment?.history.length || experiment?.config.rounds || '—');
+  const cfgClients = String(experiment?.config.num_clients ?? config.num_clients);
+  const cfgRounds = String(experiment?.history.length || experiment?.config.rounds || config.rounds);
 
-  const selectableAlgorithms = ALGORITHM_OPTIONS;
-  const runnableDatasets = DATASET_OPTIONS;
+  const minClients = fieldOptions.num_clients.length ? Math.min(...fieldOptions.num_clients) : 2;
+  const maxClients = fieldOptions.num_clients.length ? Math.max(...fieldOptions.num_clients) : 12;
+  const minRounds = fieldOptions.rounds.length ? Math.min(...fieldOptions.rounds) : 1;
+  const maxRounds = fieldOptions.rounds.length ? Math.max(...fieldOptions.rounds) : 25;
 
   return (
     <section
@@ -307,7 +279,7 @@ export const ExperimentsSection: React.FC = () => {
               Experiment Analytics &amp; Dual-Dimension Telemetry
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-              Replay verified Federated Learning experiments from committed repository JSON archives (<code className="font-mono text-xs text-[var(--accent)]">public/research-experiments/</code>) or browse presets, then explore each experiment in synchronized <strong className="text-[var(--ink-primary)]">2D</strong> and <strong className="text-[var(--ink-primary)]">3D</strong> coordinates.
+              Select from verified precomputed Federated Learning configurations committed in the repository archive (<code className="font-mono text-xs text-[var(--accent)]">public/research-experiments/</code>) and replay each experiment in synchronized <strong className="text-[var(--ink-primary)]">2D</strong> and <strong className="text-[var(--ink-primary)]">3D</strong> coordinates.
             </p>
           </div>
 
@@ -347,7 +319,7 @@ export const ExperimentsSection: React.FC = () => {
 
         {/* Main Studio Grid */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* LEFT CONSOLE: Config + Archive Index + Execute */}
+          {/* LEFT CONSOLE: Dynamic Filtered Config + Archive Engine + Execute */}
           <div className="surface-card flex flex-col justify-between rounded-3xl p-6 lg:col-span-4">
             <div className="space-y-4">
               {mode === 'config' ? (
@@ -357,11 +329,11 @@ export const ExperimentsSection: React.FC = () => {
                       Repository Archive Engine
                     </span>
                     <span className="font-mono text-[10px] text-[var(--accent)]">
-                      ● Ready ({ARCHIVE_CATALOG.length} runs)
+                      ● Ready ({catalogEntries.length} runs)
                     </span>
                   </div>
                   <p className="font-mono text-[11px] leading-relaxed text-[var(--ink-secondary)]">
-                    Static local replay powered by committed benchmark, non-IID, and instrumented JSON archives. Zero backend calls required.
+                    Controls dynamically filter to only compatible combinations backed by recorded repository archives.
                   </p>
                 </div>
               ) : (
@@ -374,43 +346,37 @@ export const ExperimentsSection: React.FC = () => {
                   </label>
                   <select
                     id="preset-select"
-                    value={selectedPresetId}
-                    onChange={(e) => handleLoadRecordedPreset(e.target.value)}
+                    value={selectedArchiveId}
+                    onChange={(e) => {
+                      const chosen = catalogEntries.find((entry) => entry.id === e.target.value);
+                      if (chosen) handleLoadCatalogEntry(chosen);
+                    }}
                     className="mt-2 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-3 py-2 text-xs text-[var(--ink-primary)]"
                   >
-                    {RECORDED_PRESETS.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.label}
+                    {catalogEntries.map((entry) => (
+                      <option key={entry.id} value={entry.id}>
+                        {entry.config.algorithm} · {entry.config.model_name} ({entry.config.num_clients}c × {entry.config.rounds}r, {entry.config.partition}
+                        {entry.config.use_domain_shift ? ', shift' : ''}, s={entry.config.seed}) — {(entry.final_accuracy * 100).toFixed(1)}%
                       </option>
                     ))}
                   </select>
                 </div>
               )}
 
-              {/* Step 1: Config Inputs */}
+              {/* Step 1: Config Inputs (Cascading Filtered from Archive Catalog) */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="col-span-2">
                   <label className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
-                    Dataset ({runnableDatasets.length} catalog entries)
+                    Dataset ({fieldOptions.datasets.length} archived)
                   </label>
                   <select
                     value={config.dataset}
-                    onChange={(e) =>
-                      setConfig((c) => ({
-                        ...c,
-                        dataset: e.target.value as ExperimentConfigState['dataset'],
-                      }))
-                    }
+                    onChange={(e) => updateConfigField('dataset', e.target.value)}
                     className="mt-1 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-2.5 py-2 text-xs text-[var(--ink-primary)]"
                   >
-                    {runnableDatasets.map((ds) => (
-                      <option
-                        key={ds.id}
-                        value={ds.id}
-                        disabled={ds.available === false}
-                      >
-                        {ds.name}
-                        {ds.available === false ? ' (NOT DOWNLOADED / LOCKED)' : ''}
+                    {fieldOptions.datasets.map((ds) => (
+                      <option key={ds} value={ds}>
+                        {ds}
                       </option>
                     ))}
                   </select>
@@ -422,17 +388,12 @@ export const ExperimentsSection: React.FC = () => {
                   </label>
                   <select
                     value={config.algorithm}
-                    onChange={(e) =>
-                      setConfig((c) => ({
-                        ...c,
-                        algorithm: e.target.value as ExperimentConfigState['algorithm'],
-                      }))
-                    }
+                    onChange={(e) => updateConfigField('algorithm', e.target.value)}
                     className="mt-1 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-2.5 py-2 text-xs text-[var(--ink-primary)]"
                   >
-                    {selectableAlgorithms.map((a) => (
-                      <option key={a.name} value={a.name}>
-                        {a.name}
+                    {fieldOptions.algorithms.map((algo) => (
+                      <option key={algo} value={algo}>
+                        {algo}
                       </option>
                     ))}
                   </select>
@@ -444,15 +405,10 @@ export const ExperimentsSection: React.FC = () => {
                   </label>
                   <select
                     value={config.model_name}
-                    onChange={(e) =>
-                      setConfig((c) => ({
-                        ...c,
-                        model_name: e.target.value as ExperimentConfigState['model_name'],
-                      }))
-                    }
+                    onChange={(e) => updateConfigField('model_name', e.target.value)}
                     className="mt-1 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-2.5 py-2 text-xs text-[var(--ink-primary)]"
                   >
-                    {['SimpleCNN', 'ResNetMini', 'MobileNetMini', 'EfficientNetMini', 'HeterogeneousMix'].map((m) => (
+                    {fieldOptions.models.map((m) => (
                       <option key={m} value={m}>
                         {m}
                       </option>
@@ -463,32 +419,36 @@ export const ExperimentsSection: React.FC = () => {
                 <div>
                   <label className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
                     Clients ({config.num_clients})
+                    {fieldOptions.num_clients.length > 1
+                      ? ` [${fieldOptions.num_clients.join(',')}]`
+                      : ''}
                   </label>
                   <input
                     type="range"
-                    min={2}
-                    max={12}
+                    min={minClients}
+                    max={maxClients}
+                    step={1}
+                    disabled={fieldOptions.num_clients.length <= 1}
                     value={config.num_clients}
-                    onChange={(e) =>
-                      setConfig((c) => ({ ...c, num_clients: Number(e.target.value) }))
-                    }
-                    className="mt-2 w-full accent-[var(--accent)]"
+                    onChange={(e) => updateConfigField('num_clients', Number(e.target.value))}
+                    className="mt-2 w-full accent-[var(--accent)] disabled:opacity-50"
                   />
                 </div>
 
                 <div>
                   <label className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
                     Rounds ({config.rounds})
+                    {fieldOptions.rounds.length > 1 ? ` [${fieldOptions.rounds.join(',')}]` : ''}
                   </label>
                   <input
                     type="range"
-                    min={1}
-                    max={25}
+                    min={minRounds}
+                    max={maxRounds}
+                    step={1}
+                    disabled={fieldOptions.rounds.length <= 1}
                     value={config.rounds}
-                    onChange={(e) =>
-                      setConfig((c) => ({ ...c, rounds: Number(e.target.value) }))
-                    }
-                    className="mt-2 w-full accent-[var(--accent)]"
+                    onChange={(e) => updateConfigField('rounds', Number(e.target.value))}
+                    className="mt-2 w-full accent-[var(--accent)] disabled:opacity-50"
                   />
                 </div>
 
@@ -498,17 +458,14 @@ export const ExperimentsSection: React.FC = () => {
                   </label>
                   <select
                     value={config.partition}
-                    onChange={(e) =>
-                      setConfig((c) => ({
-                        ...c,
-                        partition: e.target.value as ExperimentConfigState['partition'],
-                      }))
-                    }
+                    onChange={(e) => updateConfigField('partition', e.target.value)}
                     className="mt-1 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-2.5 py-2 text-xs text-[var(--ink-primary)]"
                   >
-                    <option value="dirichlet">Dirichlet (Non-IID)</option>
-                    <option value="iid">IID</option>
-                    <option value="quantity_skew">Quantity Skew</option>
+                    {fieldOptions.partitions.map((part) => (
+                      <option key={part} value={part}>
+                        {PARTITION_LABELS[part] ?? part}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -521,40 +478,41 @@ export const ExperimentsSection: React.FC = () => {
                       : 'Local Epochs'}
                   </label>
                   {config.partition === 'dirichlet' ? (
-                    <input
-                      type="number"
-                      step="0.1"
-                      min="0.1"
-                      max="10"
+                    <select
                       value={config.dirichlet_alpha}
-                      onChange={(e) =>
-                        setConfig((c) => ({ ...c, dirichlet_alpha: Number(e.target.value) }))
-                      }
-                      className="mt-1 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-2.5 py-1.5 font-mono text-xs text-[var(--ink-primary)]"
-                    />
+                      onChange={(e) => updateConfigField('dirichlet_alpha', Number(e.target.value))}
+                      className="mt-1 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-2.5 py-2 font-mono text-xs text-[var(--ink-primary)]"
+                    >
+                      {fieldOptions.dirichlet_alphas.map((a) => (
+                        <option key={a} value={a}>
+                          {a}
+                        </option>
+                      ))}
+                    </select>
                   ) : config.partition === 'quantity_skew' ? (
-                    <input
-                      type="number"
-                      step="0.1"
-                      min="0.1"
-                      max="10"
+                    <select
                       value={config.quantity_beta}
-                      onChange={(e) =>
-                        setConfig((c) => ({ ...c, quantity_beta: Number(e.target.value) }))
-                      }
-                      className="mt-1 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-2.5 py-1.5 font-mono text-xs text-[var(--ink-primary)]"
-                    />
+                      onChange={(e) => updateConfigField('quantity_beta', Number(e.target.value))}
+                      className="mt-1 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-2.5 py-2 font-mono text-xs text-[var(--ink-primary)]"
+                    >
+                      {fieldOptions.quantity_betas.map((b) => (
+                        <option key={b} value={b}>
+                          {b}
+                        </option>
+                      ))}
+                    </select>
                   ) : (
-                    <input
-                      type="number"
-                      min={1}
-                      max={10}
+                    <select
                       value={config.local_epochs}
-                      onChange={(e) =>
-                        setConfig((c) => ({ ...c, local_epochs: Number(e.target.value) }))
-                      }
-                      className="mt-1 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-2.5 py-1.5 font-mono text-xs text-[var(--ink-primary)]"
-                    />
+                      onChange={(e) => updateConfigField('local_epochs', Number(e.target.value))}
+                      className="mt-1 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-2.5 py-2 font-mono text-xs text-[var(--ink-primary)]"
+                    >
+                      {fieldOptions.local_epochs.map((ep) => (
+                        <option key={ep} value={ep}>
+                          {ep}
+                        </option>
+                      ))}
+                    </select>
                   )}
                 </div>
 
@@ -562,16 +520,17 @@ export const ExperimentsSection: React.FC = () => {
                   <label className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
                     Local Epochs
                   </label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={10}
+                  <select
                     value={config.local_epochs}
-                    onChange={(e) =>
-                      setConfig((c) => ({ ...c, local_epochs: Number(e.target.value) }))
-                    }
-                    className="mt-1 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-2.5 py-1.5 font-mono text-xs text-[var(--ink-primary)]"
-                  />
+                    onChange={(e) => updateConfigField('local_epochs', Number(e.target.value))}
+                    className="mt-1 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-2.5 py-2 font-mono text-xs text-[var(--ink-primary)]"
+                  >
+                    {fieldOptions.local_epochs.map((ep) => (
+                      <option key={ep} value={ep}>
+                        {ep}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
@@ -580,12 +539,10 @@ export const ExperimentsSection: React.FC = () => {
                   </label>
                   <select
                     value={config.batch_size}
-                    onChange={(e) =>
-                      setConfig((c) => ({ ...c, batch_size: Number(e.target.value) }))
-                    }
+                    onChange={(e) => updateConfigField('batch_size', Number(e.target.value))}
                     className="mt-1 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-2.5 py-2 font-mono text-xs text-[var(--ink-primary)]"
                   >
-                    {[16, 32, 64, 128].map((b) => (
+                    {fieldOptions.batch_sizes.map((b) => (
                       <option key={b} value={b}>
                         {b}
                       </option>
@@ -597,17 +554,17 @@ export const ExperimentsSection: React.FC = () => {
                   <label className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
                     Learning Rate
                   </label>
-                  <input
-                    type="number"
-                    step="0.001"
-                    min="0.0001"
-                    max="1"
+                  <select
                     value={config.lr}
-                    onChange={(e) =>
-                      setConfig((c) => ({ ...c, lr: Number(e.target.value) }))
-                    }
-                    className="mt-1 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-2.5 py-1.5 font-mono text-xs text-[var(--ink-primary)]"
-                  />
+                    onChange={(e) => updateConfigField('lr', Number(e.target.value))}
+                    className="mt-1 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-2.5 py-2 font-mono text-xs text-[var(--ink-primary)]"
+                  >
+                    {fieldOptions.lrs.map((lrVal) => (
+                      <option key={lrVal} value={lrVal}>
+                        {lrVal}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
@@ -616,13 +573,14 @@ export const ExperimentsSection: React.FC = () => {
                   </label>
                   <select
                     value={config.optimizer}
-                    onChange={(e) =>
-                      setConfig((c) => ({ ...c, optimizer: e.target.value as 'SGD' | 'Adam' }))
-                    }
+                    onChange={(e) => updateConfigField('optimizer', e.target.value)}
                     className="mt-1 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-2.5 py-2 text-xs text-[var(--ink-primary)]"
                   >
-                    <option value="SGD">SGD</option>
-                    <option value="Adam">Adam</option>
+                    {fieldOptions.optimizers.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -630,46 +588,48 @@ export const ExperimentsSection: React.FC = () => {
                   <label className="font-mono text-[10px] uppercase text-[var(--ink-muted)]">
                     Random Seed
                   </label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={999999}
+                  <select
                     value={config.seed}
-                    onChange={(e) =>
-                      setConfig((c) => ({ ...c, seed: Number(e.target.value) }))
-                    }
-                    className="mt-1 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-2.5 py-1.5 font-mono text-xs text-[var(--ink-primary)]"
-                  />
+                    onChange={(e) => updateConfigField('seed', Number(e.target.value))}
+                    className="mt-1 w-full rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-2.5 py-2 font-mono text-xs text-[var(--ink-primary)]"
+                  >
+                    {fieldOptions.seeds.map((sd) => (
+                      <option key={sd} value={sd}>
+                        {sd}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
-              <label className="flex cursor-pointer items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-3 py-2 text-xs text-[var(--ink-secondary)]">
-                <span>Apply Channel-Permuted Domain Shift</span>
+              <label
+                className={`flex items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[#080c0a] px-3 py-2 text-xs text-[var(--ink-secondary)] ${
+                  fieldOptions.domain_shifts.length <= 1 ? 'cursor-not-allowed opacity-75' : 'cursor-pointer'
+                }`}
+              >
+                <span>
+                  Apply Channel-Permuted Domain Shift
+                  {fieldOptions.domain_shifts.length <= 1 ? ' (fixed in archive)' : ''}
+                </span>
                 <input
                   type="checkbox"
+                  disabled={fieldOptions.domain_shifts.length <= 1}
                   checked={config.use_domain_shift}
-                  onChange={(e) =>
-                    setConfig((c) => ({ ...c, use_domain_shift: e.target.checked }))
-                  }
+                  onChange={(e) => updateConfigField('use_domain_shift', e.target.checked)}
                   className="accent-[var(--accent)]"
                 />
               </label>
 
               {/* Validation Box */}
               <div className="rounded-2xl border border-[var(--border-hairline)] bg-[#080c0a] p-3 text-[11px]">
-                {validation.errors.length > 0 ? (
-                  validation.errors.map((e) => (
-                    <div key={e} className="flex items-start gap-1.5 text-rose-400">
-                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                      <span>{e}</span>
-                    </div>
-                  ))
-                ) : (
-                  <div className="flex items-center gap-1.5 text-[var(--accent)]">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                    <span>Parameters valid ({config.algorithm} · {config.model_name}).</span>
-                  </div>
-                )}
+                <div className="flex items-center gap-1.5 text-[var(--accent)]">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    {matchedEntry
+                      ? `Archive matched (${config.algorithm} · ${config.model_name} · ${(matchedEntry.final_accuracy * 100).toFixed(2)}% acc).`
+                      : `Loading archive catalog (${config.algorithm} · ${config.model_name})...`}
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -678,7 +638,7 @@ export const ExperimentsSection: React.FC = () => {
               <div className="flex gap-2">
                 <button
                   type="button"
-                  disabled={!validation.valid || runState === 'replaying' || runState === 'validating'}
+                  disabled={!matchedEntry || runState === 'replaying' || runState === 'loading'}
                   onClick={handleRunExperiment}
                   className="glass-button-primary flex-1 disabled:opacity-45"
                 >
@@ -687,8 +647,8 @@ export const ExperimentsSection: React.FC = () => {
                     ? 'Load Archive'
                     : runState === 'replaying'
                     ? 'Replaying...'
-                    : runState === 'validating'
-                    ? 'Matching...'
+                    : runState === 'loading'
+                    ? 'Loading...'
                     : 'Run Experiment'}
                 </button>
 
@@ -736,21 +696,14 @@ export const ExperimentsSection: React.FC = () => {
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--accent-champagne-soft)] px-2.5 py-0.5 font-mono text-[10px] uppercase text-[var(--accent-champagne)]">
-                      {experiment
-                        ? 'Verified Recorded Archive'
-                        : runState === 'failed'
-                        ? 'No Archive Match'
-                        : 'Awaiting Replay'}
+                      {experiment ? 'Verified Recorded Archive' : 'Loading Archive'}
                     </span>
                     <span className="font-mono text-xs text-[var(--ink-muted)]">
                       {experiment?.experiment_id ?? (activeExpId ?? '—')}
                     </span>
                   </div>
                   <h3 className="mt-1.5 text-lg font-bold text-[var(--ink-primary)] sm:text-xl">
-                    {experiment?.experiment_name ??
-                      (runState === 'failed'
-                        ? 'No Matching Precomputed Archive'
-                        : 'Ready to Replay Archived Experiment')}
+                    {experiment?.experiment_name ?? 'Loading Precomputed Experiment Archive...'}
                   </h3>
                 </div>
 
@@ -800,38 +753,12 @@ export const ExperimentsSection: React.FC = () => {
                   />
                   <div className="mt-3 font-mono text-xs uppercase tracking-wider text-[var(--ink-primary)]">
                     {runState === 'failed'
-                      ? 'No Matching Recorded Experiment Found'
+                      ? 'Archive Load Error'
                       : 'Initializing Archive Replay'}
                   </div>
                   <p className="mt-2 max-w-lg text-xs leading-relaxed text-[var(--ink-secondary)]">
                     {errorMsg ?? progressMsg}
                   </p>
-                  {suggestions.length > 0 && (
-                    <div className="mt-4 flex flex-wrap justify-center gap-2">
-                      {suggestions.map((sug) => (
-                        <button
-                          key={sug.id}
-                          type="button"
-                          onClick={() => handleLoadCatalogEntry(sug)}
-                          className="rounded-full border border-[var(--border-accent)] bg-[var(--accent-soft)] px-3 py-1 font-mono text-[10px] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#04140d]"
-                        >
-                          {sug.config.algorithm} · {sug.config.model_name} ({sug.config.num_clients}c × {sug.config.rounds}r, {sug.config.partition}
-                          {sug.config.use_domain_shift ? ', shift' : ''}, s={sug.config.seed})
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode('recorded');
-                      handleLoadRecordedPreset(selectedPresetId);
-                    }}
-                    className="glass-button mt-5 text-xs"
-                  >
-                    <Database className="h-3.5 w-3.5 text-[var(--accent)]" />
-                    Load Recorded Preset Archive
-                  </button>
                 </div>
               )}
 
@@ -847,7 +774,11 @@ export const ExperimentsSection: React.FC = () => {
                 >
                   <ExperimentChart3D
                     data={experiment}
-                    onSwitchToInstrumented={() => handleLoadRecordedPreset('prototype_instrumented')}
+                    onSwitchToInstrumented={
+                      instrumentedEntry
+                        ? () => handleLoadCatalogEntry(instrumentedEntry)
+                        : undefined
+                    }
                   />
                 </Suspense>
               )}
@@ -978,31 +909,9 @@ export const ExperimentsSection: React.FC = () => {
                 Experiment History Registry
               </h3>
               <span className="font-mono text-[11px] text-[var(--ink-muted)]">
-                ({ARCHIVE_CATALOG.length} verified precomputed repository records)
+                ({catalogEntries.length} verified precomputed repository records)
               </span>
             </div>
-          </div>
-
-          <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {RECORDED_PRESETS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => handleLoadRecordedPreset(p.id)}
-                className={`rounded-2xl border p-3.5 text-left transition ${
-                  selectedPresetId === p.id
-                    ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                    : 'border-[var(--border-hairline)] bg-[#080c0a] hover:border-[var(--border-strong)]'
-                }`}
-              >
-                <div className="text-xs font-semibold text-[var(--ink-primary)]">
-                  {p.label}
-                </div>
-                <div className="mt-1 font-mono text-[10px] text-[var(--ink-muted)]">
-                  {p.subtitle}
-                </div>
-              </button>
-            ))}
           </div>
 
           <div className="max-h-80 overflow-auto">
@@ -1020,8 +929,13 @@ export const ExperimentsSection: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-hairline)]">
-                {ARCHIVE_CATALOG.map((row) => (
-                  <tr key={row.id} className="hover:bg-white/[0.02]">
+                {catalogEntries.map((row) => (
+                  <tr
+                    key={row.id}
+                    className={`hover:bg-white/[0.02] ${
+                      selectedArchiveId === row.id ? 'bg-[var(--accent-soft)]' : ''
+                    }`}
+                  >
                     <td className="py-2.5 pr-4 font-mono text-[11px] text-[var(--ink-primary)]">
                       {row.experiment_name}
                     </td>
