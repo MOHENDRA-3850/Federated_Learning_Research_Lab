@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Federated Learning Research Lab — Interactive 3D Scientific Research Platform by Mohendra Dey",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/generateArchiveManifest.mjs && vite",
+    "prebuild": "node scripts/generateArchiveManifest.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview"
   },
