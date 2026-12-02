@@ -1,0 +1,315 @@
+{
+  "suite": "ablation_studies",
+  "git_commit": "497a0bb",
+  "seed": 42,
+  "fccl_plus": [
+    {
+      "experiment_id": "ablate_fcclplus_full_fccl_plus_s42_ac892a",
+      "method": "FCCL+",
+      "variant": "full_fccl_plus",
+      "seed": 42,
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "0b833cee0cd6",
+      "config": {
+        "rounds": 2,
+        "variant": "full_fccl_plus"
+      },
+      "metrics": {
+        "accuracy": 0.1125
+      },
+      "status": "completed"
+    },
+    {
+      "experiment_id": "ablate_fcclplus_without_fccm_s42_a39b1f",
+      "method": "FCCL+",
+      "variant": "without_fccm",
+      "seed": 42,
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "0b833cee0cd6",
+      "config": {
+        "rounds": 2,
+        "variant": "without_fccm"
+      },
+      "metrics": {
+        "accuracy": 0.125
+      },
+      "status": "completed"
+    },
+    {
+      "experiment_id": "ablate_fcclplus_without_fisl_s42_e22142",
+      "method": "FCCL+",
+      "variant": "without_fisl",
+      "seed": 42,
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "0b833cee0cd6",
+      "config": {
+        "rounds": 2,
+        "variant": "without_fisl"
+      },
+      "metrics": {
+        "accuracy": 0.1125
+      },
+      "status": "completed"
+    },
+    {
+      "experiment_id": "ablate_fcclplus_without_fntd_s42_bc7894",
+      "method": "FCCL+",
+      "variant": "without_fntd",
+      "seed": 42,
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "0b833cee0cd6",
+      "config": {
+        "rounds": 2,
+        "variant": "without_fntd"
+      },
+      "metrics": {
+        "accuracy": 0.1125
+      },
+      "status": "completed"
+    },
+    {
+      "experiment_id": "ablate_fcclplus_without_private_ce_s42_fa8499",
+      "method": "FCCL+",
+      "variant": "without_private_ce",
+      "seed": 42,
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "0b833cee0cd6",
+      "config": {
+        "rounds": 2,
+        "variant": "without_private_ce"
+      },
+      "metrics": {
+        "accuracy": 0.1125
+      },
+      "status": "completed"
+    }
+  ],
+  "fedfoa": [
+    {
+      "experiment_id": "ablate_fedfoa_contrastive_only_s42_cdc896",
+      "method": "FedFoA",
+      "variant": "contrastive_only",
+      "seed": 42,
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "0b833cee0cd6",
+      "config": {
+        "use_lc": true,
+        "use_la": false,
+        "lam": 0.01,
+        "clients": 2
+      },
+      "metrics": {
+        "linear_probe_accuracy": 0.1125
+      },
+      "status": "completed"
+    },
+    {
+      "experiment_id": "ablate_fedfoa_calibration_only_s42_0f2071",
+      "method": "FedFoA",
+      "variant": "calibration_only",
+      "seed": 42,
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "0b833cee0cd6",
+      "config": {
+        "use_lc": false,
+        "use_la": true,
+        "lam": 0.01,
+        "clients": 2
+      },
+      "metrics": {
+        "linear_probe_accuracy": 0.1375
+      },
+      "status": "completed"
+    },
+    {
+      "experiment_id": "ablate_fedfoa_full_fedfoa_s42_b7d3b7",
+      "method": "FedFoA",
+      "variant": "full_fedfoa",
+      "seed": 42,
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "0b833cee0cd6",
+      "config": {
+        "use_lc": true,
+        "use_la": true,
+        "lam": 0.01,
+        "clients": 2
+      },
+      "metrics": {
+        "linear_probe_accuracy": 0.1125
+      },
+      "status": "completed"
+    },
+    {
+      "experiment_id": "ablate_fedfoa_lambda_0.1_s42_67c397",
+      "method": "FedFoA",
+      "variant": "lambda_0.1",
+      "seed": 42,
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "0b833cee0cd6",
+      "config": {
+        "use_lc": true,
+        "use_la": true,
+        "lam": 0.1,
+        "clients": 2
+      },
+      "metrics": {
+        "linear_probe_accuracy": 0.1
+      },
+      "status": "completed"
+    },
+    {
+      "experiment_id": "ablate_fedfoa_clients_3_s42_f75903",
+      "method": "FedFoA",
+      "variant": "clients_3",
+      "seed": 42,
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "c673f4192f91",
+      "config": {
+        "use_lc": true,
+        "use_la": true,
+        "lam": 0.01,
+        "clients": 3
+      },
+      "metrics": {
+        "linear_probe_accuracy": 0.116667
+      },
+      "status": "completed"
+    }
+  ],
+  "fedharm": [
+    {
+      "experiment_id": "ablate_fedharm_without_alignment_s42_198334",
+      "method": "FedHARM",
+      "variant": "without_alignment",
+      "seed": 42,
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "fb71a3e2fcef",
+      "config": {
+        "rounds": 2,
+        "variant": "without_alignment"
+      },
+      "metrics": {
+        "accuracy": 0.1125
+      },
+      "status": "completed"
+    },
+    {
+      "experiment_id": "ablate_fedharm_without_iterative_refinement_s42_dec1f9",
+      "method": "FedHARM",
+      "variant": "without_iterative_refinement",
+      "seed": 42,
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "fb71a3e2fcef",
+      "config": {
+        "rounds": 1,
+        "variant": "without_iterative_refinement"
+      },
+      "metrics": {
+        "accuracy": 0.1125
+      },
+      "status": "completed"
+    },
+    {
+      "experiment_id": "ablate_fedharm_cosine_only_s42_b7e624",
+      "method": "FedHARM",
+      "variant": "cosine_only",
+      "seed": 42,
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "fb71a3e2fcef",
+      "config": {
+        "rounds": 2,
+        "variant": "cosine_only"
+      },
+      "metrics": {
+        "accuracy": 0.1
+      },
+      "status": "completed"
+    },
+    {
+      "experiment_id": "ablate_fedharm_full_fedharm_s42_08a252",
+      "method": "FedHARM",
+      "variant": "full_fedharm",
+      "seed": 42,
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "fb71a3e2fcef",
+      "config": {
+        "rounds": 2,
+        "variant": "full_fedharm"
+      },
+      "metrics": {
+        "accuracy": 0.0875
+      },
+      "status": "completed"
+    }
+  ],
+  "mapseg": [
+    {
+      "experiment_id": "ablate_mapseg_without_mae_s42_cf711b",
+      "method": "MAPSeg",
+      "variant": "without_mae",
+      "seed": 42,
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "d1d3d023e2f9",
+      "config": {
+        "volume_size": 32,
+        "variant": "without_mae"
+      },
+      "metrics": {
+        "dice_mean": 0.035663,
+        "iou_mean": 0.01884
+      },
+      "status": "completed"
+    },
+    {
+      "experiment_id": "ablate_mapseg_without_mpl_s42_feae92",
+      "method": "MAPSeg",
+      "variant": "without_mpl",
+      "seed": 42,
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "d1d3d023e2f9",
+      "config": {
+        "volume_size": 32,
+        "variant": "without_mpl"
+      },
+      "metrics": {
+        "dice_mean": 0.035663,
+        "iou_mean": 0.01884
+      },
+      "status": "completed"
+    },
+    {
+      "experiment_id": "ablate_mapseg_without_glc_s42_972d35",
+      "method": "MAPSeg",
+      "variant": "without_glc",
+      "seed": 42,
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "d1d3d023e2f9",
+      "config": {
+        "volume_size": 32,
+        "variant": "without_glc"
+      },
+      "metrics": {
+        "dice_mean": 0.035663,
+        "iou_mean": 0.01884
+      },
+      "status": "completed"
+    },
+    {
+      "experiment_id": "ablate_mapseg_full_mapseg_s42_43ba2e",
+      "method": "MAPSeg",
+      "variant": "full_mapseg",
+      "seed": 42,
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "d1d3d023e2f9",
+      "config": {
+        "volume_size": 32,
+        "variant": "full_mapseg"
+      },
+      "metrics": {
+        "dice_mean": 0.035663,
+        "iou_mean": 0.01884
+      },
+      "status": "completed"
+    }
+  ]
+}

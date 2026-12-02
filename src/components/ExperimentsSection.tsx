@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Play,
   Square,
@@ -7,20 +7,21 @@ import {
   AlertCircle,
   Download,
   ChevronDown,
-  Server,
   Layers,
   Box,
   Activity,
   History,
-  RefreshCw,
 } from 'lucide-react';
 import {
+  ARCHIVE_CATALOG,
+  ArchiveCatalogEntry,
   DEFAULT_CONFIG,
   ExperimentConfigState,
   ExperimentPayload,
   RECORDED_PRESETS,
+  fetchAndNormalizeArtifact,
   loadRecordedExperimentForConfig,
-  normalizeRawExperiment,
+  resolveRecordedExperimentForConfig,
   validateExperimentConfig,
 } from '../data/experimentsCatalog';
 import { ExperimentChart2D } from './ExperimentChart2D';
@@ -29,222 +30,196 @@ const ExperimentChart3D = lazy(() =>
   import('./ExperimentChart3D').then((m) => ({ default: m.ExperimentChart3D }))
 );
 
-type BackendMode = 'live' | 'recorded';
+type StudioMode = 'config' | 'recorded';
 type GraphDimension = '2d' | '3d';
-type RunState = 'ready' | 'validating' | 'connecting' | 'running' | 'completed' | 'stopped' | 'failed';
+type RunState = 'ready' | 'validating' | 'replaying' | 'completed' | 'stopped' | 'failed';
 
-interface HistoryRow {
-  experiment_id: string;
-  experiment_name: string;
-  algorithm: string;
-  dataset: string;
-  model_name: string;
-  num_clients: number;
-  rounds: number;
-  seed: number;
-  final_accuracy: number;
-  status: string;
-}
+const ALGORITHM_OPTIONS: { name: ExperimentConfigState['algorithm']; implemented: boolean }[] = [
+  { name: 'FedAvg', implemented: true },
+  { name: 'FCCL', implemented: true },
+  { name: 'FCCL+', implemented: true },
+  { name: 'FedHARM', implemented: true },
+  { name: 'FedFoA', implemented: true },
+];
 
-interface DynamicAlgorithm {
-  name: string;
-  implemented: boolean;
-  status: string;
-}
-
-interface DynamicDataset {
-  id: string;
-  name: string;
-  available?: boolean;
-  category?: string;
-}
-
-const DEFAULT_PRODUCTION_API_URL = 'https://federated-learning-research-api.onrender.com';
+const DATASET_OPTIONS = [
+  { id: 'SyntheticDomainDataset', name: 'SyntheticDomainDataset', available: true },
+];
 
 export const ExperimentsSection: React.FC = () => {
-  const envApiBase = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '';
-  const isLocalBrowser =
-    typeof window !== 'undefined' &&
-    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-  const initialApiUrl =
-    envApiBase.trim().replace(/\/$/, '') ||
-    (isLocalBrowser ? 'http://127.0.0.1:8000' : DEFAULT_PRODUCTION_API_URL);
-
-  const [mode, setMode] = useState<BackendMode>(initialApiUrl ? 'live' : 'recorded');
+  const [mode, setMode] = useState<StudioMode>('config');
   const [graphMode, setGraphMode] = useState<GraphDimension>('2d');
   const [config, setConfig] = useState<ExperimentConfigState>(DEFAULT_CONFIG);
   const [selectedPresetId, setSelectedPresetId] = useState<string>('prototype_instrumented');
 
-  // Dynamic Backend Connection (env VITE_API_BASE_URL in production, local :8000 in dev)
-  const [apiUrl, setApiUrl] = useState<string>(initialApiUrl);
-  const [backendStatus, setBackendStatus] = useState<'unchecked' | 'waking' | 'connected' | 'offline'>('unchecked');
-
-  // Dynamically fetched backend catalog & history
-  const [liveAlgorithms, setLiveAlgorithms] = useState<DynamicAlgorithm[]>([]);
-  const [liveDatasets, setLiveDatasets] = useState<DynamicDataset[]>([]);
-  const [historyList, setHistoryList] = useState<HistoryRow[]>([]);
-
-  // Execution & loaded experiment state
+  // Replay & loaded experiment state
   const [runState, setRunState] = useState<RunState>('ready');
   const [activeExpId, setActiveExpId] = useState<string | null>(null);
-  const [progressMsg, setProgressMsg] = useState<string>('Configure parameters or connect to Python backend.');
+  const [progressMsg, setProgressMsg] = useState<string>(
+    'Select a configuration or recorded preset and click Run Experiment to replay verified archive telemetry.'
+  );
   const [progressPct, setProgressPct] = useState<number>(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<ArchiveCatalogEntry[]>([]);
   const [experiment, setExperiment] = useState<ExperimentPayload | null>(null);
   const [showProvenance, setShowProvenance] = useState<boolean>(false);
 
-  const pollAbortRef = useRef<boolean>(false);
+  const replayAbortRef = useRef<boolean>(false);
   const validation = useMemo(() => validateExperimentConfig(config), [config]);
 
-  const cleanBase = apiUrl.trim().replace(/\/$/, '');
-
-  const fetchBackendMetadata = useCallback(async (base: string) => {
-    setBackendStatus('waking');
-    try {
-      let hRes: Response | null = null;
-      const retryDelaysMs = [0, 4000, 8000, 12000];
-      for (let attempt = 0; attempt < retryDelaysMs.length; attempt++) {
-        if (retryDelaysMs[attempt] > 0) {
-          await new Promise((resolve) => setTimeout(resolve, retryDelaysMs[attempt]));
-        }
-        try {
-          hRes = await fetch(`${base}/api/health`);
-          if (hRes.ok) break;
-        } catch {
-          hRes = null;
-        }
-      }
-      if (!hRes || !hRes.ok) {
-        throw new Error(`Health check failed (${hRes ? hRes.status : 'network'})`);
-      }
-      const [aRes, dRes, expRes] = await Promise.all([
-        fetch(`${base}/api/algorithms`),
-        fetch(`${base}/api/datasets`),
-        fetch(`${base}/api/experiments/history?page_size=20`),
-      ]);
-      setBackendStatus('connected');
-
-      if (aRes.ok) {
-        const aj = (await aRes.json()) as { algorithms?: DynamicAlgorithm[] };
-        if (aj.algorithms) setLiveAlgorithms(aj.algorithms);
-      }
-      if (dRes.ok) {
-        const dj = (await dRes.json()) as { datasets?: DynamicDataset[] };
-        if (dj.datasets) setLiveDatasets(dj.datasets);
-      }
-      if (expRes.ok) {
-        const ej = (await expRes.json()) as { experiments?: HistoryRow[] };
-        if (ej.experiments) setHistoryList(ej.experiments);
-      }
-      setErrorMsg(null);
-      return true;
-    } catch {
-      setBackendStatus('offline');
-      return false;
-    }
-  }, []);
-
-  // Load initial verified recorded artifact on mount & probe envApiBase if configured
+  // Load initial verified recorded artifact on mount (cached statically)
   useEffect(() => {
     let mounted = true;
     loadRecordedExperimentForConfig(DEFAULT_CONFIG, 'prototype_instrumented')
       .then((payload) => {
         if (!mounted) return;
         setExperiment(payload);
+        setActiveExpId(payload.experiment_id);
+        setRunState('completed');
         setProgressPct(100);
-        setProgressMsg(`Loaded initial recorded artifact (${payload.experiment_name}).`);
+        setProgressMsg(`Loaded verified repository archive (${payload.experiment_name}).`);
       })
       .catch(() => {
         if (!mounted) return;
-        setErrorMsg('Failed to load initial recorded artifact.');
+        setRunState('failed');
+        setErrorMsg('Failed to load initial recorded repository artifact.');
       });
 
-    if (initialApiUrl) {
-      fetchBackendMetadata(initialApiUrl);
-    }
-    const keepAliveTimer =
-      initialApiUrl && initialApiUrl.startsWith('https://')
-        ? window.setInterval(() => {
-            fetch(`${initialApiUrl}/api/health`).catch(() => {});
-          }, 8 * 60 * 1000)
-        : null;
     return () => {
       mounted = false;
-      pollAbortRef.current = true;
-      if (keepAliveTimer !== null) window.clearInterval(keepAliveTimer);
+      replayAbortRef.current = true;
     };
-  }, [initialApiUrl, fetchBackendMetadata]);
+  }, []);
+
+  const replayExperimentRounds = async (payload: ExperimentPayload) => {
+    replayAbortRef.current = false;
+    setActiveExpId(payload.experiment_id);
+    setSuggestions([]);
+    const totalRounds = payload.history.length;
+
+    if (totalRounds <= 1) {
+      setExperiment(payload);
+      setRunState('completed');
+      setProgressPct(100);
+      setProgressMsg(
+        `Loaded ${payload.experiment_name} · Final Accuracy: ${
+          payload.final_accuracy !== undefined ? `${(payload.final_accuracy * 100).toFixed(2)}%` : '—'
+        }`
+      );
+      return;
+    }
+
+    setRunState('replaying');
+    setProgressPct(10);
+    setProgressMsg(`Replaying precomputed rounds for ${payload.experiment_name} (${totalRounds} rounds)...`);
+
+    for (let idx = 0; idx < totalRounds; idx++) {
+      if (replayAbortRef.current) {
+        setRunState('stopped');
+        setProgressMsg(`Archive replay paused at round ${idx}/${totalRounds}.`);
+        return;
+      }
+
+      const currentRoundNum = payload.history[idx]?.round ?? idx + 1;
+      const partialHistory = payload.history.slice(0, idx + 1);
+      const partialClients = payload.client_history.filter((c) => c.round <= currentRoundNum);
+      const isLast = idx === totalRounds - 1;
+      const pct = Math.round(((idx + 1) / totalRounds) * 100);
+
+      setExperiment({
+        ...payload,
+        history: partialHistory,
+        client_history: partialClients,
+        final_test_metrics: isLast ? payload.final_test_metrics : {},
+        final_accuracy: isLast ? payload.final_accuracy : partialHistory[idx]?.val_accuracy,
+      });
+      setProgressPct(pct);
+      const stepAcc =
+        partialHistory[idx]?.val_accuracy ?? partialHistory[idx]?.test_accuracy;
+      setProgressMsg(
+        `Round ${currentRoundNum}/${totalRounds} · Loss: ${partialHistory[idx]?.train_loss?.toFixed(4) ?? '—'}${
+          stepAcc !== undefined ? ` · Acc: ${(stepAcc * 100).toFixed(2)}%` : ''
+        }`
+      );
+
+      if (!isLast) {
+        await new Promise((resolve) => setTimeout(resolve, 260));
+      }
+    }
+
+    setExperiment(payload);
+    setRunState('completed');
+    setProgressPct(100);
+    setProgressMsg(
+      `Completed ${payload.experiment_name} · Final Accuracy: ${
+        payload.final_accuracy !== undefined ? `${(payload.final_accuracy * 100).toFixed(2)}%` : '—'
+      }`
+    );
+  };
 
   const handleLoadRecordedPreset = async (presetId: string) => {
     setSelectedPresetId(presetId);
     const preset = RECORDED_PRESETS.find((p) => p.id === presetId);
     if (!preset) return;
     setConfig(preset.defaultConfig);
-    setRunState('connecting');
-    setProgressPct(40);
-    setProgressMsg(`Fetching recorded archive ${preset.file}...`);
+    setRunState('validating');
+    setProgressPct(35);
+    setProgressMsg(`Loading repository archive ${preset.file}...`);
     setErrorMsg(null);
+    setSuggestions([]);
     try {
       const payload = await loadRecordedExperimentForConfig(preset.defaultConfig, preset.id);
-      setExperiment(payload);
-      setRunState('completed');
-      setProgressPct(100);
-      setProgressMsg(`Loaded recorded archive: ${payload.experiment_name}.`);
+      await replayExperimentRounds(payload);
     } catch (err) {
       setRunState('failed');
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to fetch recorded artifact.');
+      setProgressPct(0);
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to load recorded artifact.');
     }
   };
 
-  const handleLoadHistoricalExperiment = async (expId: string) => {
-    if (!cleanBase) return;
-    setRunState('connecting');
-    setProgressPct(50);
-    setProgressMsg(`Retrieving saved metrics for ${expId}...`);
+  const handleLoadCatalogEntry = async (entry: ArchiveCatalogEntry) => {
+    setConfig(entry.config);
     setErrorMsg(null);
+    setSuggestions([]);
+    setRunState('validating');
+    setProgressPct(35);
+    setProgressMsg(`Loading archived record ${entry.id}...`);
     try {
-      const res = await fetch(`${cleanBase}/api/experiments/${encodeURIComponent(expId)}/metrics`);
-      if (!res.ok) throw new Error(`HTTP ${res.status} retrieving ${expId}`);
-      const raw = (await res.json()) as Record<string, unknown>;
-      const payload = normalizeRawExperiment(
-        raw,
-        'live',
-        `${cleanBase}/api/experiments/${expId}/metrics`,
-        `Loaded historical backend record (${expId}).`
+      const payload = await fetchAndNormalizeArtifact(
+        entry.file,
+        `Loaded archived repository record (${entry.id}).`,
+        {
+          focusAlgo: entry.focusAlgo,
+          focusSeed: entry.focusSeed,
+          caseName: entry.caseName,
+          regimeKey: entry.regimeKey,
+        }
       );
-      setExperiment(payload);
-      setActiveExpId(expId);
-      setRunState('completed');
-      setProgressPct(100);
-      setProgressMsg(`Loaded historical experiment ${expId} (${payload.history.length} rounds).`);
+      await replayExperimentRounds(payload);
     } catch (err) {
       setRunState('failed');
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to load experiment from backend.');
+      setProgressPct(0);
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to load archived record.');
     }
   };
 
-  const handleStopExperiment = async () => {
-    if (!cleanBase || runState !== 'running') return;
-    try {
-      const res = await fetch(`${cleanBase}/api/simulation/stop`, { method: 'POST' });
-      if (!res.ok) throw new Error(`Stop request rejected (${res.status})`);
-      pollAbortRef.current = true;
-      setRunState('stopped');
-      setProgressMsg('Stop signal sent to Python simulation service.');
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Failed to stop running simulation.');
-    }
+  const handleStopExperiment = () => {
+    if (runState !== 'replaying') return;
+    replayAbortRef.current = true;
+    setRunState('stopped');
+    setProgressMsg('Replay stopped by user.');
   };
 
   const handleRunExperiment = async () => {
-    if (runState === 'running' || runState === 'connecting' || runState === 'validating') {
+    if (runState === 'replaying' || runState === 'validating') {
       return;
     }
 
     setErrorMsg(null);
+    setSuggestions([]);
     setRunState('validating');
-    setProgressPct(5);
-    setProgressMsg('Validating configuration constraints...');
+    setProgressPct(10);
+    setProgressMsg('Matching configuration against repository experiment archives...');
 
     if (!validation.valid) {
       setRunState('failed');
@@ -258,161 +233,24 @@ export const ExperimentsSection: React.FC = () => {
       return;
     }
 
-    // Clear any stale experiment results when starting a new live run so failed runs never display misleading prior metrics
-    setExperiment(null);
-    setActiveExpId(null);
-
-    // LIVE PYTHON BACKEND EXECUTION WORKFLOW
-    if (!cleanBase) {
-      setBackendStatus('offline');
-      setRunState('failed');
-      setProgressPct(0);
-      setErrorMsg(
-        'Backend URL required for Live Experiment Mode. Set VITE_API_BASE_URL in Netlify or enter your deployed HTTPS FastAPI URL above.'
-      );
-      return;
-    }
-
-    setRunState('connecting');
-    setProgressPct(10);
-    setProgressMsg(`Connecting to ${cleanBase}/api/health...`);
-
-    const healthy = await fetchBackendMetadata(cleanBase);
-    if (!healthy) {
-      setRunState('failed');
-      setProgressPct(0);
-      setErrorMsg(
-        cleanBase.startsWith('https://')
-          ? `Unable to reach ${cleanBase} from browser (check Render deploy/CORS or wait ~30s if free tier is waking up).`
-          : `FastAPI backend unreachable at ${cleanBase}. Start FastAPI locally (uvicorn website.backend.app:app --port 8000) or deploy the backend service.`
-      );
-      return;
-    }
-
     try {
-      const requestBody = {
-        ...config,
-        experiment_name: `${config.algorithm}_${config.model_name}_${config.partition}_c${config.num_clients}_r${config.rounds}_s${config.seed}`,
-        instrument: true,
-      };
-
-      const startRes = await fetch(`${cleanBase}/api/simulation/start`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(requestBody),
-      });
-
-      if (!startRes.ok) {
-        const detail = await startRes.text();
-        throw new Error(`Backend rejected start (${startRes.status}): ${detail}`);
-      }
-
-      const started = (await startRes.json()) as {
-        experiment_id: string;
-        status: string;
-        message?: string;
-      };
-      const expId = started.experiment_id;
-      setActiveExpId(expId);
-      setRunState('running');
-      setProgressPct(15);
-      setProgressMsg(`Started live run ${expId} (${config.algorithm}, ${config.num_clients} clients, ${config.rounds} rounds)...`);
-
-      // Poll /api/simulation/status until completed, stopped, or error
-      pollAbortRef.current = false;
-      let finalStatus = 'running';
-      let consecutivePollErrors = 0;
-
-      for (let tick = 0; tick < 240; tick++) {
-        if (pollAbortRef.current) break;
-        await new Promise((resolve) => setTimeout(resolve, 900));
-        if (pollAbortRef.current) break;
-
-        let stRes: Response;
-        try {
-          stRes = await fetch(`${cleanBase}/api/simulation/status`);
-        } catch (pollErr) {
-          consecutivePollErrors += 1;
-          if (consecutivePollErrors >= 4) throw pollErr;
-          continue;
-        }
-        if (!stRes.ok) {
-          consecutivePollErrors += 1;
-          if (consecutivePollErrors >= 4) throw new Error(`Status poll error (${stRes.status})`);
-          continue;
-        }
-        consecutivePollErrors = 0;
-        const st = (await stRes.json()) as {
-          status: string;
-          experiment_id?: string;
-          current_round: number;
-          total_rounds: number;
-          progress_pct: number;
-          message?: string;
-          error?: string;
-          history?: ExperimentPayload['history'];
-        };
-
-        setProgressPct(Math.max(15, Math.round(st.progress_pct ?? 0)));
-        if (st.message) setProgressMsg(st.message);
-
-        // Stream live interim round curves to 2D graph while executing
-        if (Array.isArray(st.history) && st.history.length > 0) {
-          setExperiment({
-            sourceMode: 'live',
-            artifactFile: `${cleanBase}/api/experiments/${expId}/metrics (in progress)`,
-            experiment_id: expId,
-            experiment_name: requestBody.experiment_name,
-            device: 'running',
-            partition_type: config.partition,
-            datasetType: 'Synthetic',
-            config: requestBody,
-            history: st.history,
-            client_history: [],
-            final_test_metrics: {},
-          });
-        }
-
-        finalStatus = st.status;
-        if (st.status === 'error') {
-          throw new Error(st.error || 'Simulation failed on backend.');
-        }
-        if (st.status === 'completed' || st.status === 'stopped') {
-          break;
-        }
-      }
-
-      if (finalStatus === 'stopped' || pollAbortRef.current) {
-        setRunState('stopped');
-        await fetchBackendMetadata(cleanBase);
+      const resolved = await resolveRecordedExperimentForConfig(config);
+      if (!resolved.matched) {
+        setExperiment(null);
+        setActiveExpId(null);
+        setRunState('failed');
+        setProgressPct(0);
+        setSuggestions(resolved.suggestions);
+        setErrorMsg(resolved.reason);
         return;
       }
-
-      if (finalStatus !== 'completed') {
-        throw new Error('Polling timed out before simulation reported completion.');
-      }
-
-      // Fetch full persisted metrics by unique experiment_id
-      const metricsRes = await fetch(`${cleanBase}/api/experiments/${encodeURIComponent(expId)}/metrics`);
-      if (!metricsRes.ok) {
-        throw new Error(`Completed run ${expId} failed metrics retrieval (HTTP ${metricsRes.status}).`);
-      }
-      const rawMetrics = (await metricsRes.json()) as Record<string, unknown>;
-      const payload = normalizeRawExperiment(
-        rawMetrics,
-        'live',
-        `${cleanBase}/api/experiments/${expId}/metrics`,
-        `Executed live by Python backend (${expId}).`
-      );
-      setExperiment(payload);
-      setRunState('completed');
-      setProgressPct(100);
-      setProgressMsg(`Completed ${expId} · Final Test Accuracy: ${((payload.final_accuracy ?? 0) * 100).toFixed(2)}%`);
-      await fetchBackendMetadata(cleanBase);
+      await replayExperimentRounds(resolved.payload);
     } catch (err) {
+      setExperiment(null);
+      setActiveExpId(null);
       setRunState('failed');
       setProgressPct(0);
-      setErrorMsg(err instanceof Error ? err.message : 'Live experiment execution failed.');
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to replay archived experiment.');
     }
   };
 
@@ -450,19 +288,8 @@ export const ExperimentsSection: React.FC = () => {
   const cfgClients = String(experiment?.config.num_clients ?? '—');
   const cfgRounds = String(experiment?.history.length || experiment?.config.rounds || '—');
 
-  const selectableAlgorithms =
-    liveAlgorithms.length > 0
-      ? liveAlgorithms.filter((a) => ['FedAvg', 'FCCL', 'FCCL+', 'FedHARM', 'FedFoA'].includes(a.name))
-      : ['FedAvg', 'FCCL', 'FCCL+', 'FedHARM', 'FedFoA'].map((name) => ({
-          name,
-          implemented: true,
-          status: 'SUPPORTED',
-        }));
-
-  const runnableDatasets =
-    liveDatasets.length > 0
-      ? liveDatasets
-      : [{ id: 'SyntheticDomainDataset', name: 'SyntheticDomainDataset', available: true }];
+  const selectableAlgorithms = ALGORITHM_OPTIONS;
+  const runnableDatasets = DATASET_OPTIONS;
 
   return (
     <section
@@ -474,13 +301,13 @@ export const ExperimentsSection: React.FC = () => {
         <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[var(--accent)]">
-              Section H · Live Python Experiment Studio
+              Section H · Precomputed Experiment Studio
             </span>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
               Experiment Analytics &amp; Dual-Dimension Telemetry
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-              Execute real Federated Learning runs against the FastAPI backend (<code className="font-mono text-xs text-[var(--accent)]">POST /api/simulation/start</code>) or inspect saved archive artifacts, then explore each experiment in synchronized <strong className="text-[var(--ink-primary)]">2D</strong> and <strong className="text-[var(--ink-primary)]">3D</strong> coordinates.
+              Replay verified Federated Learning experiments from committed repository JSON archives (<code className="font-mono text-xs text-[var(--accent)]">public/research-experiments/</code>) or browse presets, then explore each experiment in synchronized <strong className="text-[var(--ink-primary)]">2D</strong> and <strong className="text-[var(--ink-primary)]">3D</strong> coordinates.
             </p>
           </div>
 
@@ -488,17 +315,17 @@ export const ExperimentsSection: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                setMode('live');
+                setMode('config');
                 setErrorMsg(null);
               }}
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-medium transition ${
-                mode === 'live'
+                mode === 'config'
                   ? 'border border-[var(--border-accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                   : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
               }`}
             >
-              <Server className="h-3.5 w-3.5" />
-              Live Backend Mode
+              <Layers className="h-3.5 w-3.5" />
+              Archive Replay Mode
             </button>
             <button
               type="button"
@@ -520,66 +347,22 @@ export const ExperimentsSection: React.FC = () => {
 
         {/* Main Studio Grid */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* LEFT CONSOLE: Config + Backend + Execute */}
+          {/* LEFT CONSOLE: Config + Archive Index + Execute */}
           <div className="surface-card flex flex-col justify-between rounded-3xl p-6 lg:col-span-4">
             <div className="space-y-4">
-              {mode === 'live' ? (
-                <div className="space-y-2.5 rounded-2xl border border-[var(--border-hairline)] bg-[#080c0a] p-3.5">
+              {mode === 'config' ? (
+                <div className="space-y-2 rounded-2xl border border-[var(--border-hairline)] bg-[#080c0a] p-3.5">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">
-                      FastAPI Endpoint
+                      Repository Archive Engine
                     </span>
-                    <span
-                      className={`font-mono text-[10px] ${
-                        backendStatus === 'connected'
-                          ? 'text-[var(--accent)]'
-                          : backendStatus === 'waking'
-                          ? 'text-amber-300'
-                          : backendStatus === 'offline'
-                          ? 'text-rose-400'
-                          : 'text-[var(--ink-muted)]'
-                      }`}
-                    >
-                      {backendStatus === 'connected'
-                        ? '● Connected'
-                        : backendStatus === 'waking'
-                        ? '◐ Waking API...'
-                        : backendStatus === 'offline'
-                        ? '● Offline'
-                        : '○ Ready to Connect'}
+                    <span className="font-mono text-[10px] text-[var(--accent)]">
+                      ● Ready ({ARCHIVE_CATALOG.length} runs)
                     </span>
                   </div>
-
-                  <input
-                    type="url"
-                    value={apiUrl}
-                    onChange={(e) => setApiUrl(e.target.value)}
-                    placeholder="https://federated-learning-research-api.onrender.com"
-                    className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--ink-primary)]"
-                  />
-
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => cleanBase && fetchBackendMetadata(cleanBase)}
-                      className="flex-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-1.5 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--accent)]"
-                    >
-                      Connect &amp; Sync
-                    </button>
-                    {isLocalBrowser && !apiUrl && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const localUrl = 'http://127.0.0.1:8000';
-                          setApiUrl(localUrl);
-                          fetchBackendMetadata(localUrl);
-                        }}
-                        className="rounded-lg border border-[var(--border-accent)] bg-[var(--accent-soft)] px-2.5 py-1.5 font-mono text-[10px] text-[var(--accent)]"
-                      >
-                        Local :8000
-                      </button>
-                    )}
-                  </div>
+                  <p className="font-mono text-[11px] leading-relaxed text-[var(--ink-secondary)]">
+                    Static local replay powered by committed benchmark, non-IID, and instrumented JSON archives. Zero backend calls required.
+                  </p>
                 </div>
               ) : (
                 <div>
@@ -890,31 +673,31 @@ export const ExperimentsSection: React.FC = () => {
               </div>
             </div>
 
-            {/* Run / Stop Buttons + Live Progress Console */}
+            {/* Run / Stop Buttons + Archive Replay Progress Console */}
             <div className="mt-5 space-y-3 border-t border-[var(--border-hairline)] pt-4">
               <div className="flex gap-2">
                 <button
                   type="button"
-                  disabled={!validation.valid || runState === 'running' || runState === 'connecting' || runState === 'validating'}
+                  disabled={!validation.valid || runState === 'replaying' || runState === 'validating'}
                   onClick={handleRunExperiment}
                   className="glass-button-primary flex-1 disabled:opacity-45"
                 >
                   <Play className="h-4 w-4" />
                   {mode === 'recorded'
                     ? 'Load Archive'
-                    : runState === 'running'
-                    ? 'Running...'
-                    : runState === 'connecting'
-                    ? 'Connecting...'
+                    : runState === 'replaying'
+                    ? 'Replaying...'
+                    : runState === 'validating'
+                    ? 'Matching...'
                     : 'Run Experiment'}
                 </button>
 
-                {runState === 'running' && (
+                {runState === 'replaying' && (
                   <button
                     type="button"
                     onClick={handleStopExperiment}
                     className="glass-button border-rose-500/40 px-4 text-rose-300"
-                    title="Stop simulation"
+                    title="Stop replay"
                   >
                     <Square className="h-3.5 w-3.5" /> Stop
                   </button>
@@ -952,22 +735,12 @@ export const ExperimentsSection: React.FC = () => {
               <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-hairline)] pb-4">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`rounded-full border px-2.5 py-0.5 font-mono text-[10px] uppercase ${
-                        experiment?.sourceMode === 'live'
-                          ? 'border-[var(--border-accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                          : 'border-[var(--border-hairline)] bg-[var(--accent-champagne-soft)] text-[var(--accent-champagne)]'
-                      }`}
-                    >
+                    <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--accent-champagne-soft)] px-2.5 py-0.5 font-mono text-[10px] uppercase text-[var(--accent-champagne)]">
                       {experiment
-                        ? experiment.sourceMode === 'live'
-                          ? experiment.matchNote?.includes('historical')
-                            ? 'Historical Backend Record'
-                            : 'Live Python Run'
-                          : 'Historical Recorded Archive'
+                        ? 'Verified Recorded Archive'
                         : runState === 'failed'
-                        ? 'Execution Failed'
-                        : 'Awaiting Run'}
+                        ? 'No Archive Match'
+                        : 'Awaiting Replay'}
                     </span>
                     <span className="font-mono text-xs text-[var(--ink-muted)]">
                       {experiment?.experiment_id ?? (activeExpId ?? '—')}
@@ -976,8 +749,8 @@ export const ExperimentsSection: React.FC = () => {
                   <h3 className="mt-1.5 text-lg font-bold text-[var(--ink-primary)] sm:text-xl">
                     {experiment?.experiment_name ??
                       (runState === 'failed'
-                        ? 'Live Experiment Unavailable / Failed'
-                        : 'No Active Live Experiment Result')}
+                        ? 'No Matching Precomputed Archive'
+                        : 'Ready to Replay Archived Experiment')}
                   </h3>
                 </div>
 
@@ -1019,7 +792,7 @@ export const ExperimentsSection: React.FC = () => {
               </div>
 
               {!experiment && (
-                <div className="flex h-[380px] flex-col items-center justify-center rounded-2xl border border-[var(--border-hairline)] bg-[#080c0a] p-8 text-center">
+                <div className="flex min-h-[380px] flex-col items-center justify-center rounded-2xl border border-[var(--border-hairline)] bg-[#080c0a] p-8 text-center">
                   <AlertCircle
                     className={`h-8 w-8 ${
                       runState === 'failed' ? 'text-rose-400' : 'text-[var(--accent)]'
@@ -1027,12 +800,27 @@ export const ExperimentsSection: React.FC = () => {
                   />
                   <div className="mt-3 font-mono text-xs uppercase tracking-wider text-[var(--ink-primary)]">
                     {runState === 'failed'
-                      ? 'Backend Connection / Execution Error'
-                      : 'Initializing Live Run'}
+                      ? 'No Matching Recorded Experiment Found'
+                      : 'Initializing Archive Replay'}
                   </div>
-                  <p className="mt-2 max-w-md text-xs leading-relaxed text-[var(--ink-secondary)]">
+                  <p className="mt-2 max-w-lg text-xs leading-relaxed text-[var(--ink-secondary)]">
                     {errorMsg ?? progressMsg}
                   </p>
+                  {suggestions.length > 0 && (
+                    <div className="mt-4 flex flex-wrap justify-center gap-2">
+                      {suggestions.map((sug) => (
+                        <button
+                          key={sug.id}
+                          type="button"
+                          onClick={() => handleLoadCatalogEntry(sug)}
+                          className="rounded-full border border-[var(--border-accent)] bg-[var(--accent-soft)] px-3 py-1 font-mono text-[10px] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#04140d]"
+                        >
+                          {sug.config.algorithm} · {sug.config.model_name} ({sug.config.num_clients}c × {sug.config.rounds}r, {sug.config.partition}
+                          {sug.config.use_domain_shift ? ', shift' : ''}, s={sug.config.seed})
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -1042,7 +830,7 @@ export const ExperimentsSection: React.FC = () => {
                     className="glass-button mt-5 text-xs"
                   >
                     <Database className="h-3.5 w-3.5 text-[var(--accent)]" />
-                    Explore Recorded Archives Separately
+                    Load Recorded Preset Archive
                   </button>
                 </div>
               )}
@@ -1181,7 +969,7 @@ export const ExperimentsSection: React.FC = () => {
           </div>
         </div>
 
-        {/* EXPERIMENT HISTORY LEDGER (Backend-synced when connected) */}
+        {/* EXPERIMENT HISTORY LEDGER (Precomputed Repository Archive) */}
         <div className="surface-card mt-6 rounded-3xl p-6">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
@@ -1190,94 +978,86 @@ export const ExperimentsSection: React.FC = () => {
                 Experiment History Registry
               </h3>
               <span className="font-mono text-[11px] text-[var(--ink-muted)]">
-                {backendStatus === 'connected'
-                  ? `(${historyList.length} live backend records)`
-                  : '(Connect FastAPI backend to load live history, or click a Recorded Archive below)'}
+                ({ARCHIVE_CATALOG.length} verified precomputed repository records)
               </span>
             </div>
-            {cleanBase && (
-              <button
-                type="button"
-                onClick={() => fetchBackendMetadata(cleanBase)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[#080c0a] px-3 py-1 font-mono text-[11px] text-[var(--ink-secondary)] hover:border-[var(--accent)]"
-              >
-                <RefreshCw className="h-3 w-3" /> Refresh
-              </button>
-            )}
           </div>
 
-          {backendStatus === 'connected' && historyList.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-[var(--border-hairline)] font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
-                    <th className="py-2.5 pr-4">Experiment ID</th>
-                    <th className="py-2.5 pr-4">Algorithm</th>
-                    <th className="py-2.5 pr-4">Model</th>
-                    <th className="py-2.5 pr-4">Clients / Rounds</th>
-                    <th className="py-2.5 pr-4">Seed</th>
-                    <th className="py-2.5 pr-4">Final Acc</th>
-                    <th className="py-2.5">Action</th>
+          <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {RECORDED_PRESETS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                onClick={() => handleLoadRecordedPreset(p.id)}
+                className={`rounded-2xl border p-3.5 text-left transition ${
+                  selectedPresetId === p.id
+                    ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+                    : 'border-[var(--border-hairline)] bg-[#080c0a] hover:border-[var(--border-strong)]'
+                }`}
+              >
+                <div className="text-xs font-semibold text-[var(--ink-primary)]">
+                  {p.label}
+                </div>
+                <div className="mt-1 font-mono text-[10px] text-[var(--ink-muted)]">
+                  {p.subtitle}
+                </div>
+              </button>
+            ))}
+          </div>
+
+          <div className="max-h-80 overflow-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[var(--border-hairline)] font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                  <th className="py-2.5 pr-4">Experiment ID</th>
+                  <th className="py-2.5 pr-4">Algorithm</th>
+                  <th className="py-2.5 pr-4">Model</th>
+                  <th className="py-2.5 pr-4">Partition</th>
+                  <th className="py-2.5 pr-4">Clients / Rounds</th>
+                  <th className="py-2.5 pr-4">Seed</th>
+                  <th className="py-2.5 pr-4">Final Acc</th>
+                  <th className="py-2.5">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border-hairline)]">
+                {ARCHIVE_CATALOG.map((row) => (
+                  <tr key={row.id} className="hover:bg-white/[0.02]">
+                    <td className="py-2.5 pr-4 font-mono text-[11px] text-[var(--ink-primary)]">
+                      {row.experiment_name}
+                    </td>
+                    <td className="py-2.5 pr-4 font-mono text-[var(--accent)]">
+                      {row.config.algorithm}
+                    </td>
+                    <td className="py-2.5 pr-4 font-mono text-[var(--ink-secondary)]">
+                      {row.config.model_name}
+                    </td>
+                    <td className="py-2.5 pr-4 font-mono text-[var(--ink-secondary)]">
+                      {row.config.partition}
+                      {row.config.use_domain_shift ? ' + shift' : ''}
+                    </td>
+                    <td className="py-2.5 pr-4 font-mono text-[var(--ink-secondary)]">
+                      {row.config.num_clients} × {row.config.rounds}
+                    </td>
+                    <td className="py-2.5 pr-4 font-mono text-[var(--ink-muted)]">
+                      {row.config.seed}
+                    </td>
+                    <td className="py-2.5 pr-4 font-mono font-bold text-[var(--ink-primary)]">
+                      {(row.final_accuracy * 100).toFixed(2)}%
+                    </td>
+                    <td className="py-2.5">
+                      <button
+                        type="button"
+                        onClick={() => handleLoadCatalogEntry(row)}
+                        className="rounded-full border border-[var(--border-accent)] bg-[var(--accent-soft)] px-3 py-1 font-mono text-[10px] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#04140d]"
+                      >
+                        Load Telemetry
+                      </button>
+                    </td>
                   </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--border-hairline)]">
-                  {historyList.map((row) => (
-                    <tr key={row.experiment_id} className="hover:bg-white/[0.02]">
-                      <td className="py-2.5 pr-4 font-mono text-[11px] text-[var(--ink-primary)]">
-                        {row.experiment_name}
-                      </td>
-                      <td className="py-2.5 pr-4 font-mono text-[var(--accent)]">
-                        {row.algorithm}
-                      </td>
-                      <td className="py-2.5 pr-4 font-mono text-[var(--ink-secondary)]">
-                        {row.model_name}
-                      </td>
-                      <td className="py-2.5 pr-4 font-mono text-[var(--ink-secondary)]">
-                        {row.num_clients} × {row.rounds}
-                      </td>
-                      <td className="py-2.5 pr-4 font-mono text-[var(--ink-muted)]">
-                        {row.seed}
-                      </td>
-                      <td className="py-2.5 pr-4 font-mono font-bold text-[var(--ink-primary)]">
-                        {(row.final_accuracy * 100).toFixed(2)}%
-                      </td>
-                      <td className="py-2.5">
-                        <button
-                          type="button"
-                          onClick={() => handleLoadHistoricalExperiment(row.experiment_id)}
-                          className="rounded-full border border-[var(--border-accent)] bg-[var(--accent-soft)] px-3 py-1 font-mono text-[10px] text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[#04140d]"
-                        >
-                          Load Telemetry
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-              {RECORDED_PRESETS.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => handleLoadRecordedPreset(p.id)}
-                  className={`rounded-2xl border p-3.5 text-left transition ${
-                    selectedPresetId === p.id && experiment?.sourceMode === 'recorded'
-                      ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
-                      : 'border-[var(--border-hairline)] bg-[#080c0a] hover:border-[var(--border-strong)]'
-                  }`}
-                >
-                  <div className="text-xs font-semibold text-[var(--ink-primary)]">
-                    {p.label.split(' · ')[0]}
-                  </div>
-                  <div className="mt-1 font-mono text-[10px] text-[var(--ink-muted)]">
-                    {p.subtitle}
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
