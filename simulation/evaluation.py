@@ -5,13 +5,35 @@ from typing import Any, Dict, List, Optional
 import numpy as np
 import torch
 import torch.nn as nn
-from sklearn.metrics import (
-    balanced_accuracy_score,
-    confusion_matrix,
-    precision_recall_fscore_support,
-    roc_auc_score,
-)
 from torch.utils.data import DataLoader
+
+
+def _compute_ovr_roc_auc(labels: np.ndarray, probs: np.ndarray, num_classes: int) -> Optional[float]:
+    """Compute macro One-vs-Rest ROC-AUC without importing scikit-learn."""
+    if len(np.unique(labels)) != num_classes:
+        return None
+    aucs: List[float] = []
+    for k in range(num_classes):
+        y_true = labels == k
+        n_pos = int(y_true.sum())
+        n_neg = len(y_true) - n_pos
+        if n_pos == 0 or n_neg == 0:
+            return None
+        scores = probs[:, k]
+        order = np.argsort(scores, kind="mergesort")
+        s_sorted = scores[order]
+        y_sorted = y_true[order]
+        ranks = np.empty(len(scores), dtype=float)
+        i = 0
+        n = len(s_sorted)
+        while i < n:
+            j = i + 1
+            while j < n and s_sorted[j] == s_sorted[i]:
+                j += 1
+            ranks[i:j] = 0.5 * (i + j - 1) + 1.0
+            i = j
+        aucs.append(float((ranks[y_sorted].sum() - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg)))
+    return float(np.mean(aucs)) if aucs else None
 
 
 def compute_ece(probs: np.ndarray, labels: np.ndarray, n_bins: int = 10) -> float:
@@ -78,25 +100,30 @@ def evaluate_classifier(
 
     acc = float((preds_np == labels_np).mean())
     avg_loss = float(total_loss / n)
-    bal_acc = float(balanced_accuracy_score(labels_np, preds_np))
 
-    p_cls, r_cls, f1_cls, _ = precision_recall_fscore_support(
-        labels_np, preds_np, labels=list(range(num_classes)), average=None, zero_division=0
-    )
-    macro_p, macro_r, macro_f1, _ = precision_recall_fscore_support(
-        labels_np, preds_np, average="macro", zero_division=0
-    )
-    weighted_p, weighted_r, weighted_f1, _ = precision_recall_fscore_support(
-        labels_np, preds_np, average="weighted", zero_division=0
-    )
-    cm = confusion_matrix(labels_np, preds_np, labels=list(range(num_classes)))
+    cm = np.zeros((num_classes, num_classes), dtype=np.int64)
+    np.add.at(cm, (labels_np, preds_np), 1)
+    tp = np.diag(cm).astype(float)
+    fp = cm.sum(axis=0).astype(float) - tp
+    fn = cm.sum(axis=1).astype(float) - tp
+    support = cm.sum(axis=1).astype(float)
 
-    roc_auc: Optional[float] = None
-    if len(np.unique(labels_np)) == num_classes:
-        try:
-            roc_auc = float(roc_auc_score(labels_np, probs_np, multi_class="ovr", average="macro"))
-        except ValueError:
-            roc_auc = None
+    p_cls = np.divide(tp, tp + fp, out=np.zeros_like(tp), where=(tp + fp) > 0)
+    r_cls = np.divide(tp, tp + fn, out=np.zeros_like(tp), where=(tp + fn) > 0)
+    f1_cls = np.divide(2.0 * p_cls * r_cls, p_cls + r_cls, out=np.zeros_like(tp), where=(p_cls + r_cls) > 0)
+
+    present_true = support > 0
+    present_union = (cm.sum(axis=1) + cm.sum(axis=0)) > 0
+    bal_acc = float(r_cls[present_true].mean()) if present_true.any() else 0.0
+    macro_p = float(p_cls[present_union].mean()) if present_union.any() else 0.0
+    macro_r = float(r_cls[present_union].mean()) if present_union.any() else 0.0
+    macro_f1 = float(f1_cls[present_union].mean()) if present_union.any() else 0.0
+    total_sup = float(support.sum())
+    weighted_p = float(np.average(p_cls, weights=support)) if total_sup > 0 else 0.0
+    weighted_r = float(np.average(r_cls, weights=support)) if total_sup > 0 else 0.0
+    weighted_f1 = float(np.average(f1_cls, weights=support)) if total_sup > 0 else 0.0
+
+    roc_auc = _compute_ovr_roc_auc(labels_np, probs_np, num_classes)
 
     ece = compute_ece(probs_np, labels_np, n_bins=10)
     brier = compute_brier_score(probs_np, labels_np, num_classes=num_classes)

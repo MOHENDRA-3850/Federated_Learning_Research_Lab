@@ -100,13 +100,26 @@ export const ExperimentsSection: React.FC = () => {
 
   const fetchBackendMetadata = useCallback(async (base: string) => {
     try {
-      const [hRes, aRes, dRes, expRes] = await Promise.all([
-        fetch(`${base}/api/health`),
+      let hRes: Response | null = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          hRes = await fetch(`${base}/api/health`);
+          if (hRes.ok) break;
+        } catch {
+          hRes = null;
+        }
+        if (attempt === 0) {
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+        }
+      }
+      if (!hRes || !hRes.ok) {
+        throw new Error(`Health check failed (${hRes ? hRes.status : 'network'})`);
+      }
+      const [aRes, dRes, expRes] = await Promise.all([
         fetch(`${base}/api/algorithms`),
         fetch(`${base}/api/datasets`),
         fetch(`${base}/api/experiments/history?page_size=20`),
       ]);
-      if (!hRes.ok) throw new Error(`Health check failed (${hRes.status})`);
       setBackendStatus('connected');
 
       if (aRes.ok) {
@@ -299,14 +312,27 @@ export const ExperimentsSection: React.FC = () => {
       // Poll /api/simulation/status until completed, stopped, or error
       pollAbortRef.current = false;
       let finalStatus = 'running';
+      let consecutivePollErrors = 0;
 
       for (let tick = 0; tick < 240; tick++) {
         if (pollAbortRef.current) break;
         await new Promise((resolve) => setTimeout(resolve, 900));
         if (pollAbortRef.current) break;
 
-        const stRes = await fetch(`${cleanBase}/api/simulation/status`);
-        if (!stRes.ok) throw new Error(`Status poll error (${stRes.status})`);
+        let stRes: Response;
+        try {
+          stRes = await fetch(`${cleanBase}/api/simulation/status`);
+        } catch (pollErr) {
+          consecutivePollErrors += 1;
+          if (consecutivePollErrors >= 4) throw pollErr;
+          continue;
+        }
+        if (!stRes.ok) {
+          consecutivePollErrors += 1;
+          if (consecutivePollErrors >= 4) throw new Error(`Status poll error (${stRes.status})`);
+          continue;
+        }
+        consecutivePollErrors = 0;
         const st = (await stRes.json()) as {
           status: string;
           experiment_id?: string;

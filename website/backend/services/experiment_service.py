@@ -1,5 +1,6 @@
 """Experiment lifecycle, background execution, pagination, reproduction, and deletion service."""
 
+import gc
 import hashlib
 import json
 import sys
@@ -152,7 +153,7 @@ def list_experiments(
 def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
     global _sim_state
     try:
-        set_seed(req.seed, single_thread=False)
+        set_seed(req.seed, single_thread=True)
         device = get_device(prefer_gpu=True)
         log_experiment(exp_id, f"Initialized {req.algorithm} ({req.model_name}) on {device} (seed={req.seed}).")
 
@@ -205,10 +206,12 @@ def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
             base_model_name = req.model_name
             global_model = build_model(base_model_name, in_channels=in_channels, num_classes=num_classes)
             server = FedAvgServer(global_model, device=device)
+            # Share one worker model across sequential clients to minimize peak RAM on cloud containers.
+            worker_model = build_model(base_model_name, in_channels=in_channels, num_classes=num_classes)
             clients = [
                 FedAvgClient(
                     client_id=cid,
-                    model=build_model(model_names_per_client[cid], in_channels=in_channels, num_classes=num_classes),
+                    model=worker_model,
                     train_dataset=client_datasets[cid],
                     batch_size=req.batch_size,
                     lr=req.lr,
@@ -232,6 +235,7 @@ def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
                 r_start = time.perf_counter()
                 global_weights = server.global_model.state_dict()
                 payloads = []
+                last_round_feats = []
                 for idx, client in enumerate(clients):
                     if _sim_stop_event.is_set():
                         with _sim_lock:
@@ -243,6 +247,8 @@ def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
                     client.set_weights(global_weights)
                     p = client.local_train(local_epochs=req.local_epochs)
                     c_eval = client.evaluate(val_loader)
+                    if req.instrument and r == req.rounds:
+                        last_round_feats.append(extract_client_representations([client], val_loader, device)[0])
                     client_history.append(
                         {
                             "round": r,
@@ -265,13 +271,15 @@ def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
                             f"(loss={p['train_loss']:.3f}, val_acc={c_eval['accuracy']*100:.1f}%)"
                         )
 
-                if req.instrument and r == req.rounds:
-                    feats = extract_client_representations(clients, val_loader, device)
-                    matrix_bundle = compute_matrix_bundle(feats)
+                if req.instrument and r == req.rounds and last_round_feats:
+                    matrix_bundle = compute_matrix_bundle(np.stack(last_round_feats, axis=0))
+                    del last_round_feats
 
                 agg = server.aggregate(payloads)
                 up_bytes = sum(p["bytes_sent"] for p in payloads)
                 down_bytes = agg["bytes_broadcast"]
+                avg_loss = sum(p["train_loss"] for p in payloads) / max(1, len(payloads))
+                payloads.clear()
                 comm_rec = comm.record_round(r, up_bytes, down_bytes)
 
                 val_m = evaluate_classifier(server.global_model, val_loader, device, num_classes=num_classes)
@@ -279,7 +287,6 @@ def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
                     best_val_acc = val_m["accuracy"]
                     best_state_dict = {k: v.clone() for k, v in server.global_model.state_dict().items()}
                     best_round = r
-                avg_loss = sum(p["train_loss"] for p in payloads) / max(1, len(payloads))
 
                 row = {
                     "round": r,
@@ -531,6 +538,8 @@ def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
             _sim_state["status"] = "error"
             _sim_state["error"] = str(exc)
             _sim_state["message"] = f"Simulation error: {exc}"
+    finally:
+        gc.collect()
 
 
 def start_simulation(req: SimulationRequest) -> Dict[str, Any]:
