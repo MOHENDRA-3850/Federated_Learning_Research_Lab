@@ -77,7 +77,7 @@ export const ExperimentsSection: React.FC = () => {
 
   // Dynamic Backend Connection (env VITE_API_BASE_URL in production, local :8000 in dev)
   const [apiUrl, setApiUrl] = useState<string>(initialApiUrl);
-  const [backendStatus, setBackendStatus] = useState<'unchecked' | 'connected' | 'offline'>('unchecked');
+  const [backendStatus, setBackendStatus] = useState<'unchecked' | 'waking' | 'connected' | 'offline'>('unchecked');
 
   // Dynamically fetched backend catalog & history
   const [liveAlgorithms, setLiveAlgorithms] = useState<DynamicAlgorithm[]>([]);
@@ -99,17 +99,19 @@ export const ExperimentsSection: React.FC = () => {
   const cleanBase = apiUrl.trim().replace(/\/$/, '');
 
   const fetchBackendMetadata = useCallback(async (base: string) => {
+    setBackendStatus('waking');
     try {
       let hRes: Response | null = null;
-      for (let attempt = 0; attempt < 2; attempt++) {
+      const retryDelaysMs = [0, 4000, 8000, 12000];
+      for (let attempt = 0; attempt < retryDelaysMs.length; attempt++) {
+        if (retryDelaysMs[attempt] > 0) {
+          await new Promise((resolve) => setTimeout(resolve, retryDelaysMs[attempt]));
+        }
         try {
           hRes = await fetch(`${base}/api/health`);
           if (hRes.ok) break;
         } catch {
           hRes = null;
-        }
-        if (attempt === 0) {
-          await new Promise((resolve) => setTimeout(resolve, 2000));
         }
       }
       if (!hRes || !hRes.ok) {
@@ -160,9 +162,16 @@ export const ExperimentsSection: React.FC = () => {
     if (initialApiUrl) {
       fetchBackendMetadata(initialApiUrl);
     }
+    const keepAliveTimer =
+      initialApiUrl && initialApiUrl.startsWith('https://')
+        ? window.setInterval(() => {
+            fetch(`${initialApiUrl}/api/health`).catch(() => {});
+          }, 8 * 60 * 1000)
+        : null;
     return () => {
       mounted = false;
       pollAbortRef.current = true;
+      if (keepAliveTimer !== null) window.clearInterval(keepAliveTimer);
     };
   }, [initialApiUrl, fetchBackendMetadata]);
 
@@ -524,6 +533,8 @@ export const ExperimentsSection: React.FC = () => {
                       className={`font-mono text-[10px] ${
                         backendStatus === 'connected'
                           ? 'text-[var(--accent)]'
+                          : backendStatus === 'waking'
+                          ? 'text-amber-300'
                           : backendStatus === 'offline'
                           ? 'text-rose-400'
                           : 'text-[var(--ink-muted)]'
@@ -531,6 +542,8 @@ export const ExperimentsSection: React.FC = () => {
                     >
                       {backendStatus === 'connected'
                         ? '● Connected'
+                        : backendStatus === 'waking'
+                        ? '◐ Waking API...'
                         : backendStatus === 'offline'
                         ? '● Offline'
                         : '○ Ready to Connect'}
