@@ -63,6 +63,7 @@ app = FastAPI(
 _REQUIRED_CORS_ORIGINS = [
     "https://federated-learning.netlify.app",
     "http://localhost:5173",
+    "http://127.0.0.1:5173",
 ]
 _ALLOWED_ORIGINS = list(
     dict.fromkeys([*_REQUIRED_CORS_ORIGINS, *(o for o in CORS_ORIGINS if o != "*")])

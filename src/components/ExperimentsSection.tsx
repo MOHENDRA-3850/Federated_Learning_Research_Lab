@@ -266,7 +266,9 @@ export const ExperimentsSection: React.FC = () => {
       setRunState('failed');
       setProgressPct(0);
       setErrorMsg(
-        `FastAPI backend unreachable at ${cleanBase}. Start FastAPI locally (uvicorn website.backend.app:app --port 8000) or deploy the backend service.`
+        cleanBase.startsWith('https://')
+          ? `Unable to reach ${cleanBase} from browser (check Render deploy/CORS or wait ~30s if free tier is waking up).`
+          : `FastAPI backend unreachable at ${cleanBase}. Start FastAPI locally (uvicorn website.backend.app:app --port 8000) or deploy the backend service.`
       );
       return;
     }
