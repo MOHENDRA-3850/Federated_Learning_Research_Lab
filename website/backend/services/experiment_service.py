@@ -1,5 +1,6 @@
 """Experiment lifecycle, background execution, pagination, reproduction, and deletion service."""
 
+import ctypes
 import gc
 import hashlib
 import json
@@ -150,11 +151,23 @@ def list_experiments(
     return {"experiments": paged, "total": total, "page": page, "page_size": page_size}
 
 
+def _trim_process_memory() -> None:
+    """Release Python objects and ask glibc on Linux containers to return freed heap pages."""
+    gc.collect()
+    if sys.platform.startswith("linux"):
+        try:
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
+        except Exception:
+            pass
+
+
 def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
     global _sim_state
     try:
         set_seed(req.seed, single_thread=True)
         device = get_device(prefer_gpu=True)
+        if device.type == "cpu" and hasattr(torch.backends, "mkldnn"):
+            torch.backends.mkldnn.enabled = False
         log_experiment(exp_id, f"Initialized {req.algorithm} ({req.model_name}) on {device} (seed={req.seed}).")
 
         in_channels, num_classes, image_size = 3, 10, 32
@@ -262,6 +275,7 @@ def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
                         }
                     )
                     payloads.append(p)
+                    _trim_process_memory()
                     step_pct = round((((r - 1) + (idx + 1) / len(clients)) / req.rounds) * 100.0, 1)
                     with _sim_lock:
                         _sim_state["current_round"] = r
@@ -280,6 +294,7 @@ def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
                 down_bytes = agg["bytes_broadcast"]
                 avg_loss = sum(p["train_loss"] for p in payloads) / max(1, len(payloads))
                 payloads.clear()
+                _trim_process_memory()
                 comm_rec = comm.record_round(r, up_bytes, down_bytes)
 
                 val_m = evaluate_classifier(server.global_model, val_loader, device, num_classes=num_classes)
@@ -539,7 +554,7 @@ def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
             _sim_state["error"] = str(exc)
             _sim_state["message"] = f"Simulation error: {exc}"
     finally:
-        gc.collect()
+        _trim_process_memory()
 
 
 def start_simulation(req: SimulationRequest) -> Dict[str, Any]:

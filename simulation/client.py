@@ -72,7 +72,7 @@ class FedAvgClient(BaseClient):
         for _ in range(local_epochs):
             for x, y in self.train_loader:
                 x, y = x.to(self.device), y.to(self.device)
-                optimizer.zero_grad()
+                optimizer.zero_grad(set_to_none=True)
                 logits = self.model(x)
                 loss = self.criterion(logits, y)
                 if not torch.isfinite(loss):
@@ -84,6 +84,7 @@ class FedAvgClient(BaseClient):
                 total_seen += len(y)
                 total_batches += 1
 
+        del optimizer
         avg_loss = total_loss / max(1, total_batches)
         train_acc = total_correct / max(1, total_seen)
         return {
