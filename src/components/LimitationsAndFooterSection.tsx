@@ -14,8 +14,6 @@ import {
 } from '../data/researchData';
 
 export const LimitationsAndFooterSection: React.FC = () => {
-  const apiBase = import.meta.env.VITE_API_BASE_URL as string | undefined;
-
   return (
     <>
       {/* Section K — Limitations and Future Directions */}
@@ -227,9 +225,7 @@ export const LimitationsAndFooterSection: React.FC = () => {
           <div className="mt-6 flex flex-col items-center justify-between gap-3 text-xs text-[var(--ink-muted)] sm:flex-row">
             <span>© 2026 Mohendra Dey · MIT License</span>
             <span className="font-mono text-[11px]">
-              {apiBase
-                ? `API Endpoint: ${apiBase}`
-                : 'Static Publication Build · Netlify Ready'}
+              Static Archive Build · Netlify Ready
             </span>
           </div>
         </div>
