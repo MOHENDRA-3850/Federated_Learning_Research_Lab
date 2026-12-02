@@ -22,14 +22,6 @@ function apiUrl(path) {
   return `${API_BASE}${path.startsWith("/") ? "" : "/"}${path}`;
 }
 
-function getSessionApiKey() {
-  try {
-    return (sessionStorage.getItem("fl_lab_api_key") || "").trim();
-  } catch (_) {
-    return "";
-  }
-}
-
 let pollTimer = null;
 
 async function apiGet(url) {
@@ -47,15 +39,11 @@ async function apiGet(url) {
 }
 
 async function apiSend(url, method = "POST", body = null) {
-  const headers = { "Content-Type": "application/json" };
-  const apiKey = getSessionApiKey();
-  if (apiKey) headers["X-API-Key"] = apiKey;
-
   let res;
   try {
     res = await fetch(apiUrl(url), {
       method,
-      headers,
+      headers: { "Content-Type": "application/json" },
       body: body ? JSON.stringify(body) : null,
     });
   } catch (_) {
@@ -63,9 +51,6 @@ async function apiSend(url, method = "POST", body = null) {
   }
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }));
-    if (res.status === 401) {
-      throw new Error(err.detail || "Authorization required (401). Enter your operator X-API-Key in System Settings.");
-    }
     throw new Error(err.detail || `HTTP ${res.status}`);
   }
   return res.json();
@@ -741,20 +726,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("hist-filter-dataset").addEventListener("change", loadHistory);
   document.getElementById("hist-filter-seed").addEventListener("input", loadHistory);
   document.getElementById("hist-sort").addEventListener("change", loadHistory);
-
-  const keyInput = document.getElementById("session-api-key");
-  const keyBtn = document.getElementById("btn-save-api-key");
-  if (keyInput && keyBtn) {
-    keyInput.value = getSessionApiKey();
-    keyBtn.addEventListener("click", () => {
-      const val = keyInput.value.trim();
-      try {
-        if (val) sessionStorage.setItem("fl_lab_api_key", val);
-        else sessionStorage.removeItem("fl_lab_api_key");
-        showToast(val ? "Session operator key applied." : "Session operator key cleared.");
-      } catch (_) {}
-    });
-  }
 
   try {
     const [health, comp] = await Promise.all([apiGet("/api/health"), apiGet("/api/system/compute")]);

@@ -23,7 +23,5 @@ services:
         value: "20"
       - key: FL_LAB_CORS_ORIGIN_REGEX
         value: ^https://.*\.netlify\.app$
-      - key: FL_LAB_API_TOKEN
-        sync: false
       - key: FL_LAB_CORS_ORIGINS
-        sync: false
+        value: https://federated-learning.netlify.app,http://localhost:5173,http://127.0.0.1:5173
