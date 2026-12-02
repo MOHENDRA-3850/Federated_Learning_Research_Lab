@@ -77,9 +77,7 @@ export const ExperimentsSection: React.FC = () => {
 
   // Dynamic Backend Connection (env VITE_API_BASE_URL in production, local :8000 in dev)
   const [apiUrl, setApiUrl] = useState<string>(initialApiUrl);
-  const [apiKey, setApiKey] = useState<string>('');
   const [backendStatus, setBackendStatus] = useState<'unchecked' | 'connected' | 'offline'>('unchecked');
-  const [authRequired, setAuthRequired] = useState<boolean>(false);
 
   // Dynamically fetched backend catalog & history
   const [liveAlgorithms, setLiveAlgorithms] = useState<DynamicAlgorithm[]>([]);
@@ -109,8 +107,6 @@ export const ExperimentsSection: React.FC = () => {
         fetch(`${base}/api/experiments/history?page_size=20`),
       ]);
       if (!hRes.ok) throw new Error(`Health check failed (${hRes.status})`);
-      const health = (await hRes.json()) as { auth_required?: boolean };
-      setAuthRequired(Boolean(health.auth_required));
       setBackendStatus('connected');
 
       if (aRes.ok) {
@@ -208,9 +204,7 @@ export const ExperimentsSection: React.FC = () => {
   const handleStopExperiment = async () => {
     if (!cleanBase || runState !== 'running') return;
     try {
-      const headers: Record<string, string> = {};
-      if (apiKey.trim()) headers['X-API-Key'] = apiKey.trim();
-      const res = await fetch(`${cleanBase}/api/simulation/stop`, { method: 'POST', headers });
+      const res = await fetch(`${cleanBase}/api/simulation/stop`, { method: 'POST' });
       if (!res.ok) throw new Error(`Stop request rejected (${res.status})`);
       pollAbortRef.current = true;
       setRunState('stopped');
@@ -274,9 +268,6 @@ export const ExperimentsSection: React.FC = () => {
     }
 
     try {
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (apiKey.trim()) headers['X-API-Key'] = apiKey.trim();
-
       const requestBody = {
         ...config,
         experiment_name: `${config.algorithm}_${config.model_name}_${config.partition}_c${config.num_clients}_r${config.rounds}_s${config.seed}`,
@@ -285,13 +276,10 @@ export const ExperimentsSection: React.FC = () => {
 
       const startRes = await fetch(`${cleanBase}/api/simulation/start`, {
         method: 'POST',
-        headers,
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(requestBody),
       });
 
-      if (startRes.status === 401) {
-        throw new Error('Authentication required (HTTP 401): enter a valid X-API-Key matching FL_LAB_API_TOKEN on the backend.');
-      }
       if (!startRes.ok) {
         const detail = await startRes.text();
         throw new Error(`Backend rejected start (${startRes.status}): ${detail}`);
@@ -530,16 +518,6 @@ export const ExperimentsSection: React.FC = () => {
                     placeholder="https://federated-learning-research-api.onrender.com"
                     className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--ink-primary)]"
                   />
-
-                  {authRequired && (
-                    <input
-                      type="password"
-                      value={apiKey}
-                      onChange={(e) => setApiKey(e.target.value)}
-                      placeholder="Required X-API-Key (FL_LAB_API_TOKEN)"
-                      className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--ink-primary)]"
-                    />
-                  )}
 
                   <div className="flex gap-2">
                     <button

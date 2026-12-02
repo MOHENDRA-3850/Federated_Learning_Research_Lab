@@ -99,7 +99,8 @@ def health() -> Dict[str, Any]:
         "database": DB_PATH.exists(),
         "workspace": "FL_Research_Lab",
         "version": "4.0.0",
-        "auth_required": bool(API_TOKEN),
+        "auth_required": False,
+        "delete_protected": bool(API_TOKEN),
         "persistent_storage": bool(DATA_DIR),
         "storage_mode": "persistent_disk" if DATA_DIR else "local_ephemeral",
     }
@@ -309,7 +310,7 @@ def get_logs(experiment_id: str) -> Dict[str, Any]:
     return {"experiment_id": experiment_id, "logs": get_experiment_logs(experiment_id)}
 
 
-@app.post("/api/experiments/{experiment_id}/reproduce", dependencies=[Depends(require_control_auth)])
+@app.post("/api/experiments/{experiment_id}/reproduce")
 def post_reproduce(experiment_id: str, request: Request) -> Dict[str, Any]:
     check_rate_limit(request)
     return reproduce_experiment(experiment_id)
@@ -320,14 +321,15 @@ def delete_exp(experiment_id: str, body: DeleteExperimentRequest) -> Dict[str, A
     return delete_experiment(experiment_id, confirm=body.confirm)
 
 
-@app.post("/api/simulation/start", dependencies=[Depends(require_control_auth)])
+@app.post("/api/simulation/start")
 def post_start_simulation(req: SimulationRequest, request: Request) -> Dict[str, Any]:
     check_rate_limit(request)
     return start_simulation(req)
 
 
-@app.post("/api/simulation/stop", dependencies=[Depends(require_control_auth)])
-def post_stop_simulation() -> Dict[str, Any]:
+@app.post("/api/simulation/stop")
+def post_stop_simulation(request: Request) -> Dict[str, Any]:
+    check_rate_limit(request)
     return stop_simulation()
 
 
