@@ -59,12 +59,16 @@ interface DynamicDataset {
   category?: string;
 }
 
+const DEFAULT_PRODUCTION_API_URL = 'https://federated-learning-research-api.onrender.com';
+
 export const ExperimentsSection: React.FC = () => {
   const envApiBase = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '';
   const isLocalBrowser =
     typeof window !== 'undefined' &&
     (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-  const initialApiUrl = envApiBase.trim().replace(/\/$/, '') || (isLocalBrowser ? 'http://127.0.0.1:8000' : '');
+  const initialApiUrl =
+    envApiBase.trim().replace(/\/$/, '') ||
+    (isLocalBrowser ? 'http://127.0.0.1:8000' : DEFAULT_PRODUCTION_API_URL);
 
   const [mode, setMode] = useState<BackendMode>(initialApiUrl ? 'live' : 'recorded');
   const [graphMode, setGraphMode] = useState<GraphDimension>('2d');
@@ -521,7 +525,7 @@ export const ExperimentsSection: React.FC = () => {
                     type="url"
                     value={apiUrl}
                     onChange={(e) => setApiUrl(e.target.value)}
-                    placeholder="https://api.your-domain.com (Backend URL)"
+                    placeholder="https://federated-learning-research-api.onrender.com"
                     className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono text-[11px] text-[var(--ink-primary)]"
                   />
 
