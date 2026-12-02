@@ -60,11 +60,20 @@ app = FastAPI(
     version="4.0.0",
     description="Modular Federated Learning Research Platform API with SQLite provenance and real PyTorch introspection.",
 )
+_REQUIRED_CORS_ORIGINS = [
+    "https://federated-learning.netlify.app",
+    "http://localhost:5173",
+]
+_ALLOWED_ORIGINS = list(
+    dict.fromkeys([*_REQUIRED_CORS_ORIGINS, *(o for o in CORS_ORIGINS if o != "*")])
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=CORS_ORIGINS,
-    allow_origin_regex=CORS_ORIGIN_REGEX,
-    allow_methods=["GET", "POST", "DELETE"],
+    allow_origins=_ALLOWED_ORIGINS,
+    allow_origin_regex=CORS_ORIGIN_REGEX or None,
+    allow_credentials=True,
+    allow_methods=["*"],
     allow_headers=["*"],
 )
 

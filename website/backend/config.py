@@ -30,9 +30,9 @@ CORS_ORIGINS: List[str] = [
     origin.strip()
     for origin in os.getenv(
         "FL_LAB_CORS_ORIGINS",
-        "http://127.0.0.1:8000,http://localhost:8000,http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:4173,http://localhost:4173",
+        "https://federated-learning.netlify.app,http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://127.0.0.1:8000,http://localhost:4173,http://127.0.0.1:4173",
     ).split(",")
-    if origin.strip()
+    if origin.strip() and origin.strip() != "*"
 ]
 CORS_ORIGIN_REGEX: str = os.getenv("FL_LAB_CORS_ORIGIN_REGEX", r"^https://.*\.netlify\.app$")
 
