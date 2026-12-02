@@ -7,12 +7,20 @@ from typing import List
 from fastapi import HTTPException
 
 BASE_DIR = Path(__file__).resolve().parents[2]
-RESULTS_DIR = BASE_DIR / "results"
+_DATA_DIR_RAW = os.getenv("FL_LAB_DATA_DIR", "").strip()
+DATA_DIR = Path(_DATA_DIR_RAW).resolve() if _DATA_DIR_RAW else None
+
+RESULTS_DIR = (DATA_DIR / "results") if DATA_DIR else (BASE_DIR / "results")
 CSV_DIR = RESULTS_DIR / "csv"
 FIG_DIR = BASE_DIR / "visualization" / "figures"
-EXP_DIR = BASE_DIR / "experiments"
+EXP_DIR = (DATA_DIR / "experiments") if DATA_DIR else (BASE_DIR / "experiments")
 FRONTEND_DIR = BASE_DIR / "website" / "frontend"
-DB_PATH = RESULTS_DIR / "experiments.db"
+
+_DB_PATH_RAW = os.getenv("FL_LAB_DB_PATH", "").strip()
+DB_PATH = Path(_DB_PATH_RAW).resolve() if _DB_PATH_RAW else (RESULTS_DIR / "experiments.db")
+
+BASELINE_RESULTS_DIR = BASE_DIR / "results"
+BASELINE_EXP_DIR = BASE_DIR / "experiments"
 
 DEFAULT_SAMPLES_PER_CLIENT = 200
 MAX_CLIENTS = int(os.getenv("FL_LAB_MAX_CLIENTS", "12"))
@@ -21,10 +29,12 @@ API_TOKEN = os.getenv("FL_LAB_API_TOKEN", "").strip()
 CORS_ORIGINS: List[str] = [
     origin.strip()
     for origin in os.getenv(
-        "FL_LAB_CORS_ORIGINS", "http://127.0.0.1:8000,http://localhost:8000"
+        "FL_LAB_CORS_ORIGINS",
+        "https://federated-learning.netlify.app,http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://127.0.0.1:8000,http://localhost:4173,http://127.0.0.1:4173",
     ).split(",")
-    if origin.strip()
+    if origin.strip() and origin.strip() != "*"
 ]
+CORS_ORIGIN_REGEX: str = os.getenv("FL_LAB_CORS_ORIGIN_REGEX", r"^https://.*\.netlify\.app$")
 
 
 def safe_resolve(base_dir: Path, filename: str) -> Path:

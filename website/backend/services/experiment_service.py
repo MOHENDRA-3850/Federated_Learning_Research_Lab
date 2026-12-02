@@ -18,8 +18,13 @@ from torch.utils.data import DataLoader
 from datasets.download import load_synthetic_splits
 from datasets.partitioning import build_federated_partitions, compute_class_histogram
 from implementation.common.data import SyntheticDomainDataset
+from implementation.common.model_registry import create_client_profile
 from implementation.common.models import build_model
 from implementation.common.utils import get_device, save_checkpoint, save_json, set_seed
+from implementation.fccl.fccl import FCCLClient, FCCLServer
+from implementation.fccl_plus.fccl_plus import FCCLPlusClient, FCCLPlusServer
+from implementation.fedfoa.fedfoa import FedFoAClient, FedFoAServer
+from implementation.fedharm.fedharm import FedHARMClient, FedHARMServer
 from simulation.client import FedAvgClient
 from simulation.communication import CommunicationTracker
 from simulation.evaluation import evaluate_classifier
@@ -180,26 +185,11 @@ def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
             for cid in range(req.num_clients)
         }
 
-        base_model_name = "SimpleCNN" if req.model_name == "HeterogeneousMix" else req.model_name
-        global_model = build_model(base_model_name, in_channels=in_channels, num_classes=num_classes)
-        server = FedAvgServer(global_model, device=device)
-
         hetero_cycle = ["SimpleCNN", "ResNetMini", "MobileNetMini", "EfficientNetMini"]
-        clients = []
-        for cid in range(req.num_clients):
-            m_name = hetero_cycle[cid % len(hetero_cycle)] if req.model_name == "HeterogeneousMix" else req.model_name
-            clients.append(
-                FedAvgClient(
-                    client_id=cid,
-                    model=build_model(m_name, in_channels=in_channels, num_classes=num_classes),
-                    train_dataset=client_datasets[cid],
-                    batch_size=req.batch_size,
-                    lr=req.lr,
-                    num_classes=num_classes,
-                    seed=req.seed,
-                    device=device,
-                )
-            )
+        model_names_per_client = [
+            hetero_cycle[cid % len(hetero_cycle)] if req.model_name == "HeterogeneousMix" else req.model_name
+            for cid in range(req.num_clients)
+        ]
 
         comm = CommunicationTracker()
         history: List[Dict[str, Any]] = []
@@ -209,100 +199,271 @@ def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
         best_round = 0
         matrix_bundle: Dict[str, Any] = {}
         start_t = time.perf_counter()
+        final_test_metrics: Dict[str, Any] = {}
 
-        for r in range(1, req.rounds + 1):
-            if _sim_stop_event.is_set():
-                with _sim_lock:
-                    _sim_state["status"] = "stopped"
-                    _sim_state["message"] = f"Stopped by user at round {r - 1}."
-                update_experiment_record(exp_id, status="stopped")
-                log_experiment(exp_id, f"Stopped by user at round {r - 1}.")
-                return
+        if req.algorithm == "FedAvg":
+            base_model_name = req.model_name
+            global_model = build_model(base_model_name, in_channels=in_channels, num_classes=num_classes)
+            server = FedAvgServer(global_model, device=device)
+            clients = [
+                FedAvgClient(
+                    client_id=cid,
+                    model=build_model(model_names_per_client[cid], in_channels=in_channels, num_classes=num_classes),
+                    train_dataset=client_datasets[cid],
+                    batch_size=req.batch_size,
+                    lr=req.lr,
+                    optimizer_name=req.optimizer,
+                    num_classes=num_classes,
+                    seed=req.seed,
+                    device=device,
+                )
+                for cid in range(req.num_clients)
+            ]
 
-            r_start = time.perf_counter()
-            global_weights = server.global_model.state_dict()
-            payloads = []
-            for idx, client in enumerate(clients):
+            for r in range(1, req.rounds + 1):
                 if _sim_stop_event.is_set():
                     with _sim_lock:
                         _sim_state["status"] = "stopped"
-                        _sim_state["message"] = f"Stopped by user during round {r}."
+                        _sim_state["message"] = f"Stopped by user at round {r - 1}."
                     update_experiment_record(exp_id, status="stopped")
-                    log_experiment(exp_id, f"Stopped by user during round {r} (client {idx + 1}/{len(clients)}).")
+                    log_experiment(exp_id, f"Stopped by user at round {r - 1}.")
                     return
-                if req.model_name != "HeterogeneousMix":
+
+                r_start = time.perf_counter()
+                global_weights = server.global_model.state_dict()
+                payloads = []
+                for idx, client in enumerate(clients):
+                    if _sim_stop_event.is_set():
+                        with _sim_lock:
+                            _sim_state["status"] = "stopped"
+                            _sim_state["message"] = f"Stopped by user during round {r}."
+                        update_experiment_record(exp_id, status="stopped")
+                        log_experiment(exp_id, f"Stopped by user during round {r} (client {idx + 1}/{len(clients)}).")
+                        return
                     client.set_weights(global_weights)
-                p = client.local_train(local_epochs=req.local_epochs)
-                c_eval = client.evaluate(val_loader)
-                client_history.append(
-                    {
-                        "round": r,
-                        "client_id": client.client_id,
-                        "num_samples": client.num_samples,
-                        "train_loss": round(p["train_loss"], 4),
-                        "train_accuracy": round(p.get("train_accuracy", 0.0), 4),
-                        "local_val_accuracy": round(c_eval["accuracy"], 4),
-                        "local_test_accuracy": None,
-                        "local_val_loss": round(c_eval["loss"], 4),
-                    }
-                )
-                payloads.append(p)
-                step_pct = round((((r - 1) + (idx + 1) / len(clients)) / req.rounds) * 100.0, 1)
+                    p = client.local_train(local_epochs=req.local_epochs)
+                    c_eval = client.evaluate(val_loader)
+                    client_history.append(
+                        {
+                            "round": r,
+                            "client_id": client.client_id,
+                            "num_samples": client.num_samples,
+                            "train_loss": round(p["train_loss"], 4),
+                            "train_accuracy": round(p.get("train_accuracy", 0.0), 4),
+                            "local_val_accuracy": round(c_eval["accuracy"], 4),
+                            "local_test_accuracy": None,
+                            "local_val_loss": round(c_eval["loss"], 4),
+                        }
+                    )
+                    payloads.append(p)
+                    step_pct = round((((r - 1) + (idx + 1) / len(clients)) / req.rounds) * 100.0, 1)
+                    with _sim_lock:
+                        _sim_state["current_round"] = r
+                        _sim_state["progress_pct"] = step_pct
+                        _sim_state["message"] = (
+                            f"Round {r}/{req.rounds} — Client {idx + 1}/{len(clients)} "
+                            f"(loss={p['train_loss']:.3f}, val_acc={c_eval['accuracy']*100:.1f}%)"
+                        )
+
+                if req.instrument and r == req.rounds:
+                    feats = extract_client_representations(clients, val_loader, device)
+                    matrix_bundle = compute_matrix_bundle(feats)
+
+                agg = server.aggregate(payloads)
+                up_bytes = sum(p["bytes_sent"] for p in payloads)
+                down_bytes = agg["bytes_broadcast"]
+                comm_rec = comm.record_round(r, up_bytes, down_bytes)
+
+                val_m = evaluate_classifier(server.global_model, val_loader, device, num_classes=num_classes)
+                if val_m["accuracy"] > best_val_acc:
+                    best_val_acc = val_m["accuracy"]
+                    best_state_dict = {k: v.clone() for k, v in server.global_model.state_dict().items()}
+                    best_round = r
+                avg_loss = sum(p["train_loss"] for p in payloads) / max(1, len(payloads))
+
+                row = {
+                    "round": r,
+                    "train_loss": round(avg_loss, 4),
+                    "val_accuracy": round(val_m["accuracy"], 4),
+                    "val_loss": round(val_m["loss"], 4),
+                    "test_accuracy": None,
+                    "test_loss": None,
+                    "macro_f1": round(val_m["macro_f1"], 4),
+                    **{k: v for k, v in comm_rec.items() if k != "round"},
+                    "round_time_sec": round(time.perf_counter() - r_start, 4),
+                }
+                history.append(row)
+                log_experiment(exp_id, f"Round {r}/{req.rounds}: loss={row['train_loss']}, val_acc={row['val_accuracy']:.4f}")
+
                 with _sim_lock:
                     _sim_state["current_round"] = r
-                    _sim_state["progress_pct"] = step_pct
-                    _sim_state["message"] = (
-                        f"Round {r}/{req.rounds} — Client {idx + 1}/{len(clients)} "
-                        f"(loss={p['train_loss']:.3f}, val_acc={c_eval['accuracy']*100:.1f}%)"
+                    _sim_state["progress_pct"] = round((r / req.rounds) * 100.0, 1)
+                    _sim_state["history"] = list(history)
+                    _sim_state["message"] = f"Round {r}/{req.rounds} — Val Acc: {row['val_accuracy']*100:.1f}%"
+
+            if best_state_dict is not None:
+                server.global_model.load_state_dict(best_state_dict)
+            final_test_metrics = evaluate_classifier(server.global_model, test_loader, device, num_classes=num_classes)
+            ckpt_model_name = base_model_name
+            ckpt_state = server.global_model.state_dict()
+        else:
+            x_pub, y_pub = next(iter(val_loader))
+            if req.algorithm == "FCCL":
+                srv = FCCLServer(num_classes=num_classes)
+                clients = [
+                    FCCLClient(cid, create_client_profile(model_names_per_client[cid], in_channels=in_channels, num_classes=num_classes), client_datasets[cid], batch_size=req.batch_size, lr=req.lr, device=device)
+                    for cid in range(req.num_clients)
+                ]
+                for c in clients:
+                    c.pretrain_intra_teacher(epochs=1)
+            elif req.algorithm == "FCCL+":
+                srv = FCCLPlusServer(num_classes=num_classes)
+                clients = [
+                    FCCLPlusClient(cid, create_client_profile(model_names_per_client[cid], in_channels=in_channels, num_classes=num_classes), client_datasets[cid], batch_size=req.batch_size, lr=req.lr, device=device)
+                    for cid in range(req.num_clients)
+                ]
+            elif req.algorithm == "FedHARM":
+                srv = FedHARMServer()
+                clients = [
+                    FedHARMClient(cid, create_client_profile(model_names_per_client[cid], in_channels=in_channels, num_classes=num_classes), client_datasets[cid], batch_size=req.batch_size, lr=req.lr, device=device)
+                    for cid in range(req.num_clients)
+                ]
+            elif req.algorithm == "FedFoA":
+                proj_dim = 32
+                ssl_bs = max(req.batch_size, proj_dim)
+                srv = FedFoAServer(proj_dim=proj_dim)
+                clients = [
+                    FedFoAClient(cid, create_client_profile(model_names_per_client[cid], in_channels=in_channels, num_classes=num_classes, feat_dim=proj_dim), client_datasets[cid], batch_size=ssl_bs, lr=req.lr, device=device)
+                    for cid in range(req.num_clients)
+                ]
+            else:
+                raise ValueError(f"Unsupported algorithm: {req.algorithm}")
+
+            fedfoa_pool = None
+            for r in range(1, req.rounds + 1):
+                if _sim_stop_event.is_set():
+                    with _sim_lock:
+                        _sim_state["status"] = "stopped"
+                        _sim_state["message"] = f"Stopped by user at round {r - 1}."
+                    update_experiment_record(exp_id, status="stopped")
+                    return
+
+                r_start = time.perf_counter()
+                up_bytes, down_bytes = 0, 0
+                avg_loss = 0.0
+
+                if req.algorithm == "FCCL":
+                    sigs = [c.compute_public_logits(x_pub) for c in clients]
+                    up_bytes = sum(int(s.numel() * s.element_size()) for s in sigs)
+                    z_bar = srv.aggregate_logits(sigs)
+                    down_bytes = int(z_bar.numel() * z_bar.element_size()) * req.num_clients
+                    losses = []
+                    for c in clients:
+                        col_m = c.collaborative_step(x_pub, z_bar)
+                        l1 = float(col_m["l_col"] if isinstance(col_m, dict) else col_m)
+                        l2 = float(c.local_continual_step(epochs=req.local_epochs))
+                        losses.append(0.5 * (l1 + l2))
+                    avg_loss = sum(losses) / max(1, len(losses))
+                elif req.algorithm == "FCCL+":
+                    sigs = [c.compute_public_signals(x_pub) for c in clients]
+                    logits_list = [s[0] for s in sigs]
+                    sims_list = [s[1] for s in sigs]
+                    up_bytes = sum(int(lg.numel() * 4 + sm.numel() * 4) for lg, sm in sigs)
+                    z_bar, s_bar = srv.aggregate_signals(logits_list, sims_list)
+                    down_bytes = int(z_bar.numel() * 4 + s_bar.numel() * 4) * req.num_clients
+                    losses = []
+                    for c in clients:
+                        col_m = c.collaborative_step(x_pub, z_bar, s_bar)
+                        l1 = float(col_m["l_colla"] if isinstance(col_m, dict) else col_m)
+                        l2 = float(c.local_fntd_step(epochs=req.local_epochs))
+                        losses.append(0.5 * (l1 + l2))
+                    avg_loss = sum(losses) / max(1, len(losses))
+                elif req.algorithm == "FedHARM":
+                    losses = []
+                    for c in clients:
+                        losses.append(float(c.local_train_private(epochs=req.local_epochs)))
+                    descs = [c.extract_shared_descriptors(x_pub, y_pub) for c in clients]
+                    up_bytes = sum(int(d.numel() * d.element_size()) for d in descs)
+                    g_desc = srv.aggregate_descriptors(descs)
+                    down_bytes = int(g_desc.numel() * g_desc.element_size()) * req.num_clients
+                    for c in clients:
+                        c.align_on_shared(x_pub, y_pub, g_desc)
+                    avg_loss = sum(losses) / max(1, len(losses))
+                elif req.algorithm == "FedFoA":
+                    r_mats = []
+                    losses = []
+                    for c in clients:
+                        out = c.local_ssl_epoch(server_r_pool=fedfoa_pool, warmup=(r == 1))
+                        up_bytes += int(out["bytes_uploaded"])
+                        down_bytes += int(out["bytes_downloaded"])
+                        losses.append(float(out.get("train_loss", 0.0)))
+                        r_mats.append(out["r_bar"])
+                    fedfoa_pool = srv.update_pool(r_mats)
+                    avg_loss = sum(losses) / max(1, len(losses))
+
+                comm_rec = comm.record_round(r, up_bytes, down_bytes)
+
+                val_accs, val_losses, val_f1s = [], [], []
+                for idx, c in enumerate(clients):
+                    c_val = evaluate_classifier(c.model, val_loader, device, num_classes=num_classes)
+                    val_accs.append(c_val["accuracy"])
+                    val_losses.append(c_val["loss"])
+                    val_f1s.append(c_val["macro_f1"])
+                    client_history.append(
+                        {
+                            "round": r,
+                            "client_id": idx,
+                            "num_samples": len(client_datasets[idx]),
+                            "train_loss": round(avg_loss, 4),
+                            "local_val_accuracy": round(c_val["accuracy"], 4),
+                            "local_test_accuracy": None,
+                            "local_val_loss": round(c_val["loss"], 4),
+                        }
                     )
 
-            if req.instrument and r == req.rounds and req.model_name != "HeterogeneousMix":
-                feats = extract_client_representations(clients, val_loader, device)
-                matrix_bundle = compute_matrix_bundle(feats)
+                mean_val_acc = float(np.mean(val_accs))
+                mean_val_loss = float(np.mean(val_losses))
+                mean_val_f1 = float(np.mean(val_f1s))
+                if mean_val_acc > best_val_acc:
+                    best_val_acc = mean_val_acc
+                    best_round = r
 
-            if req.model_name != "HeterogeneousMix":
-                agg = server.aggregate(payloads)
-                down_bytes = agg["bytes_broadcast"]
-            else:
-                down_bytes = 0
-            up_bytes = sum(p["bytes_sent"] for p in payloads)
-            comm_rec = comm.record_round(r, up_bytes, down_bytes)
+                row = {
+                    "round": r,
+                    "train_loss": round(avg_loss, 4),
+                    "val_accuracy": round(mean_val_acc, 4),
+                    "val_loss": round(mean_val_loss, 4),
+                    "test_accuracy": None,
+                    "test_loss": None,
+                    "macro_f1": round(mean_val_f1, 4),
+                    **{k: v for k, v in comm_rec.items() if k != "round"},
+                    "round_time_sec": round(time.perf_counter() - r_start, 4),
+                }
+                history.append(row)
+                log_experiment(exp_id, f"[{req.algorithm}] Round {r}/{req.rounds}: loss={row['train_loss']}, val_acc={row['val_accuracy']:.4f}")
+                with _sim_lock:
+                    _sim_state["current_round"] = r
+                    _sim_state["progress_pct"] = round((r / req.rounds) * 100.0, 1)
+                    _sim_state["history"] = list(history)
+                    _sim_state["message"] = f"[{req.algorithm}] Round {r}/{req.rounds} — Mean Val Acc: {mean_val_acc*100:.1f}%"
 
-            val_m = evaluate_classifier(server.global_model, val_loader, device, num_classes=num_classes)
-            if val_m["accuracy"] > best_val_acc:
-                best_val_acc = val_m["accuracy"]
-                best_state_dict = {k: v.clone() for k, v in server.global_model.state_dict().items()}
-                best_round = r
-            avg_loss = sum(p["train_loss"] for p in payloads) / max(1, len(payloads))
-
-            row = {
-                "round": r,
-                "train_loss": round(avg_loss, 4),
-                "val_accuracy": round(val_m["accuracy"], 4),
-                "val_loss": round(val_m["loss"], 4),
-                "test_accuracy": None,
-                "test_loss": None,
-                "macro_f1": round(val_m["macro_f1"], 4),
-                **{k: v for k, v in comm_rec.items() if k != "round"},
-                "round_time_sec": round(time.perf_counter() - r_start, 4),
+            # Final held-out test evaluation aggregated across client models
+            test_evals = [evaluate_classifier(c.model, test_loader, device, num_classes=num_classes) for c in clients]
+            final_test_metrics = {
+                "accuracy": round(float(np.mean([m["accuracy"] for m in test_evals])), 4),
+                "loss": round(float(np.mean([m["loss"] for m in test_evals])), 4),
+                "balanced_accuracy": round(float(np.mean([m["balanced_accuracy"] for m in test_evals])), 4),
+                "macro_precision": round(float(np.mean([m["macro_precision"] for m in test_evals])), 4),
+                "macro_recall": round(float(np.mean([m["macro_recall"] for m in test_evals])), 4),
+                "macro_f1": round(float(np.mean([m["macro_f1"] for m in test_evals])), 4),
             }
-            history.append(row)
-            log_experiment(exp_id, f"Round {r}/{req.rounds}: loss={row['train_loss']}, val_acc={row['val_accuracy']:.4f}")
-
-            with _sim_lock:
-                _sim_state["current_round"] = r
-                _sim_state["progress_pct"] = round((r / req.rounds) * 100.0, 1)
-                _sim_state["history"] = list(history)
-                _sim_state["message"] = f"Round {r}/{req.rounds} — Val Acc: {row['val_accuracy']*100:.1f}%"
-
-        if best_state_dict is not None:
-            server.global_model.load_state_dict(best_state_dict)
-        final_test_metrics = evaluate_classifier(server.global_model, test_loader, device, num_classes=num_classes)
+            ckpt_model_name = model_names_per_client[0]
+            ckpt_state = clients[0].model.state_dict()
 
         cfg_dump = req.model_dump()
         cfg_hash = hashlib.sha1(json.dumps(cfg_dump, sort_keys=True).encode()).hexdigest()[:6]
         ts = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-        stem = f"exp_{req.model_name.lower()}_{req.partition}_r{req.rounds}_{cfg_hash}_{ts}"
+        stem = f"exp_{req.algorithm.lower().replace('+', 'plus')}_{req.model_name.lower()}_{req.partition}_r{req.rounds}_{cfg_hash}_{ts}"
         out_name = f"{stem}.json"
         ckpt_name = f"{stem}.pt"
 
@@ -343,9 +504,9 @@ def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
         save_checkpoint(
             {
                 "round": len(history),
-                "model_name": base_model_name,
+                "model_name": ckpt_model_name,
                 "config": cfg_dump,
-                "model_state_dict": server.global_model.state_dict(),
+                "model_state_dict": ckpt_state,
             },
             str(EXP_DIR / ckpt_name),
         )
@@ -374,6 +535,11 @@ def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
 
 def start_simulation(req: SimulationRequest) -> Dict[str, Any]:
     global _sim_thread
+    if req.algorithm == "FedAvg" and req.model_name == "HeterogeneousMix":
+        raise HTTPException(
+            status_code=400,
+            detail="FedAvg requires homogeneous model architectures and cannot run with HeterogeneousMix.",
+        )
     with _sim_lock:
         if _sim_state["status"] == "running":
             raise HTTPException(status_code=409, detail="A simulation is already running.")

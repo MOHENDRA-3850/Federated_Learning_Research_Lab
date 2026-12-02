@@ -14,8 +14,11 @@ from fastapi.staticfiles import StaticFiles
 from experiments.reproducibility import collect_environment_manifest
 
 from website.backend.config import (
+    API_TOKEN,
+    CORS_ORIGIN_REGEX,
     CORS_ORIGINS,
     CSV_DIR,
+    DATA_DIR,
     DB_PATH,
     EXP_DIR,
     FIG_DIR,
@@ -23,7 +26,7 @@ from website.backend.config import (
     RESULTS_DIR,
     safe_resolve,
 )
-from website.backend.database import get_experiment_logs, init_db
+from website.backend.database import get_experiment_logs, get_experiment_record, init_db
 from website.backend.schemas import DeleteExperimentRequest, SimulationRequest
 from website.backend.security import check_rate_limit, require_control_auth
 from website.backend.services.experiment_service import (
@@ -57,10 +60,21 @@ app = FastAPI(
     version="4.0.0",
     description="Modular Federated Learning Research Platform API with SQLite provenance and real PyTorch introspection.",
 )
+_REQUIRED_CORS_ORIGINS = [
+    "https://federated-learning.netlify.app",
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+_ALLOWED_ORIGINS = list(
+    dict.fromkeys([*_REQUIRED_CORS_ORIGINS, *(o for o in CORS_ORIGINS if o != "*")])
+)
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=CORS_ORIGINS,
-    allow_methods=["GET", "POST", "DELETE"],
+    allow_origins=_ALLOWED_ORIGINS,
+    allow_origin_regex=CORS_ORIGIN_REGEX or None,
+    allow_credentials=True,
+    allow_methods=["*"],
     allow_headers=["*"],
 )
 
@@ -80,7 +94,15 @@ def serve_index() -> HTMLResponse:
 
 @app.get("/api/health")
 def health() -> Dict[str, Any]:
-    return {"status": "ok", "database": DB_PATH.exists(), "workspace": "FL_Research_Lab", "version": "4.0.0"}
+    return {
+        "status": "ok",
+        "database": DB_PATH.exists(),
+        "workspace": "FL_Research_Lab",
+        "version": "4.0.0",
+        "auth_required": bool(API_TOKEN),
+        "persistent_storage": bool(DATA_DIR),
+        "storage_mode": "persistent_disk" if DATA_DIR else "local_ephemeral",
+    }
 
 
 @app.get("/api/experiments/prototype")
@@ -222,9 +244,17 @@ def get_experiments(
     )
 
 
+def _resolve_experiment_json_path(experiment_id: str) -> Any:
+    """Resolve by SQLite result_file first (UUID experiment_id), then fallback to <stem>.json."""
+    rec = get_experiment_record(experiment_id)
+    if rec and rec.get("result_file"):
+        return safe_resolve(RESULTS_DIR, str(rec["result_file"]))
+    return safe_resolve(RESULTS_DIR, f"{experiment_id}.json")
+
+
 @app.get("/api/experiments/{experiment_id}/csv")
 def export_experiment_csv(experiment_id: str) -> StreamingResponse:
-    data = load_json_safe(safe_resolve(RESULTS_DIR, f"{experiment_id}.json"))
+    data = load_json_safe(_resolve_experiment_json_path(experiment_id))
     history = data.get("history", [])
     buf = io.StringIO()
     if history:
@@ -266,7 +296,7 @@ def get_confusion_matrix() -> Dict[str, Any]:
 
 @app.get("/api/experiments/{experiment_id}/metrics")
 def get_experiment_metrics(experiment_id: str) -> Dict[str, Any]:
-    return load_json_safe(safe_resolve(RESULTS_DIR, f"{experiment_id}.json"))
+    return load_json_safe(_resolve_experiment_json_path(experiment_id))
 
 
 @app.get("/api/experiments/{experiment_id}/report")

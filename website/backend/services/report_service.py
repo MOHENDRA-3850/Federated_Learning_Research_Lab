@@ -14,6 +14,7 @@ from implementation.common.models import build_model
 from implementation.common.utils import get_device, load_checkpoint
 from visualization.reports import generate_markdown_report
 from website.backend.config import EXP_DIR, RESULTS_DIR, safe_resolve
+from website.backend.database import get_experiment_record
 
 
 def load_json_safe(path: Path) -> Dict[str, Any]:
@@ -69,7 +70,11 @@ def evaluate_saved_confusion_matrix() -> Dict[str, Any]:
 
 
 def get_experiment_report_markdown(experiment_id: str) -> Dict[str, Any]:
-    target = safe_resolve(RESULTS_DIR, f"{experiment_id}.json")
+    rec = get_experiment_record(experiment_id)
+    if rec and rec.get("result_file"):
+        target = safe_resolve(RESULTS_DIR, str(rec["result_file"]))
+    else:
+        target = safe_resolve(RESULTS_DIR, f"{experiment_id}.json")
     data = load_json_safe(target)
     return {
         "experiment_id": experiment_id,

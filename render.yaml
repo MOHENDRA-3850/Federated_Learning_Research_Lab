@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: fl-research-lab-api
+    env: python
+    plan: starter
+    buildCommand: pip install --upgrade pip && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch>=2.2.0" "torchvision>=0.17.0" && pip install --no-cache-dir -r requirements.txt
+    startCommand: uvicorn website.backend.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    disk:
+      name: fl-lab-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: MPLBACKEND
+        value: Agg
+      - key: FL_LAB_DATA_DIR
+        value: /var/data
+      - key: FL_LAB_MAX_CLIENTS
+        value: "6"
+      - key: FL_LAB_MAX_ROUNDS
+        value: "20"
+      - key: FL_LAB_CORS_ORIGIN_REGEX
+        value: ^https://.*\.netlify\.app$
+      - key: FL_LAB_API_TOKEN
+        sync: false
+      - key: FL_LAB_CORS_ORIGINS
+        sync: false

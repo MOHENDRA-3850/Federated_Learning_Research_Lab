@@ -8,3 +8,9 @@ venv/
 !experiments/prototype_checkpoint.pt
 !experiments/prototype_instrumented_checkpoint.pt
 results/reproduced_proto/
+node_modules/
+dist/
+tsconfig.tsbuildinfo
+.env
+.env.*
+!.env.example

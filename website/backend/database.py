@@ -2,17 +2,55 @@
 
 from contextlib import closing
 import json
+import shutil
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from website.backend.config import DB_PATH, RESULTS_DIR
+from website.backend.config import (
+    BASELINE_EXP_DIR,
+    BASELINE_RESULTS_DIR,
+    CSV_DIR,
+    DATA_DIR,
+    DB_PATH,
+    EXP_DIR,
+    RESULTS_DIR,
+)
+
+
+def _bootstrap_persistent_storage() -> None:
+    """When FL_LAB_DATA_DIR is set (e.g. Render Persistent Disk), seed missing baseline files."""
+    if not DATA_DIR:
+        return
+    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    CSV_DIR.mkdir(parents=True, exist_ok=True)
+    EXP_DIR.mkdir(parents=True, exist_ok=True)
+    (RESULTS_DIR / "benchmarks").mkdir(parents=True, exist_ok=True)
+
+    for src in BASELINE_RESULTS_DIR.glob("*.json"):
+        dst = RESULTS_DIR / src.name
+        if not dst.exists():
+            shutil.copy2(src, dst)
+    for src in (BASELINE_RESULTS_DIR / "benchmarks").glob("*.json"):
+        dst = RESULTS_DIR / "benchmarks" / src.name
+        if not dst.exists():
+            shutil.copy2(src, dst)
+    for src in (BASELINE_RESULTS_DIR / "csv").glob("*.csv"):
+        dst = CSV_DIR / src.name
+        if not dst.exists():
+            shutil.copy2(src, dst)
+    for src in BASELINE_EXP_DIR.glob("*.pt"):
+        dst = EXP_DIR / src.name
+        if not dst.exists():
+            shutil.copy2(src, dst)
 
 
 def init_db() -> None:
     """Create SQLite tables if missing and register existing verified JSON artifacts."""
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    _bootstrap_persistent_storage()
     with closing(sqlite3.connect(DB_PATH)) as conn:
         conn.execute(
             """
