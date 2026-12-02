@@ -1,0 +1,807 @@
+{
+  "suite": "controlled_non_iid",
+  "method": "FCCL+",
+  "git_commit": "497a0bb",
+  "regimes": {
+    "iid": {
+      "partition": "iid",
+      "use_domain_shift": false,
+      "accuracy": {
+        "n": 3,
+        "mean": 0.121875,
+        "std": 0.016536,
+        "ci95": 0.018712,
+        "min": 0.109375,
+        "max": 0.140625
+      },
+      "runs": [
+        {
+          "experiment_id": "bench_fcclplus_iid_s42_a5a130",
+          "method": "FCCL+",
+          "seed": 42,
+          "status": "completed",
+          "git_commit": "497a0bb",
+          "dataset_fingerprint": "323547733407",
+          "config": {
+            "partition": "iid",
+            "use_domain_shift": false,
+            "rounds": 2,
+            "num_clients": 4,
+            "samples_per_client": 48,
+            "heterogeneous": true,
+            "models": [
+              "SimpleCNN",
+              "ResNetMini",
+              "MobileNetMini",
+              "EfficientNetMini"
+            ]
+          },
+          "metrics": {
+            "final_accuracy": 0.115625,
+            "macro_f1": 0.030141,
+            "comm_mb": 0.080078,
+            "runtime_sec": 2.838,
+            "val_curve": [
+              0.0833,
+              0.0521
+            ],
+            "per_client": {
+              "mean_client_accuracy": 0.115625,
+              "std_client_accuracy": 0.013622,
+              "per_client": [
+                {
+                  "client_id": 0,
+                  "accuracy": 0.1375,
+                  "macro_f1": 0.051053,
+                  "loss": 2.315625
+                },
+                {
+                  "client_id": 1,
+                  "accuracy": 0.1125,
+                  "macro_f1": 0.031105,
+                  "loss": 2.298473
+                },
+                {
+                  "client_id": 2,
+                  "accuracy": 0.1,
+                  "macro_f1": 0.018182,
+                  "loss": 2.312831
+                },
+                {
+                  "client_id": 3,
+                  "accuracy": 0.1125,
+                  "macro_f1": 0.020225,
+                  "loss": 2.294464
+                }
+              ]
+            }
+          }
+        },
+        {
+          "experiment_id": "bench_fcclplus_iid_s123_9370ce",
+          "method": "FCCL+",
+          "seed": 123,
+          "status": "completed",
+          "git_commit": "497a0bb",
+          "dataset_fingerprint": "d4fb3ef60e91",
+          "config": {
+            "partition": "iid",
+            "use_domain_shift": false,
+            "rounds": 2,
+            "num_clients": 4,
+            "samples_per_client": 48,
+            "heterogeneous": true,
+            "models": [
+              "SimpleCNN",
+              "ResNetMini",
+              "MobileNetMini",
+              "EfficientNetMini"
+            ]
+          },
+          "metrics": {
+            "final_accuracy": 0.140625,
+            "macro_f1": 0.04594,
+            "comm_mb": 0.080078,
+            "runtime_sec": 2.7604,
+            "val_curve": [
+              0.1302,
+              0.0885
+            ],
+            "per_client": {
+              "mean_client_accuracy": 0.140625,
+              "std_client_accuracy": 0.072551,
+              "per_client": [
+                {
+                  "client_id": 0,
+                  "accuracy": 0.25,
+                  "macro_f1": 0.127924,
+                  "loss": 2.331027
+                },
+                {
+                  "client_id": 1,
+                  "accuracy": 0.05,
+                  "macro_f1": 0.009524,
+                  "loss": 2.344931
+                },
+                {
+                  "client_id": 2,
+                  "accuracy": 0.1125,
+                  "macro_f1": 0.020225,
+                  "loss": 2.311218
+                },
+                {
+                  "client_id": 3,
+                  "accuracy": 0.15,
+                  "macro_f1": 0.026087,
+                  "loss": 2.293796
+                }
+              ]
+            }
+          }
+        },
+        {
+          "experiment_id": "bench_fcclplus_iid_s456_41960e",
+          "method": "FCCL+",
+          "seed": 456,
+          "status": "completed",
+          "git_commit": "497a0bb",
+          "dataset_fingerprint": "00d39aecf475",
+          "config": {
+            "partition": "iid",
+            "use_domain_shift": false,
+            "rounds": 2,
+            "num_clients": 4,
+            "samples_per_client": 48,
+            "heterogeneous": true,
+            "models": [
+              "SimpleCNN",
+              "ResNetMini",
+              "MobileNetMini",
+              "EfficientNetMini"
+            ]
+          },
+          "metrics": {
+            "final_accuracy": 0.109375,
+            "macro_f1": 0.019655,
+            "comm_mb": 0.080078,
+            "runtime_sec": 2.7976,
+            "val_curve": [
+              0.0885,
+              0.0885
+            ],
+            "per_client": {
+              "mean_client_accuracy": 0.109375,
+              "std_client_accuracy": 0.020492,
+              "per_client": [
+                {
+                  "client_id": 0,
+                  "accuracy": 0.125,
+                  "macro_f1": 0.022222,
+                  "loss": 2.29703
+                },
+                {
+                  "client_id": 1,
+                  "accuracy": 0.125,
+                  "macro_f1": 0.022222,
+                  "loss": 2.295931
+                },
+                {
+                  "client_id": 2,
+                  "accuracy": 0.075,
+                  "macro_f1": 0.013953,
+                  "loss": 2.308124
+                },
+                {
+                  "client_id": 3,
+                  "accuracy": 0.1125,
+                  "macro_f1": 0.020225,
+                  "loss": 2.302732
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "label_skew": {
+      "partition": "dirichlet",
+      "use_domain_shift": false,
+      "accuracy": {
+        "n": 3,
+        "mean": 0.103125,
+        "std": 0.0,
+        "ci95": 0.0,
+        "min": 0.103125,
+        "max": 0.103125
+      },
+      "runs": [
+        {
+          "experiment_id": "bench_fcclplus_dirichlet_s42_370fa4",
+          "method": "FCCL+",
+          "seed": 42,
+          "status": "completed",
+          "git_commit": "497a0bb",
+          "dataset_fingerprint": "323547733407",
+          "config": {
+            "partition": "dirichlet",
+            "use_domain_shift": false,
+            "rounds": 2,
+            "num_clients": 4,
+            "samples_per_client": 48,
+            "heterogeneous": true,
+            "models": [
+              "SimpleCNN",
+              "ResNetMini",
+              "MobileNetMini",
+              "EfficientNetMini"
+            ]
+          },
+          "metrics": {
+            "final_accuracy": 0.103125,
+            "macro_f1": 0.018681,
+            "comm_mb": 0.080078,
+            "runtime_sec": 2.7824,
+            "val_curve": [
+              0.0573,
+              0.0885
+            ],
+            "per_client": {
+              "mean_client_accuracy": 0.103125,
+              "std_client_accuracy": 0.010364,
+              "per_client": [
+                {
+                  "client_id": 0,
+                  "accuracy": 0.1125,
+                  "macro_f1": 0.020225,
+                  "loss": 2.290893
+                },
+                {
+                  "client_id": 1,
+                  "accuracy": 0.0875,
+                  "macro_f1": 0.016092,
+                  "loss": 2.305931
+                },
+                {
+                  "client_id": 2,
+                  "accuracy": 0.1,
+                  "macro_f1": 0.018182,
+                  "loss": 2.312411
+                },
+                {
+                  "client_id": 3,
+                  "accuracy": 0.1125,
+                  "macro_f1": 0.020225,
+                  "loss": 2.297312
+                }
+              ]
+            }
+          }
+        },
+        {
+          "experiment_id": "bench_fcclplus_dirichlet_s123_da03a4",
+          "method": "FCCL+",
+          "seed": 123,
+          "status": "completed",
+          "git_commit": "497a0bb",
+          "dataset_fingerprint": "d4fb3ef60e91",
+          "config": {
+            "partition": "dirichlet",
+            "use_domain_shift": false,
+            "rounds": 2,
+            "num_clients": 4,
+            "samples_per_client": 48,
+            "heterogeneous": true,
+            "models": [
+              "SimpleCNN",
+              "ResNetMini",
+              "MobileNetMini",
+              "EfficientNetMini"
+            ]
+          },
+          "metrics": {
+            "final_accuracy": 0.103125,
+            "macro_f1": 0.018505,
+            "comm_mb": 0.080078,
+            "runtime_sec": 2.5049,
+            "val_curve": [
+              0.1042,
+              0.1042
+            ],
+            "per_client": {
+              "mean_client_accuracy": 0.103125,
+              "std_client_accuracy": 0.035767,
+              "per_client": [
+                {
+                  "client_id": 0,
+                  "accuracy": 0.1,
+                  "macro_f1": 0.018182,
+                  "loss": 2.308394
+                },
+                {
+                  "client_id": 1,
+                  "accuracy": 0.05,
+                  "macro_f1": 0.009524,
+                  "loss": 2.339769
+                },
+                {
+                  "client_id": 2,
+                  "accuracy": 0.1125,
+                  "macro_f1": 0.020225,
+                  "loss": 2.31355
+                },
+                {
+                  "client_id": 3,
+                  "accuracy": 0.15,
+                  "macro_f1": 0.026087,
+                  "loss": 2.297046
+                }
+              ]
+            }
+          }
+        },
+        {
+          "experiment_id": "bench_fcclplus_dirichlet_s456_4798b0",
+          "method": "FCCL+",
+          "seed": 456,
+          "status": "completed",
+          "git_commit": "497a0bb",
+          "dataset_fingerprint": "00d39aecf475",
+          "config": {
+            "partition": "dirichlet",
+            "use_domain_shift": false,
+            "rounds": 2,
+            "num_clients": 4,
+            "samples_per_client": 48,
+            "heterogeneous": true,
+            "models": [
+              "SimpleCNN",
+              "ResNetMini",
+              "MobileNetMini",
+              "EfficientNetMini"
+            ]
+          },
+          "metrics": {
+            "final_accuracy": 0.103125,
+            "macro_f1": 0.020817,
+            "comm_mb": 0.080078,
+            "runtime_sec": 2.7051,
+            "val_curve": [
+              0.0781,
+              0.0677
+            ],
+            "per_client": {
+              "mean_client_accuracy": 0.103125,
+              "std_client_accuracy": 0.018488,
+              "per_client": [
+                {
+                  "client_id": 0,
+                  "accuracy": 0.125,
+                  "macro_f1": 0.022222,
+                  "loss": 2.29731
+                },
+                {
+                  "client_id": 1,
+                  "accuracy": 0.1,
+                  "macro_f1": 0.02687,
+                  "loss": 2.301271
+                },
+                {
+                  "client_id": 2,
+                  "accuracy": 0.075,
+                  "macro_f1": 0.013953,
+                  "loss": 2.307863
+                },
+                {
+                  "client_id": 3,
+                  "accuracy": 0.1125,
+                  "macro_f1": 0.020225,
+                  "loss": 2.303605
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "quantity_skew": {
+      "partition": "quantity_skew",
+      "use_domain_shift": false,
+      "accuracy": {
+        "n": 3,
+        "mean": 0.117708,
+        "std": 0.004774,
+        "ci95": 0.005402,
+        "min": 0.1125,
+        "max": 0.121875
+      },
+      "runs": [
+        {
+          "experiment_id": "bench_fcclplus_quantity_skew_s42_e60e00",
+          "method": "FCCL+",
+          "seed": 42,
+          "status": "completed",
+          "git_commit": "497a0bb",
+          "dataset_fingerprint": "323547733407",
+          "config": {
+            "partition": "quantity_skew",
+            "use_domain_shift": false,
+            "rounds": 2,
+            "num_clients": 4,
+            "samples_per_client": 48,
+            "heterogeneous": true,
+            "models": [
+              "SimpleCNN",
+              "ResNetMini",
+              "MobileNetMini",
+              "EfficientNetMini"
+            ]
+          },
+          "metrics": {
+            "final_accuracy": 0.1125,
+            "macro_f1": 0.032407,
+            "comm_mb": 0.080078,
+            "runtime_sec": 2.3632,
+            "val_curve": [
+              0.0938,
+              0.0833
+            ],
+            "per_client": {
+              "mean_client_accuracy": 0.1125,
+              "std_client_accuracy": 0.040505,
+              "per_client": [
+                {
+                  "client_id": 0,
+                  "accuracy": 0.175,
+                  "macro_f1": 0.076515,
+                  "loss": 2.328546
+                },
+                {
+                  "client_id": 1,
+                  "accuracy": 0.0625,
+                  "macro_f1": 0.014706,
+                  "loss": 2.300775
+                },
+                {
+                  "client_id": 2,
+                  "accuracy": 0.1,
+                  "macro_f1": 0.018182,
+                  "loss": 2.311252
+                },
+                {
+                  "client_id": 3,
+                  "accuracy": 0.1125,
+                  "macro_f1": 0.020225,
+                  "loss": 2.297906
+                }
+              ]
+            }
+          }
+        },
+        {
+          "experiment_id": "bench_fcclplus_quantity_skew_s123_bb622b",
+          "method": "FCCL+",
+          "seed": 123,
+          "status": "completed",
+          "git_commit": "497a0bb",
+          "dataset_fingerprint": "d4fb3ef60e91",
+          "config": {
+            "partition": "quantity_skew",
+            "use_domain_shift": false,
+            "rounds": 2,
+            "num_clients": 4,
+            "samples_per_client": 48,
+            "heterogeneous": true,
+            "models": [
+              "SimpleCNN",
+              "ResNetMini",
+              "MobileNetMini",
+              "EfficientNetMini"
+            ]
+          },
+          "metrics": {
+            "final_accuracy": 0.121875,
+            "macro_f1": 0.026402,
+            "comm_mb": 0.080078,
+            "runtime_sec": 3.0609,
+            "val_curve": [
+              0.1354,
+              0.125
+            ],
+            "per_client": {
+              "mean_client_accuracy": 0.121875,
+              "std_client_accuracy": 0.018488,
+              "per_client": [
+                {
+                  "client_id": 0,
+                  "accuracy": 0.125,
+                  "macro_f1": 0.022222,
+                  "loss": 2.315136
+                },
+                {
+                  "client_id": 1,
+                  "accuracy": 0.1,
+                  "macro_f1": 0.037073,
+                  "loss": 2.390451
+                },
+                {
+                  "client_id": 2,
+                  "accuracy": 0.1125,
+                  "macro_f1": 0.020225,
+                  "loss": 2.314976
+                },
+                {
+                  "client_id": 3,
+                  "accuracy": 0.15,
+                  "macro_f1": 0.026087,
+                  "loss": 2.29712
+                }
+              ]
+            }
+          }
+        },
+        {
+          "experiment_id": "bench_fcclplus_quantity_skew_s456_dd8349",
+          "method": "FCCL+",
+          "seed": 456,
+          "status": "completed",
+          "git_commit": "497a0bb",
+          "dataset_fingerprint": "00d39aecf475",
+          "config": {
+            "partition": "quantity_skew",
+            "use_domain_shift": false,
+            "rounds": 2,
+            "num_clients": 4,
+            "samples_per_client": 48,
+            "heterogeneous": true,
+            "models": [
+              "SimpleCNN",
+              "ResNetMini",
+              "MobileNetMini",
+              "EfficientNetMini"
+            ]
+          },
+          "metrics": {
+            "final_accuracy": 0.11875,
+            "macro_f1": 0.025386,
+            "comm_mb": 0.080078,
+            "runtime_sec": 3.3231,
+            "val_curve": [
+              0.0833,
+              0.0885
+            ],
+            "per_client": {
+              "mean_client_accuracy": 0.11875,
+              "std_client_accuracy": 0.00625,
+              "per_client": [
+                {
+                  "client_id": 0,
+                  "accuracy": 0.125,
+                  "macro_f1": 0.038871,
+                  "loss": 2.279617
+                },
+                {
+                  "client_id": 1,
+                  "accuracy": 0.125,
+                  "macro_f1": 0.022222,
+                  "loss": 2.301284
+                },
+                {
+                  "client_id": 2,
+                  "accuracy": 0.1125,
+                  "macro_f1": 0.020225,
+                  "loss": 2.308066
+                },
+                {
+                  "client_id": 3,
+                  "accuracy": 0.1125,
+                  "macro_f1": 0.020225,
+                  "loss": 2.310038
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "domain_shift": {
+      "partition": "iid",
+      "use_domain_shift": true,
+      "accuracy": {
+        "n": 3,
+        "mean": 0.113542,
+        "std": 0.014768,
+        "ci95": 0.016712,
+        "min": 0.096875,
+        "max": 0.125
+      },
+      "runs": [
+        {
+          "experiment_id": "bench_fcclplus_iid_s42_5f3a67",
+          "method": "FCCL+",
+          "seed": 42,
+          "status": "completed",
+          "git_commit": "497a0bb",
+          "dataset_fingerprint": "323547733407",
+          "config": {
+            "partition": "iid",
+            "use_domain_shift": true,
+            "rounds": 2,
+            "num_clients": 4,
+            "samples_per_client": 48,
+            "heterogeneous": true,
+            "models": [
+              "SimpleCNN",
+              "ResNetMini",
+              "MobileNetMini",
+              "EfficientNetMini"
+            ]
+          },
+          "metrics": {
+            "final_accuracy": 0.11875,
+            "macro_f1": 0.032717,
+            "comm_mb": 0.080078,
+            "runtime_sec": 3.0447,
+            "val_curve": [
+              0.0833,
+              0.0521
+            ],
+            "per_client": {
+              "mean_client_accuracy": 0.11875,
+              "std_client_accuracy": 0.025769,
+              "per_client": [
+                {
+                  "client_id": 0,
+                  "accuracy": 0.1625,
+                  "macro_f1": 0.073411,
+                  "loss": 2.316444
+                },
+                {
+                  "client_id": 1,
+                  "accuracy": 0.1,
+                  "macro_f1": 0.019048,
+                  "loss": 2.304188
+                },
+                {
+                  "client_id": 2,
+                  "accuracy": 0.1,
+                  "macro_f1": 0.018182,
+                  "loss": 2.312288
+                },
+                {
+                  "client_id": 3,
+                  "accuracy": 0.1125,
+                  "macro_f1": 0.020225,
+                  "loss": 2.294683
+                }
+              ]
+            }
+          }
+        },
+        {
+          "experiment_id": "bench_fcclplus_iid_s123_9fd296",
+          "method": "FCCL+",
+          "seed": 123,
+          "status": "completed",
+          "git_commit": "497a0bb",
+          "dataset_fingerprint": "d4fb3ef60e91",
+          "config": {
+            "partition": "iid",
+            "use_domain_shift": true,
+            "rounds": 2,
+            "num_clients": 4,
+            "samples_per_client": 48,
+            "heterogeneous": true,
+            "models": [
+              "SimpleCNN",
+              "ResNetMini",
+              "MobileNetMini",
+              "EfficientNetMini"
+            ]
+          },
+          "metrics": {
+            "final_accuracy": 0.125,
+            "macro_f1": 0.0412,
+            "comm_mb": 0.080078,
+            "runtime_sec": 3.112,
+            "val_curve": [
+              0.1302,
+              0.1042
+            ],
+            "per_client": {
+              "mean_client_accuracy": 0.125,
+              "std_client_accuracy": 0.067892,
+              "per_client": [
+                {
+                  "client_id": 0,
+                  "accuracy": 0.2125,
+                  "macro_f1": 0.113611,
+                  "loss": 2.326656
+                },
+                {
+                  "client_id": 1,
+                  "accuracy": 0.025,
+                  "macro_f1": 0.004878,
+                  "loss": 2.330689
+                },
+                {
+                  "client_id": 2,
+                  "accuracy": 0.1125,
+                  "macro_f1": 0.020225,
+                  "loss": 2.311447
+                },
+                {
+                  "client_id": 3,
+                  "accuracy": 0.15,
+                  "macro_f1": 0.026087,
+                  "loss": 2.293572
+                }
+              ]
+            }
+          }
+        },
+        {
+          "experiment_id": "bench_fcclplus_iid_s456_5e257f",
+          "method": "FCCL+",
+          "seed": 456,
+          "status": "completed",
+          "git_commit": "497a0bb",
+          "dataset_fingerprint": "00d39aecf475",
+          "config": {
+            "partition": "iid",
+            "use_domain_shift": true,
+            "rounds": 2,
+            "num_clients": 4,
+            "samples_per_client": 48,
+            "heterogeneous": true,
+            "models": [
+              "SimpleCNN",
+              "ResNetMini",
+              "MobileNetMini",
+              "EfficientNetMini"
+            ]
+          },
+          "metrics": {
+            "final_accuracy": 0.096875,
+            "macro_f1": 0.017588,
+            "comm_mb": 0.080078,
+            "runtime_sec": 3.1368,
+            "val_curve": [
+              0.0885,
+              0.1198
+            ],
+            "per_client": {
+              "mean_client_accuracy": 0.096875,
+              "std_client_accuracy": 0.022317,
+              "per_client": [
+                {
+                  "client_id": 0,
+                  "accuracy": 0.125,
+                  "macro_f1": 0.022222,
+                  "loss": 2.296216
+                },
+                {
+                  "client_id": 1,
+                  "accuracy": 0.075,
+                  "macro_f1": 0.013953,
+                  "loss": 2.301206
+                },
+                {
+                  "client_id": 2,
+                  "accuracy": 0.075,
+                  "macro_f1": 0.013953,
+                  "loss": 2.308364
+                },
+                {
+                  "client_id": 3,
+                  "accuracy": 0.1125,
+                  "macro_f1": 0.020225,
+                  "loss": 2.302681
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

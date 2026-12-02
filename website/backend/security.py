@@ -1,5 +1,6 @@
-"""Security controls: optional bearer/header API auth and simple in-memory rate limiting."""
+"""Security controls: constant-time API key/bearer auth and sliding-window rate limiting."""
 
+import hmac
 import time
 from collections import defaultdict, deque
 from threading import Lock
@@ -13,12 +14,21 @@ _rate_lock = Lock()
 _rate_buckets: Dict[str, Deque[float]] = defaultdict(deque)
 
 
-def require_control_auth(x_api_key: Optional[str] = Header(default=None)) -> None:
+def require_control_auth(
+    x_api_key: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+) -> None:
     """Enforce API token on mutating endpoints when FL_LAB_API_TOKEN is configured."""
     if not API_TOKEN:
         return
-    if x_api_key != API_TOKEN:
-        raise HTTPException(status_code=401, detail="Unauthorized: invalid or missing X-API-Key.")
+    token = (x_api_key or "").strip()
+    if not token and authorization and authorization.lower().startswith("bearer "):
+        token = authorization[7:].strip()
+    if not token or not hmac.compare_digest(token, API_TOKEN):
+        raise HTTPException(
+            status_code=401,
+            detail="Unauthorized: invalid or missing X-API-Key / Bearer token.",
+        )
 
 
 def check_rate_limit(request: Request, max_requests: int = 30, window_sec: float = 60.0) -> None:

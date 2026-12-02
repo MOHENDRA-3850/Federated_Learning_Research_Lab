@@ -1,0 +1,888 @@
+{
+  "suite": "fair_baseline_comparison",
+  "git_commit": "497a0bb",
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "summary_by_method": {
+    "FedAvg": {
+      "status": "skipped_incompatible",
+      "reason": "FedAvg requires homogeneous state_dict structures and cannot aggregate heterogeneous models."
+    },
+    "FCCL": {
+      "status": "completed",
+      "accuracy": {
+        "n": 3,
+        "mean": 0.119792,
+        "std": 0.018837,
+        "ci95": 0.021316,
+        "min": 0.1,
+        "max": 0.1375
+      },
+      "comm_mb": {
+        "n": 3,
+        "mean": 0.019531,
+        "std": 0.0,
+        "ci95": 0.0,
+        "min": 0.019531,
+        "max": 0.019531
+      },
+      "runtime_sec": {
+        "n": 3,
+        "mean": 5.0473,
+        "std": 3.16766,
+        "ci95": 3.584545,
+        "min": 3.0491,
+        "max": 8.6996
+      }
+    },
+    "FCCL+": {
+      "status": "completed",
+      "accuracy": {
+        "n": 3,
+        "mean": 0.103125,
+        "std": 0.0,
+        "ci95": 0.0,
+        "min": 0.103125,
+        "max": 0.103125
+      },
+      "comm_mb": {
+        "n": 3,
+        "mean": 0.080078,
+        "std": 0.0,
+        "ci95": 0.0,
+        "min": 0.080078,
+        "max": 0.080078
+      },
+      "runtime_sec": {
+        "n": 3,
+        "mean": 2.642933,
+        "std": 0.126335,
+        "ci95": 0.142962,
+        "min": 2.4974,
+        "max": 2.7244
+      }
+    },
+    "FedHARM": {
+      "status": "completed",
+      "accuracy": {
+        "n": 3,
+        "mean": 0.127083,
+        "std": 0.007864,
+        "ci95": 0.008899,
+        "min": 0.11875,
+        "max": 0.134375
+      },
+      "comm_mb": {
+        "n": 3,
+        "mean": 3.75,
+        "std": 0.0,
+        "ci95": 0.0,
+        "min": 3.75,
+        "max": 3.75
+      },
+      "runtime_sec": {
+        "n": 3,
+        "mean": 2.9378,
+        "std": 0.148364,
+        "ci95": 0.167889,
+        "min": 2.767,
+        "max": 3.0347
+      }
+    },
+    "FedFoA": {
+      "status": "completed",
+      "accuracy": {
+        "n": 3,
+        "mean": 0.101042,
+        "std": 0.01777,
+        "ci95": 0.020108,
+        "min": 0.08125,
+        "max": 0.115625
+      },
+      "comm_mb": {
+        "n": 3,
+        "mean": 0.05599,
+        "std": 0.008132,
+        "ci95": 0.009202,
+        "min": 0.046875,
+        "max": 0.0625
+      },
+      "runtime_sec": {
+        "n": 3,
+        "mean": 2.4129,
+        "std": 0.176756,
+        "ci95": 0.200018,
+        "min": 2.2088,
+        "max": 2.5152
+      }
+    },
+    "MAPSeg": {
+      "status": "skipped_incompatible",
+      "reason": "MAPSeg is a 3D volumetric segmentation UDA method, not compatible with 2D classification benchmarks."
+    }
+  },
+  "runs": [
+    {
+      "experiment_id": "bench_fedavg_dirichlet_s42_4ea20d",
+      "method": "FedAvg",
+      "seed": 42,
+      "status": "skipped_incompatible",
+      "reason": "FedAvg requires homogeneous state_dict structures and cannot aggregate heterogeneous models.",
+      "metrics": null
+    },
+    {
+      "experiment_id": "bench_fedavg_dirichlet_s123_c056d8",
+      "method": "FedAvg",
+      "seed": 123,
+      "status": "skipped_incompatible",
+      "reason": "FedAvg requires homogeneous state_dict structures and cannot aggregate heterogeneous models.",
+      "metrics": null
+    },
+    {
+      "experiment_id": "bench_fedavg_dirichlet_s456_a3b4d6",
+      "method": "FedAvg",
+      "seed": 456,
+      "status": "skipped_incompatible",
+      "reason": "FedAvg requires homogeneous state_dict structures and cannot aggregate heterogeneous models.",
+      "metrics": null
+    },
+    {
+      "experiment_id": "bench_fccl_dirichlet_s42_e07cb8",
+      "method": "FCCL",
+      "seed": 42,
+      "status": "completed",
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "323547733407",
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.1,
+        "macro_f1": 0.01817,
+        "comm_mb": 0.019531,
+        "runtime_sec": 8.6996,
+        "val_curve": [
+          0.0885,
+          0.0885
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.1,
+          "std_client_accuracy": 0.008839,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.279411
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.0875,
+              "macro_f1": 0.016092,
+              "loss": 2.299597
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.1,
+              "macro_f1": 0.018182,
+              "loss": 2.311302
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.1,
+              "macro_f1": 0.018182,
+              "loss": 2.296357
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fccl_dirichlet_s123_642d83",
+      "method": "FCCL",
+      "seed": 123,
+      "status": "completed",
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "d4fb3ef60e91",
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.1375,
+        "macro_f1": 0.039849,
+        "comm_mb": 0.019531,
+        "runtime_sec": 3.0491,
+        "val_curve": [
+          0.099,
+          0.1354
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.1375,
+          "std_client_accuracy": 0.050775,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.2125,
+              "macro_f1": 0.089202,
+              "loss": 2.293438
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.075,
+              "macro_f1": 0.023882,
+              "loss": 2.329413
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.3136
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.15,
+              "macro_f1": 0.026087,
+              "loss": 2.297506
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fccl_dirichlet_s456_df2011",
+      "method": "FCCL",
+      "seed": 456,
+      "status": "completed",
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "00d39aecf475",
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.121875,
+        "macro_f1": 0.021849,
+        "comm_mb": 0.019531,
+        "runtime_sec": 3.3932,
+        "val_curve": [
+          0.0677,
+          0.0625
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.121875,
+          "std_client_accuracy": 0.005413,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.125,
+              "macro_f1": 0.022222,
+              "loss": 2.29042
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.125,
+              "macro_f1": 0.022222,
+              "loss": 2.298431
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.125,
+              "macro_f1": 0.022727,
+              "loss": 2.306498
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.30621
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fcclplus_dirichlet_s42_507f08",
+      "method": "FCCL+",
+      "seed": 42,
+      "status": "completed",
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "323547733407",
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.103125,
+        "macro_f1": 0.018681,
+        "comm_mb": 0.080078,
+        "runtime_sec": 2.707,
+        "val_curve": [
+          0.0573,
+          0.0885
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.103125,
+          "std_client_accuracy": 0.010364,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.290893
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.0875,
+              "macro_f1": 0.016092,
+              "loss": 2.305931
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.1,
+              "macro_f1": 0.018182,
+              "loss": 2.312411
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.297312
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fcclplus_dirichlet_s123_4968ba",
+      "method": "FCCL+",
+      "seed": 123,
+      "status": "completed",
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "d4fb3ef60e91",
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.103125,
+        "macro_f1": 0.018505,
+        "comm_mb": 0.080078,
+        "runtime_sec": 2.4974,
+        "val_curve": [
+          0.1042,
+          0.1042
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.103125,
+          "std_client_accuracy": 0.035767,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.1,
+              "macro_f1": 0.018182,
+              "loss": 2.308394
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.05,
+              "macro_f1": 0.009524,
+              "loss": 2.339769
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.31355
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.15,
+              "macro_f1": 0.026087,
+              "loss": 2.297046
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fcclplus_dirichlet_s456_8d02f4",
+      "method": "FCCL+",
+      "seed": 456,
+      "status": "completed",
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "00d39aecf475",
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.103125,
+        "macro_f1": 0.020817,
+        "comm_mb": 0.080078,
+        "runtime_sec": 2.7244,
+        "val_curve": [
+          0.0781,
+          0.0677
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.103125,
+          "std_client_accuracy": 0.018488,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.125,
+              "macro_f1": 0.022222,
+              "loss": 2.29731
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.1,
+              "macro_f1": 0.02687,
+              "loss": 2.301271
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.075,
+              "macro_f1": 0.013953,
+              "loss": 2.307863
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.303605
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fedharm_dirichlet_s42_793e81",
+      "method": "FedHARM",
+      "seed": 42,
+      "status": "completed",
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "323547733407",
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.128125,
+        "macro_f1": 0.03269,
+        "comm_mb": 3.75,
+        "runtime_sec": 3.0117,
+        "val_curve": [
+          0.0625,
+          0.125
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.128125,
+          "std_client_accuracy": 0.056163,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.225,
+              "macro_f1": 0.078306,
+              "loss": 2.277572
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.0875,
+              "macro_f1": 0.016092,
+              "loss": 2.304409
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.1,
+              "macro_f1": 0.018182,
+              "loss": 2.31229
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.1,
+              "macro_f1": 0.018182,
+              "loss": 2.296987
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fedharm_dirichlet_s123_8f14c9",
+      "method": "FedHARM",
+      "seed": 123,
+      "status": "completed",
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "d4fb3ef60e91",
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.134375,
+        "macro_f1": 0.032282,
+        "comm_mb": 3.75,
+        "runtime_sec": 2.767,
+        "val_curve": [
+          0.1458,
+          0.1458
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.134375,
+          "std_client_accuracy": 0.063354,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.225,
+              "macro_f1": 0.073291,
+              "loss": 2.311475
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.05,
+              "macro_f1": 0.009524,
+              "loss": 2.336983
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.314419
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.15,
+              "macro_f1": 0.026087,
+              "loss": 2.297597
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fedharm_dirichlet_s456_9da8ec",
+      "method": "FedHARM",
+      "seed": 456,
+      "status": "completed",
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "00d39aecf475",
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.11875,
+        "macro_f1": 0.027929,
+        "comm_mb": 3.75,
+        "runtime_sec": 3.0347,
+        "val_curve": [
+          0.0938,
+          0.1042
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.11875,
+          "std_client_accuracy": 0.03125,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.1625,
+              "macro_f1": 0.055316,
+              "loss": 2.282081
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.125,
+              "macro_f1": 0.022222,
+              "loss": 2.297017
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.075,
+              "macro_f1": 0.013953,
+              "loss": 2.307595
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.303853
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fedfoa_dirichlet_s42_61f1de",
+      "method": "FedFoA",
+      "seed": 42,
+      "status": "completed",
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "323547733407",
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.115625,
+        "macro_f1": null,
+        "comm_mb": 0.058594,
+        "runtime_sec": 2.5152,
+        "val_curve": [],
+        "per_client": {
+          "mean_client_accuracy": 0.115625,
+          "std_client_accuracy": 0.013622,
+          "per_client": [
+            {
+              "client_id": 0,
+              "linear_probe_accuracy": 0.1375
+            },
+            {
+              "client_id": 1,
+              "linear_probe_accuracy": 0.1125
+            },
+            {
+              "client_id": 2,
+              "linear_probe_accuracy": 0.1
+            },
+            {
+              "client_id": 3,
+              "linear_probe_accuracy": 0.1125
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fedfoa_dirichlet_s123_cad3be",
+      "method": "FedFoA",
+      "seed": 123,
+      "status": "completed",
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "d4fb3ef60e91",
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.10625,
+        "macro_f1": null,
+        "comm_mb": 0.046875,
+        "runtime_sec": 2.2088,
+        "val_curve": [],
+        "per_client": {
+          "mean_client_accuracy": 0.10625,
+          "std_client_accuracy": 0.010825,
+          "per_client": [
+            {
+              "client_id": 0,
+              "linear_probe_accuracy": 0.1
+            },
+            {
+              "client_id": 1,
+              "linear_probe_accuracy": 0.1
+            },
+            {
+              "client_id": 2,
+              "linear_probe_accuracy": 0.1
+            },
+            {
+              "client_id": 3,
+              "linear_probe_accuracy": 0.125
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fedfoa_dirichlet_s456_70341b",
+      "method": "FedFoA",
+      "seed": 456,
+      "status": "completed",
+      "git_commit": "497a0bb",
+      "dataset_fingerprint": "00d39aecf475",
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.08125,
+        "macro_f1": null,
+        "comm_mb": 0.0625,
+        "runtime_sec": 2.5147,
+        "val_curve": [],
+        "per_client": {
+          "mean_client_accuracy": 0.08125,
+          "std_client_accuracy": 0.01875,
+          "per_client": [
+            {
+              "client_id": 0,
+              "linear_probe_accuracy": 0.1125
+            },
+            {
+              "client_id": 1,
+              "linear_probe_accuracy": 0.0625
+            },
+            {
+              "client_id": 2,
+              "linear_probe_accuracy": 0.075
+            },
+            {
+              "client_id": 3,
+              "linear_probe_accuracy": 0.075
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_mapseg_dirichlet_s42_930c72",
+      "method": "MAPSeg",
+      "seed": 42,
+      "status": "skipped_incompatible",
+      "reason": "MAPSeg is a 3D volumetric segmentation UDA method, not compatible with 2D classification benchmarks.",
+      "metrics": null
+    },
+    {
+      "experiment_id": "bench_mapseg_dirichlet_s123_0d4dc9",
+      "method": "MAPSeg",
+      "seed": 123,
+      "status": "skipped_incompatible",
+      "reason": "MAPSeg is a 3D volumetric segmentation UDA method, not compatible with 2D classification benchmarks.",
+      "metrics": null
+    },
+    {
+      "experiment_id": "bench_mapseg_dirichlet_s456_1bf556",
+      "method": "MAPSeg",
+      "seed": 456,
+      "status": "skipped_incompatible",
+      "reason": "MAPSeg is a 3D volumetric segmentation UDA method, not compatible with 2D classification benchmarks.",
+      "metrics": null
+    }
+  ]
+}
