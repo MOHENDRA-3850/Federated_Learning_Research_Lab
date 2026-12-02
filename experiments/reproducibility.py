@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import importlib.metadata
 import json
 import os
 import platform
@@ -12,7 +13,6 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import numpy as np
-import sklearn
 import torch
 
 from implementation.common.utils import capture_rng_state, restore_rng_state, save_json
@@ -27,6 +27,13 @@ def get_git_commit_sha() -> str:
         return "unknown"
 
 
+def _get_sklearn_version() -> str:
+    try:
+        return importlib.metadata.version("scikit-learn")
+    except importlib.metadata.PackageNotFoundError:
+        return "not-installed"
+
+
 def check_environment_compatibility() -> Dict[str, Any]:
     """Verify minimum Python and library versions required by pyproject.toml / requirements.txt."""
     py_ver = sys.version_info[:2]
@@ -39,7 +46,7 @@ def check_environment_compatibility() -> Dict[str, Any]:
         "python_version": sys.version.split()[0],
         "torch_version": torch.__version__,
         "numpy_version": np.__version__,
-        "sklearn_version": sklearn.__version__,
+        "sklearn_version": _get_sklearn_version(),
     }
 
 
