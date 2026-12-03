@@ -8,7 +8,7 @@ from typing import Deque, Dict, Optional
 
 from fastapi import Header, HTTPException, Request
 
-from website.backend.config import API_TOKEN
+from web.backend.config import API_TOKEN
 
 _rate_lock = Lock()
 _rate_buckets: Dict[str, Deque[float]] = defaultdict(deque)

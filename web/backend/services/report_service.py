@@ -13,8 +13,8 @@ from implementation.common.data import SyntheticDomainDataset
 from implementation.common.models import build_model
 from implementation.common.utils import get_device, load_checkpoint
 from visualization.reports import generate_markdown_report
-from website.backend.config import EXP_DIR, RESULTS_DIR, safe_resolve
-from website.backend.database import get_experiment_record
+from web.backend.config import EXP_DIR, RESULTS_DIR, safe_resolve
+from web.backend.database import get_experiment_record
 
 
 def load_json_safe(path: Path) -> Dict[str, Any]:

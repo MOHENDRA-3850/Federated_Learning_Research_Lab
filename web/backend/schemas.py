@@ -3,7 +3,7 @@
 from typing import Literal, Optional
 from pydantic import BaseModel, Field
 
-from website.backend.config import DEFAULT_SAMPLES_PER_CLIENT, MAX_CLIENTS, MAX_ROUNDS
+from web.backend.config import DEFAULT_SAMPLES_PER_CLIENT, MAX_CLIENTS, MAX_ROUNDS
 
 
 class SimulationRequest(BaseModel):

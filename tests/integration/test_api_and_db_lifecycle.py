@@ -3,7 +3,7 @@
 import unittest
 from fastapi.testclient import TestClient
 
-from website.backend.app import app
+from web.backend.app import app
 
 
 class TestAPIAndDBLifecycle(unittest.TestCase):

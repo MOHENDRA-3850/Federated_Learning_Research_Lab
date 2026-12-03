@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from website.backend.config import (
+from web.backend.config import (
     BASELINE_EXP_DIR,
     BASELINE_RESULTS_DIR,
     CSV_DIR,

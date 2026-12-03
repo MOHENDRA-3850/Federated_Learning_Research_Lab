@@ -13,7 +13,7 @@ from datasets.catalog import DATASET_CATALOG
 from implementation.common.data import SyntheticDomainDataset
 from implementation.common.model_registry import estimate_macs
 from implementation.common.models import build_model
-from website.backend.config import BASE_DIR
+from web.backend.config import BASE_DIR
 
 REGISTERED_MODELS = ("SimpleCNN", "ResNetMini", "MobileNetMini", "EfficientNetMini")
 
@@ -314,8 +314,8 @@ def get_system_compute_info() -> Dict[str, Any]:
 
 def get_system_architecture_map() -> List[Dict[str, str]]:
     components = [
-        ("Frontend UI", "website/frontend/index.html", "Scientific Research Platform SPA", "HTTP /static/"),
-        ("Backend API", "website/backend/app.py", "Modular FastAPI routes & service layer", "Uvicorn ASGI :8000"),
+        ("Frontend UI", "web/legacy_frontend/website/index.html", "Scientific Research Platform SPA", "HTTP /static/"),
+        ("Backend API", "web/backend/app.py", "Modular FastAPI routes & service layer", "Uvicorn ASGI :8000"),
         ("Experiment Database", "results/experiments.db", "SQLite provenance, configs, and logs", "sqlite3"),
         ("FL Simulation Engine", "simulation/simulator.py", "Unified train/val/test FL simulator", "run_simulation()"),
         ("Model Registry", "implementation/common/model_registry.py", "Heterogeneous profiles & compatibility checks", "create_client_profile()"),

@@ -33,15 +33,15 @@ from simulation.evaluation import evaluate_classifier
 from simulation.server import FedAvgServer
 from simulation.simulator import extract_client_representations
 from visualization.matrices import compute_scientific_matrices as compute_matrix_bundle
-from website.backend.config import EXP_DIR, RESULTS_DIR, safe_resolve
-from website.backend.database import (
+from web.backend.config import EXP_DIR, RESULTS_DIR, safe_resolve
+from web.backend.database import (
     create_experiment_record,
     delete_experiment_record,
     get_experiment_record,
     log_experiment,
     update_experiment_record,
 )
-from website.backend.schemas import SimulationRequest
+from web.backend.schemas import SimulationRequest
 
 _sim_lock = threading.Lock()
 _sim_stop_event = threading.Event()

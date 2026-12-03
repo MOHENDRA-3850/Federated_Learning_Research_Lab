@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 
 from simulation.prototype_fedavg import run_prototype_simulation
 from visualization.generate_plots import export_all_csvs, generate_matrix_heatmaps, generate_static_graphs
-from website.backend.app import app
+from web.backend.app import app
 
 
 class TestVisualizationAndAPI(unittest.TestCase):

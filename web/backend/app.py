@@ -21,7 +21,7 @@ from fastapi.staticfiles import StaticFiles
 
 from experiments.reproducibility import collect_environment_manifest
 
-from website.backend.config import (
+from web.backend.config import (
     API_TOKEN,
     CORS_ORIGIN_REGEX,
     CORS_ORIGINS,
@@ -34,10 +34,10 @@ from website.backend.config import (
     RESULTS_DIR,
     safe_resolve,
 )
-from website.backend.database import get_experiment_logs, get_experiment_record, init_db
-from website.backend.schemas import DeleteExperimentRequest, SimulationRequest
-from website.backend.security import check_rate_limit, require_control_auth
-from website.backend.services.experiment_service import (
+from web.backend.database import get_experiment_logs, get_experiment_record, init_db
+from web.backend.schemas import DeleteExperimentRequest, SimulationRequest
+from web.backend.security import check_rate_limit, require_control_auth
+from web.backend.services.experiment_service import (
     delete_experiment,
     get_simulation_status,
     list_experiment_files,
@@ -46,7 +46,7 @@ from website.backend.services.experiment_service import (
     start_simulation,
     stop_simulation,
 )
-from website.backend.services.registry_service import (
+from web.backend.services.registry_service import (
     REGISTERED_MODELS,
     get_system_architecture_map,
     get_system_compute_info,
@@ -55,7 +55,7 @@ from website.backend.services.registry_service import (
     list_models_info,
     list_research_methods,
 )
-from website.backend.services.report_service import (
+from web.backend.services.report_service import (
     evaluate_saved_confusion_matrix,
     get_experiment_report_markdown,
     load_json_safe,
