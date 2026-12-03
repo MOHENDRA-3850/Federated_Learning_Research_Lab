@@ -144,6 +144,7 @@ class FedHARMServer:
     """Central server averaging 1920-D gradient-selected descriptors across clients (Alg. 1 lines 13-16)."""
 
     def aggregate_descriptors(self, client_descriptors: List[torch.Tensor]) -> torch.Tensor:
+        """Validate uniform descriptor shapes and compute their sample-unweighted mean."""
         if not client_descriptors:
             raise ValueError("Empty descriptor list.")
         expected = client_descriptors[0].shape

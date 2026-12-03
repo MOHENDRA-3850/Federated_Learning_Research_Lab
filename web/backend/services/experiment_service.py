@@ -62,6 +62,7 @@ _sim_state: Dict[str, Any] = {
 
 
 def list_experiment_files() -> List[Path]:
+    """List saved experiment result JSON files sorted newest-first."""
     if not RESULTS_DIR.exists():
         return []
     return sorted(RESULTS_DIR.glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
@@ -77,6 +78,7 @@ def list_experiments(
     page: int = 1,
     page_size: int = 25,
 ) -> Dict[str, Any]:
+    """Filter, sort, and paginate recorded experiments from SQLite and results/."""
     rows: List[Dict[str, Any]] = []
     for p in list_experiment_files():
         if p.name in {"domain_shift_investigation.json"}:
@@ -558,6 +560,7 @@ def _run_live_simulation(req: SimulationRequest, exp_id: str) -> None:
 
 
 def start_simulation(req: SimulationRequest) -> Dict[str, Any]:
+    """Validate configuration and launch a background federated simulation thread."""
     global _sim_thread
     if req.algorithm == "FedAvg" and req.model_name == "HeterogeneousMix":
         raise HTTPException(
@@ -606,6 +609,7 @@ def start_simulation(req: SimulationRequest) -> Dict[str, Any]:
 
 
 def stop_simulation() -> Dict[str, Any]:
+    """Signal an active background simulation to stop after the current step."""
     with _sim_lock:
         if _sim_state["status"] != "running":
             return dict(_sim_state)
@@ -615,6 +619,7 @@ def stop_simulation() -> Dict[str, Any]:
 
 
 def get_simulation_status() -> Dict[str, Any]:
+    """Return a snapshot of the live simulation progress state."""
     with _sim_lock:
         return dict(_sim_state)
 
@@ -646,6 +651,7 @@ def reproduce_experiment(experiment_id: str) -> Dict[str, Any]:
 
 
 def delete_experiment(experiment_id: str, confirm: bool) -> Dict[str, Any]:
+    """Delete a non-baseline experiment record and result JSON when confirmed."""
     if not confirm:
         raise HTTPException(status_code=400, detail="Explicit confirmation (confirm=true) is required.")
     if experiment_id in {"prototype_run", "prototype_instrumented_run", "exp_proto_001", "exp_proto_inst_002"}:

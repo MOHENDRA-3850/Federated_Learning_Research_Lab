@@ -33,6 +33,7 @@ def extract_client_representations(
     probe_loader: DataLoader,
     device: torch.device,
 ) -> np.ndarray:
+    """Extract stacked `(K, N, D)` latent features across clients on a probe loader."""
     all_client_feats = []
     for client in clients:
         client.model.eval()

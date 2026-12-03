@@ -97,6 +97,7 @@ class FCCLClient:
 
     @torch.no_grad()
     def compute_public_logits(self, x_pub: torch.Tensor) -> torch.Tensor:
+        """Compute detached logits on the shared unlabeled public batch."""
         self.model.eval()
         return self.model(x_pub.to(self.device)).detach()
 
@@ -143,6 +144,7 @@ class FCCLClient:
 
     @torch.no_grad()
     def evaluate_domain(self, loader: DataLoader) -> float:
+        """Evaluate classification accuracy on a held-out domain DataLoader."""
         self.model.eval()
         correct, total = 0, 0
         for x, y in loader:
@@ -159,5 +161,6 @@ class FCCLServer:
         self.num_classes = num_classes
 
     def aggregate_logits(self, client_logits: List[torch.Tensor]) -> torch.Tensor:
+        """Validate and average heterogeneous clients' public-batch logits."""
         validate_logits_payload(client_logits, expected_classes=self.num_classes)
         return torch.stack(client_logits, dim=0).mean(dim=0)

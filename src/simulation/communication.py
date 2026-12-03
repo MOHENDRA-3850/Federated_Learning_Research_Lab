@@ -13,6 +13,7 @@ class CommunicationTracker:
     total_broadcast_bytes: int = 0
 
     def record_round(self, round_idx: int, upload_bytes: int, broadcast_bytes: int) -> Dict[str, float]:
+        """Record upload and broadcast byte volumes for one communication round."""
         self.total_upload_bytes += int(upload_bytes)
         self.total_broadcast_bytes += int(broadcast_bytes)
         rec = {
@@ -25,6 +26,7 @@ class CommunicationTracker:
         return rec
 
     def summary(self) -> Dict[str, float]:
+        """Return cumulative upload, broadcast, and total communication totals in MB."""
         return {
             "total_upload_mb": round(self.total_upload_bytes / (1024 * 1024), 4),
             "total_broadcast_mb": round(self.total_broadcast_bytes / (1024 * 1024), 4),

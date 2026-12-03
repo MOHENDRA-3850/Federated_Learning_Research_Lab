@@ -8,6 +8,7 @@ from src.experiments.benchmark.reporting import generate_benchmark_figures, rend
 
 
 def main() -> None:
+    """Execute benchmark, Non-IID, and ablation suites and export JSON/Markdown/figures."""
     out_dir = Path("results/benchmarks")
     out_dir.mkdir(parents=True, exist_ok=True)
 

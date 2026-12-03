@@ -6,6 +6,7 @@ from src.simulation.prototype_fedavg import run_prototype_simulation
 
 
 def run_instrumented_experiment(config_path: str = "configs/prototype_config.json"):
+    """Run the instrumented channel-permuted domain-shift FedAvg diagnostic simulation."""
     with open(config_path, "r", encoding="utf-8") as f:
         cfg = json.load(f)
 

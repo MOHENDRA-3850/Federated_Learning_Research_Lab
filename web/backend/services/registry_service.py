@@ -84,6 +84,7 @@ def inspect_pytorch_model(model_id: str) -> Dict[str, Any]:
 
 
 def list_models_info() -> List[Dict[str, Any]]:
+    """Return architecture summaries for all registered heterogeneous CNN backbones."""
     models = []
     for mid in REGISTERED_MODELS:
         info = inspect_pytorch_model(mid)
@@ -271,6 +272,7 @@ def list_datasets_info() -> List[Dict[str, Any]]:
 
 
 def get_system_compute_info() -> Dict[str, Any]:
+    """Inspect host OS, CPU, RAM, Python, PyTorch, and accelerator availability."""
     cuda_ok = bool(torch.cuda.is_available())
     xpu_ok = bool(hasattr(torch, "xpu") and torch.xpu.is_available())
     selected = "cuda" if cuda_ok else ("xpu" if xpu_ok else "cpu")
@@ -313,6 +315,7 @@ def get_system_compute_info() -> Dict[str, Any]:
 
 
 def get_system_architecture_map() -> List[Dict[str, str]]:
+    """Map core system components to repository file paths and implementation status."""
     components = [
         ("Frontend UI", "web/legacy_frontend/website/index.html", "Scientific Research Platform SPA", "HTTP /static/"),
         ("Backend API", "web/backend/app.py", "Modular FastAPI routes & service layer", "Uvicorn ASGI :8000"),

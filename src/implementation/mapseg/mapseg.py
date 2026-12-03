@@ -124,6 +124,7 @@ class MAPSegModel(nn.Module):
         self.num_classes = num_classes
 
     def forward_mae(self, x_masked: torch.Tensor) -> torch.Tensor:
+        """Reconstruct masked 3D patches via encoder and MAE decoder."""
         return self.mae_decoder(self.encoder(x_masked))
 
     def forward_glc(
@@ -291,10 +292,12 @@ class FedMAPSegClient:
         self.device = device
 
     def load_global_teacher(self, state_dict: Dict[str, torch.Tensor]) -> None:
+        """Synchronize both student and EMA teacher weights from global state."""
         self.teacher.load_state_dict(copy.deepcopy(state_dict))
         self.student.load_state_dict(copy.deepcopy(state_dict))
 
     def target_adapt_step(self, x_target: torch.Tensor, beta: float = 0.5, delta: float = 0.025) -> Dict[str, object]:
+        """Run one unsupervised target adaptation step via MPL + GLC and update EMA teacher."""
         self.student.train()
         self.teacher.eval()
         x_target = x_target.to(self.device)
@@ -332,6 +335,7 @@ class FedMAPSegServer:
         return float(loss.item())
 
     def aggregate_teachers(self, payloads: List[Dict[str, object]]) -> Dict[str, torch.Tensor]:
+        """Aggregate client EMA teacher parameters via weighted FedAvg."""
         agg = fedavg_aggregate(payloads)
         self.model.load_state_dict(agg)
         return agg

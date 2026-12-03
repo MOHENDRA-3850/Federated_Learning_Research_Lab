@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.1] - 2026-12-03
+### Changed
+- **Repository Refactor (`cleanup/repo-structure`):**
+  - Consolidated Python core research packages under `src/` (`src.datasets`, `src.implementation`, `src.simulation`, `src.experiments`, `src.visualization`) with `src.<package>` imports so `python -m unittest discover -s tests -v` runs from root with zero path hacks.
+  - Moved the React + Vite + Three.js frontend to `web/frontend/`, FastAPI + SQLite backend to `web/backend/`, and preserved older vanilla HTML/JS UIs under `web/legacy_frontend/{website,netlify-deploy}/`.
+  - Separated generated model checkpoints (`results/checkpoints/*.pt`) and Matplotlib figures (`results/figures/`) out of source directories into `results/`.
+  - Unified scattered documentation (`docs/`, `analysis/`, `documentation/`) into `docs/` (`docs/analysis/`, `docs/archive/`, `docs/guides/`, `docs/publication/`, `docs/research/`) while retaining verification summaries in `reports/`.
+  - Moved `Dockerfile` to `deploy/Dockerfile`, kept root `netlify.toml` (`base = "web/frontend"`) and `render.yaml` (`runtime: docker`, `dockerfilePath: ./deploy/Dockerfile`) for host auto-discovery, added `.dockerignore`, expanded `.gitignore`, pruned 11 empty placeholder directories, and added docstrings across public research/backend APIs.
+
 ## [0.4.0] - 2026-11-28
 ### Added
 - **Experimental Reliability Overhaul:** Eliminated validation-to-test metric contamination in `simulation/simulator.py` and `website/backend/services/experiment_service.py`; added 5-seed runner (`experiments/reliability/`), data-leakage/evaluation-integrity/FL-metrics tests, and `docs/EXPERIMENTAL_RELIABILITY.md`.

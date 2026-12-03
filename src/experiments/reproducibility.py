@@ -21,6 +21,7 @@ from src.visualization.reports import generate_markdown_report
 
 
 def get_git_commit_sha() -> str:
+    """Return the current HEAD commit SHA or 'unknown' outside a Git repository."""
     try:
         return subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     except Exception:
@@ -173,6 +174,7 @@ def reproduce_from_saved_result(result_path: Path, export_dir: Optional[Path] = 
 
 
 def main() -> None:
+    """CLI entrypoint to reproduce a saved experiment and optionally export a bundle."""
     parser = argparse.ArgumentParser(description="Reproduce a recorded FL_Research_Lab experiment")
     parser.add_argument("--from-result", type=str, required=True, help="Path to saved experiment JSON")
     parser.add_argument("--export-dir", type=str, default=None, help="Optional directory to export artifact bundle")

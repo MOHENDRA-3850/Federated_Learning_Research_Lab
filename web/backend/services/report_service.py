@@ -18,6 +18,7 @@ from web.backend.database import get_experiment_record
 
 
 def load_json_safe(path: Path) -> Dict[str, Any]:
+    """Load a JSON file or raise HTTP 404 when absent."""
     if not path.exists():
         raise HTTPException(status_code=404, detail=f"File not found: {path.name}")
     with open(path, "r", encoding="utf-8") as f:
@@ -25,6 +26,7 @@ def load_json_safe(path: Path) -> Dict[str, Any]:
 
 
 def evaluate_saved_confusion_matrix() -> Dict[str, Any]:
+    """Evaluate the saved prototype checkpoint on the held-out test split."""
     ckpt_path = EXP_DIR / "prototype_instrumented_checkpoint.pt"
     if not ckpt_path.exists():
         ckpt_path = EXP_DIR / "prototype_checkpoint.pt"
@@ -70,6 +72,7 @@ def evaluate_saved_confusion_matrix() -> Dict[str, Any]:
 
 
 def get_experiment_report_markdown(experiment_id: str) -> Dict[str, Any]:
+    """Render a Markdown research report for a completed experiment JSON."""
     rec = get_experiment_record(experiment_id)
     if rec and rec.get("result_file"):
         target = safe_resolve(RESULTS_DIR, str(rec["result_file"]))

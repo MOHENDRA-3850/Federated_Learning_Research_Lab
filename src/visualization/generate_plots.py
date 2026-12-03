@@ -358,6 +358,7 @@ def export_all_csvs(
     inst_path: str = "results/prototype_instrumented_run.json",
     npz_path: str = "results/matrices/prototype_instrumented_matrices.npz",
 ) -> List[Path]:
+    """Export round, client, and similarity matrix metrics to CSV under results/csv/."""
     CSV_DIR.mkdir(parents=True, exist_ok=True)
     created: List[Path] = []
     round_fields = [
@@ -406,6 +407,7 @@ def export_all_csvs(
 
 
 def main() -> None:
+    """CLI entrypoint to regenerate scientific PNG/SVG/PDF figures and CSV tables."""
     parser = argparse.ArgumentParser(description="Generate Nature/IEEE 300-DPI scientific plots and CSVs")
     parser.add_argument("--result", type=str, default="results/prototype_run.json")
     parser.add_argument("--all", action="store_true", help="Generate plots for all results/*.json files")

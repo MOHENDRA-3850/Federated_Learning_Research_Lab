@@ -158,6 +158,7 @@ def create_experiment_record(
     environment: Dict[str, Any],
     status: str = "running",
 ) -> None:
+    """Insert a new experiment provenance record into SQLite."""
     now = datetime.now(timezone.utc).isoformat()
     with closing(sqlite3.connect(DB_PATH)) as conn:
         conn.execute(
@@ -182,6 +183,7 @@ def update_experiment_record(
     matrix_metadata: Optional[Dict[str, Any]] = None,
     error_log: Optional[str] = None,
 ) -> None:
+    """Update status, output artifact paths, or error metadata for an experiment."""
     now = datetime.now(timezone.utc).isoformat()
     with closing(sqlite3.connect(DB_PATH)) as conn:
         conn.execute(
@@ -209,6 +211,7 @@ def update_experiment_record(
 
 
 def get_experiment_record(exp_id: str) -> Optional[Dict[str, Any]]:
+    """Fetch a single experiment metadata row by experiment_id."""
     with closing(sqlite3.connect(DB_PATH)) as conn:
         conn.row_factory = sqlite3.Row
         row = conn.execute("SELECT * FROM experiments WHERE experiment_id = ?", (exp_id,)).fetchone()
@@ -216,6 +219,7 @@ def get_experiment_record(exp_id: str) -> Optional[Dict[str, Any]]:
 
 
 def get_experiment_logs(exp_id: str) -> List[Dict[str, str]]:
+    """Return chronological log messages recorded for an experiment."""
     with closing(sqlite3.connect(DB_PATH)) as conn:
         rows = conn.execute(
             "SELECT ts, message FROM experiment_logs WHERE experiment_id = ? ORDER BY id ASC",
@@ -225,6 +229,7 @@ def get_experiment_logs(exp_id: str) -> List[Dict[str, str]]:
 
 
 def delete_experiment_record(exp_id: str) -> bool:
+    """Delete an experiment record and its associated logs from SQLite."""
     with closing(sqlite3.connect(DB_PATH)) as conn:
         cur = conn.execute("DELETE FROM experiments WHERE experiment_id = ?", (exp_id,))
         conn.execute("DELETE FROM experiment_logs WHERE experiment_id = ?", (exp_id,))

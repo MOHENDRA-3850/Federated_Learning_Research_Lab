@@ -25,6 +25,7 @@ class ClientModelProfile:
 
     @property
     def classifier_head(self) -> nn.Module:
+        """Return the client model's final classification head module."""
         return self.model.classifier
 
 

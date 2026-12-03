@@ -81,6 +81,7 @@ def run_controlled_case(
     label_noise: float = 0.05,
     seed: int = 42,
 ) -> Dict[str, Any]:
+    """Run one controlled FedAvg domain-shift/partition diagnostic case."""
     set_seed(seed, single_thread=False)
     print(f"Running {name}...", flush=True)
     device = get_device(prefer_gpu=False)
@@ -192,6 +193,7 @@ def run_controlled_case(
 
 
 def main() -> None:
+    """Run all domain-shift diagnostic ablations, save JSON, and plot comparison figures."""
     cases = [
         run_controlled_case("1_no_shift_iid", partition="iid", contrast_scale=0.0, bias_scale=0.0, permute_channels=False),
         run_controlled_case("2_mild_shift_iid", partition="iid", contrast_scale=0.05, bias_scale=0.10, permute_channels=False),

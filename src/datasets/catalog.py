@@ -7,6 +7,8 @@ from typing import Dict, List
 
 @dataclass(frozen=True)
 class DatasetSpec:
+    """Metadata specification for a supported or cataloged benchmark dataset."""
+
     name: str
     task: str
     num_classes: int
@@ -31,6 +33,7 @@ DATASET_CATALOG: Dict[str, DatasetSpec] = {
 
 
 def get_catalog_summary(data_root: str = "data") -> List[Dict[str, object]]:
+    """Summarize all cataloged datasets and whether local data exists on disk."""
     root = Path(data_root)
     rows = []
     for key, spec in DATASET_CATALOG.items():

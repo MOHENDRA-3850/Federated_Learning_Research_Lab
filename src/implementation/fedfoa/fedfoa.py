@@ -144,6 +144,7 @@ class FedFoAServer:
         self.pool: List[torch.Tensor] = []
 
     def update_pool(self, r_matrices: List[torch.Tensor]) -> List[torch.Tensor]:
+        """Validate client upper-triangular R matrices and sort descending by Tr(|R|)."""
         validate_qr_payload(r_matrices, proj_dim=self.proj_dim)
         self.pool = sorted(r_matrices, key=lambda r: float(torch.trace(r.abs()).item()), reverse=True)
         return self.pool

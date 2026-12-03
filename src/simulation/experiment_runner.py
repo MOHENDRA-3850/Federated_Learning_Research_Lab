@@ -7,6 +7,7 @@ from src.simulation.simulator import run_simulation
 
 
 def main() -> None:
+    """Parse CLI arguments and run a configured FedAvg simulation."""
     parser = argparse.ArgumentParser(description="Run FL Experiment from JSON Config")
     parser.add_argument("--config", type=str, default="configs/prototype_config.json")
     parser.add_argument("--instrument", action="store_true")

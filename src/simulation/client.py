@@ -45,9 +45,11 @@ class FedAvgClient(BaseClient):
         self.criterion = nn.CrossEntropyLoss()
 
     def set_weights(self, state_dict: Dict[str, torch.Tensor]) -> None:
+        """Load global model weights into the local client model."""
         self.model.load_state_dict(copy.deepcopy(state_dict))
 
     def local_train(self, local_epochs: int = 2, simulate_failure: bool = False) -> Dict[str, Any]:
+        """Execute E local epochs on private data and return updated weights + telemetry."""
         import time as _time
         if simulate_failure:
             return {
@@ -99,4 +101,5 @@ class FedAvgClient(BaseClient):
         }
 
     def evaluate(self, loader: DataLoader) -> Dict[str, Any]:
+        """Evaluate the client's local model on the provided DataLoader."""
         return evaluate_classifier(self.model, loader, self.device, num_classes=self.num_classes)

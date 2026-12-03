@@ -7,6 +7,8 @@ from web.backend.config import DEFAULT_SAMPLES_PER_CLIENT, MAX_CLIENTS, MAX_ROUN
 
 
 class SimulationRequest(BaseModel):
+    """Validated payload for triggering a federated simulation job."""
+
     experiment_name: Optional[str] = Field(default=None, max_length=80)
     algorithm: Literal["FedAvg", "FCCL", "FCCL+", "FedHARM", "FedFoA"] = "FedAvg"
     num_clients: int = Field(default=4, ge=2, le=MAX_CLIENTS)
@@ -27,4 +29,6 @@ class SimulationRequest(BaseModel):
 
 
 class DeleteExperimentRequest(BaseModel):
+    """Explicit confirmation schema guarding experiment deletion."""
+
     confirm: bool = Field(default=False, description="Explicit confirmation required to delete an experiment.")

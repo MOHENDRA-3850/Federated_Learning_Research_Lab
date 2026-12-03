@@ -105,6 +105,7 @@ class FCCLPlusClient:
 
     @torch.no_grad()
     def compute_public_signals(self, x_pub: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Extract detached public-batch logits and normalized similarity matrix."""
         self.model.eval()
         h_i, z_i = self.model.forward_features(x_pub.to(self.device))
         s_i = compute_instance_similarity(h_i, mu=self.mu)
@@ -113,6 +114,7 @@ class FCCLPlusClient:
     def collaborative_step(
         self, x_pub: torch.Tensor, z_bar: torch.Tensor, s_bar: torch.Tensor
     ) -> Dict[str, float]:
+        """Optimize joint FCCM + FISL collaborative alignment loss on public probe data."""
         self.model.train()
         opt = torch.optim.Adam(self.model.parameters(), lr=self.lr)
         opt.zero_grad()
@@ -161,6 +163,7 @@ class FCCLPlusServer:
     def aggregate_signals(
         self, client_logits: List[torch.Tensor], client_sims: List[torch.Tensor]
     ) -> Tuple[torch.Tensor, torch.Tensor]:
+        """Validate and average client logits and instance-similarity matrices."""
         validate_logits_payload(client_logits, expected_classes=self.num_classes)
         b = client_sims[0].shape[0]
         for s in client_sims:
