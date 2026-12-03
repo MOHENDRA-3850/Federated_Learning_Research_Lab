@@ -1,0 +1,15 @@
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.vite
+web/frontend/node_modules
+web/frontend/dist
+web/frontend/.vite
+web/frontend/tsconfig.tsbuildinfo
+results/reproduced_proto
+.env
+.env.*
+!.env.example

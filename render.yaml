@@ -1,10 +1,10 @@
 services:
   - type: web
     name: fl-research-lab-api
-    env: python
+    runtime: docker
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
     plan: starter
-    buildCommand: pip install --upgrade pip && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch>=2.2.0" "torchvision>=0.17.0" && pip install --no-cache-dir -r requirements.txt
-    startCommand: uvicorn website.backend.app:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /api/health
     disk:
       name: fl-lab-data

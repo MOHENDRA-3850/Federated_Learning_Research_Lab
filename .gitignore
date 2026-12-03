@@ -2,6 +2,10 @@ __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 .venv/
 venv/
 *.pt
@@ -9,6 +13,7 @@ venv/
 !results/checkpoints/prototype_instrumented_checkpoint.pt
 results/reproduced_proto/
 .vite/
+web/frontend/.vite/
 web/frontend/node_modules/
 web/frontend/dist/
 web/frontend/tsconfig.tsbuildinfo
@@ -18,3 +23,5 @@ tsconfig.tsbuildinfo
 .env
 .env.*
 !.env.example
+.DS_Store
+Thumbs.db
