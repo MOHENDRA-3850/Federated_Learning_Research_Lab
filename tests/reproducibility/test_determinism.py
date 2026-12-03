@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from simulation.simulator import run_simulation
+from src.simulation.simulator import run_simulation
 
 
 class TestReproducibilityAndCheckpoints(unittest.TestCase):

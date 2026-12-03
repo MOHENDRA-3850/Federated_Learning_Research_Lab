@@ -5,16 +5,16 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, TensorDataset
 
-from datasets.download import load_synthetic_splits
-from datasets.partitioning import build_federated_partitions
-from datasets.validation import (
+from src.datasets.download import load_synthetic_splits
+from src.datasets.partitioning import build_federated_partitions
+from src.datasets.validation import (
     validate_dataset_integrity,
     validate_disjoint_splits,
     validate_partition_coverage,
 )
-from implementation.common.models import build_model
-from simulation.client import FedAvgClient
-from simulation.evaluation import evaluate_classifier
+from src.implementation.common.models import build_model
+from src.simulation.client import FedAvgClient
+from src.simulation.evaluation import evaluate_classifier
 
 
 class TestDataLeakageAndValidity(unittest.TestCase):

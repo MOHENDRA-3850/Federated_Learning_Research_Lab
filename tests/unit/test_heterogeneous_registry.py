@@ -6,17 +6,17 @@ from pathlib import Path
 
 import torch
 
-from implementation.common.feature_extractor import FeatureExtractorWrapper
-from implementation.common.knowledge_transfer import (
+from src.implementation.common.feature_extractor import FeatureExtractorWrapper
+from src.implementation.common.knowledge_transfer import (
     validate_logits_payload,
     validate_qr_payload,
     validate_similarity_payload,
 )
-from implementation.common.model_registry import (
+from src.implementation.common.model_registry import (
     check_homogeneous_compatibility,
     create_client_profile,
 )
-from implementation.common.utils import load_checkpoint, save_checkpoint
+from src.implementation.common.utils import load_checkpoint, save_checkpoint
 
 
 class TestHeterogeneousRegistry(unittest.TestCase):

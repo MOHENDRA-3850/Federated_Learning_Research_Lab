@@ -8,21 +8,21 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
-from datasets.download import load_synthetic_splits
-from datasets.partitioning import (
+from src.datasets.download import load_synthetic_splits
+from src.datasets.partitioning import (
     build_federated_partitions,
     compute_class_histogram,
     partition_label_skew,
     partition_quantity_skew,
 )
-from datasets.validation import (
+from src.datasets.validation import (
     save_sample_grid,
     validate_dataset_integrity,
     validate_disjoint_splits,
     validate_partition_coverage,
 )
-from implementation.common.models import build_model
-from simulation.evaluation import evaluate_classifier
+from src.implementation.common.models import build_model
+from src.simulation.evaluation import evaluate_classifier
 
 
 class TestDatasetsAndEvaluation(unittest.TestCase):

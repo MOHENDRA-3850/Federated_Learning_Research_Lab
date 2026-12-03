@@ -45,7 +45,7 @@ export const ScientificGallerySection: React.FC = () => {
               Authentic Research Figures &amp; Diagnostic Plots
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-              All 16 high-resolution Matplotlib and representation-matrix figures generated directly from <code className="font-mono text-xs text-[var(--accent)]">visualization/figures/</code>. Select any plate to inspect or zoom full-screen.
+              All 16 high-resolution Matplotlib and representation-matrix figures generated directly from <code className="font-mono text-xs text-[var(--accent)]">results/figures/</code>. Select any plate to inspect or zoom full-screen.
             </p>
           </div>
 

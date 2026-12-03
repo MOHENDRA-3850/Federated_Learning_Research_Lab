@@ -9,10 +9,10 @@ from typing import Any, Dict, List, Optional
 import torch
 import torch.nn as nn
 
-from datasets.catalog import DATASET_CATALOG
-from implementation.common.data import SyntheticDomainDataset
-from implementation.common.model_registry import estimate_macs
-from implementation.common.models import build_model
+from src.datasets.catalog import DATASET_CATALOG
+from src.implementation.common.data import SyntheticDomainDataset
+from src.implementation.common.model_registry import estimate_macs
+from src.implementation.common.models import build_model
 from web.backend.config import BASE_DIR
 
 REGISTERED_MODELS = ("SimpleCNN", "ResNetMini", "MobileNetMini", "EfficientNetMini")
@@ -67,7 +67,7 @@ def inspect_pytorch_model(model_id: str) -> Dict[str, Any]:
 
     return {
         "model_id": model_id,
-        "source_file": "implementation/common/models.py",
+        "source_file": "src/implementation/common/models.py",
         "input_shape": [1, 3, 32, 32],
         "feature_shape": list(feat.shape),
         "feature_dim": int(feat.shape[-1]),
@@ -116,7 +116,7 @@ def list_research_methods() -> List[Dict[str, Any]]:
             "year": 2017,
             "status": "EXPERIMENTALLY_TESTED",
             "implemented": True,
-            "source_file": "simulation/simulator.py",
+            "source_file": "src/simulation/simulator.py",
             "source_pdf": "Baseline Reference",
             "objective": "Train a shared global model across decentralized clients via sample-weighted parameter averaging.",
             "methodology": "Clients perform E local SGD epochs and upload weights; server averages float parameters weighted by sample count.",
@@ -137,7 +137,7 @@ def list_research_methods() -> List[Dict[str, Any]]:
             "year": 2022,
             "status": "UNIT_TESTED",
             "implemented": True,
-            "source_file": "implementation/fccl/fccl.py",
+            "source_file": "src/implementation/fccl/fccl.py",
             "source_pdf": "papers/01_FCCL_CVPR_2022.pdf",
             "objective": "Bridge heterogeneous client models under domain shift via unlabeled public data while mitigating catastrophic forgetting.",
             "methodology": "Constructs C x C logit cross-correlation matrix on public data (Eqs. 1-2) and applies Dual-Domain KD (Eqs. 4-6).",
@@ -158,7 +158,7 @@ def list_research_methods() -> List[Dict[str, Any]]:
             "year": 2024,
             "status": "UNIT_TESTED",
             "implemented": True,
-            "source_file": "implementation/fccl_plus/fccl_plus.py",
+            "source_file": "src/implementation/fccl_plus/fccl_plus.py",
             "source_pdf": "papers/02_FCCL+_TPAMI_2024.pdf",
             "objective": "Extend FCCL with feature-level instance similarity learning (FISL) and non-target distillation (FNTD).",
             "methodology": "Combines FCCM + FISL (diagonal-removed instance similarity KL) + FNTD (non-target logits distillation).",
@@ -179,7 +179,7 @@ def list_research_methods() -> List[Dict[str, Any]]:
             "year": 2024,
             "status": "UNIT_TESTED",
             "implemented": True,
-            "source_file": "implementation/fedharm/fedharm.py",
+            "source_file": "src/implementation/fedharm/fedharm.py",
             "source_pdf": "papers/03_FedHARM_ECCV_2024.pdf",
             "objective": "Harmonize diverse CNN architectures across clients without weight averaging or modifying network structures.",
             "methodology": "Aligns block feature maps to 4 stages and extracts Top-k gradient-salient descriptors (1920-D) on shared probe data.",
@@ -200,7 +200,7 @@ def list_research_methods() -> List[Dict[str, Any]]:
             "year": 2025,
             "status": "UNIT_TESTED",
             "implemented": True,
-            "source_file": "implementation/fedfoa/fedfoa.py",
+            "source_file": "src/implementation/fedfoa/fedfoa.py",
             "source_pdf": "papers/04_FedFoA_TNNLS_2025.pdf",
             "objective": "Enable public-data-free, label-free knowledge transfer across heterogeneous FedSSL clients.",
             "methodology": "QR factorizes features (Z = QR), filters R by trace Tr(R), and solves optimal orthogonal basis Q* = V U^T via SVD.",
@@ -221,7 +221,7 @@ def list_research_methods() -> List[Dict[str, Any]]:
             "year": 2024,
             "status": "UNIT_TESTED",
             "implemented": True,
-            "source_file": "implementation/mapseg/mapseg.py",
+            "source_file": "src/implementation/mapseg/mapseg.py",
             "source_pdf": "papers/05_MAPSeg_CVPR_2024.pdf",
             "objective": "Unified 3D UDA for volumetric medical segmentation across centralized, federated, and test-time regimes.",
             "methodology": "3D Multi-Scale MAE pretraining + 3D Masked Pseudo-Labeling (EMA teacher) + 3D Global-Local Collaboration (GLC).",
@@ -248,7 +248,7 @@ def list_datasets_info() -> List[Dict[str, Any]]:
             "id": "SyntheticDomainDataset",
             "name": "SyntheticDomainDataset",
             "category": "Synthetic Debug Dataset",
-            "source": "implementation/common/data.py",
+            "source": "src/implementation/common/data.py",
             "num_samples": 800,
             "test_samples": 200,
             "num_classes": 10,
@@ -317,17 +317,17 @@ def get_system_architecture_map() -> List[Dict[str, str]]:
         ("Frontend UI", "web/legacy_frontend/website/index.html", "Scientific Research Platform SPA", "HTTP /static/"),
         ("Backend API", "web/backend/app.py", "Modular FastAPI routes & service layer", "Uvicorn ASGI :8000"),
         ("Experiment Database", "results/experiments.db", "SQLite provenance, configs, and logs", "sqlite3"),
-        ("FL Simulation Engine", "simulation/simulator.py", "Unified train/val/test FL simulator", "run_simulation()"),
-        ("Model Registry", "implementation/common/model_registry.py", "Heterogeneous profiles & compatibility checks", "create_client_profile()"),
-        ("Model Definitions", "implementation/common/models.py", "SimpleCNN, ResNetMini, MobileNetMini, EfficientNetMini", "build_model()"),
-        ("Dataset Catalog", "datasets/catalog.py", "Benchmark metadata & safe download guard", "DATASET_CATALOG"),
-        ("Scientific Matrices", "visualization/matrices.py", "Linear CKA, Pearson, Cosine, Cross-Corr with masks", "compute_scientific_matrices()"),
-        ("Visualization Engine", "visualization/scientific_plots.py", "300-DPI PNG, SVG, PDF scientific figures", "plot_multi_seed_curves()"),
-        ("FCCL Module", "implementation/fccl/fccl.py", "Cross-Correlation Matrix + Dual-Domain KD", "UNIT_TESTED"),
-        ("FCCL+ Module", "implementation/fccl_plus/fccl_plus.py", "FCCM + FISL + FNTD", "UNIT_TESTED"),
-        ("FedHARM Module", "implementation/fedharm/fedharm.py", "Top-k Grad Feature Extraction + Block Alignment", "UNIT_TESTED"),
-        ("FedFoA Module", "implementation/fedfoa/fedfoa.py", "QR + Trace Filter + SVD Calibration", "UNIT_TESTED"),
-        ("MAPSeg Module", "implementation/mapseg/mapseg.py", "3D MAE + MPL + GLC", "UNIT_TESTED"),
+        ("FL Simulation Engine", "src/simulation/simulator.py", "Unified train/val/test FL simulator", "run_simulation()"),
+        ("Model Registry", "src/implementation/common/model_registry.py", "Heterogeneous profiles & compatibility checks", "create_client_profile()"),
+        ("Model Definitions", "src/implementation/common/models.py", "SimpleCNN, ResNetMini, MobileNetMini, EfficientNetMini", "build_model()"),
+        ("Dataset Catalog", "src/datasets/catalog.py", "Benchmark metadata & safe download guard", "DATASET_CATALOG"),
+        ("Scientific Matrices", "src/visualization/matrices.py", "Linear CKA, Pearson, Cosine, Cross-Corr with masks", "compute_scientific_matrices()"),
+        ("Visualization Engine", "src/visualization/scientific_plots.py", "300-DPI PNG, SVG, PDF scientific figures", "plot_multi_seed_curves()"),
+        ("FCCL Module", "src/implementation/fccl/fccl.py", "Cross-Correlation Matrix + Dual-Domain KD", "UNIT_TESTED"),
+        ("FCCL+ Module", "src/implementation/fccl_plus/fccl_plus.py", "FCCM + FISL + FNTD", "UNIT_TESTED"),
+        ("FedHARM Module", "src/implementation/fedharm/fedharm.py", "Top-k Grad Feature Extraction + Block Alignment", "UNIT_TESTED"),
+        ("FedFoA Module", "src/implementation/fedfoa/fedfoa.py", "QR + Trace Filter + SVD Calibration", "UNIT_TESTED"),
+        ("MAPSeg Module", "src/implementation/mapseg/mapseg.py", "3D MAE + MPL + GLC", "UNIT_TESTED"),
     ]
     nodes = []
     for name, rel_path, resp, iface in components:

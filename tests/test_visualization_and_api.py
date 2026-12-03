@@ -9,8 +9,8 @@ from pathlib import Path
 import matplotlib.image as mpimg
 from fastapi.testclient import TestClient
 
-from simulation.prototype_fedavg import run_prototype_simulation
-from visualization.generate_plots import export_all_csvs, generate_matrix_heatmaps, generate_static_graphs
+from src.simulation.prototype_fedavg import run_prototype_simulation
+from src.visualization.generate_plots import export_all_csvs, generate_matrix_heatmaps, generate_static_graphs
 from web.backend.app import app
 
 

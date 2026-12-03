@@ -2,8 +2,8 @@
 
 import unittest
 
-from experiments.reliability import DEFAULT_SEEDS, run_multi_seed_experiment, summarize_metric_series
-from simulation.simulator import run_simulation
+from src.experiments.reliability import DEFAULT_SEEDS, run_multi_seed_experiment, summarize_metric_series
+from src.simulation.simulator import run_simulation
 
 
 class TestFederatedMetricsAndMultiSeed(unittest.TestCase):

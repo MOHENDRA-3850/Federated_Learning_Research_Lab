@@ -4,9 +4,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from experiments.ablation import run_all_ablations
-from experiments.benchmark import METHOD_COMPATIBILITY, run_benchmark_suite, run_non_iid_suite
-from experiments.benchmark.reporting import generate_benchmark_figures, render_benchmark_markdown
+from src.experiments.ablation import run_all_ablations
+from src.experiments.benchmark import METHOD_COMPATIBILITY, run_benchmark_suite, run_non_iid_suite
+from src.experiments.benchmark.reporting import generate_benchmark_figures, render_benchmark_markdown
 
 
 class TestBenchmarkAndAblation(unittest.TestCase):

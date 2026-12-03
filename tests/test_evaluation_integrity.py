@@ -5,11 +5,11 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from implementation.common.models import build_model
-from simulation.aggregation import fedavg_aggregate
-from simulation.client import FedAvgClient
-from simulation.evaluation import evaluate_classifier
-from simulation.simulator import run_simulation
+from src.implementation.common.models import build_model
+from src.simulation.aggregation import fedavg_aggregate
+from src.simulation.client import FedAvgClient
+from src.simulation.evaluation import evaluate_classifier
+from src.simulation.simulator import run_simulation
 
 
 class TestEvaluationIntegrity(unittest.TestCase):

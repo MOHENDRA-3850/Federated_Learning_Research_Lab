@@ -9,10 +9,10 @@ import torch
 from fastapi import HTTPException
 from torch.utils.data import DataLoader
 
-from implementation.common.data import SyntheticDomainDataset
-from implementation.common.models import build_model
-from implementation.common.utils import get_device, load_checkpoint
-from visualization.reports import generate_markdown_report
+from src.implementation.common.data import SyntheticDomainDataset
+from src.implementation.common.models import build_model
+from src.implementation.common.utils import get_device, load_checkpoint
+from src.visualization.reports import generate_markdown_report
 from web.backend.config import EXP_DIR, RESULTS_DIR, safe_resolve
 from web.backend.database import get_experiment_record
 

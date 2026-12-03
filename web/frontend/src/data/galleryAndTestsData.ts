@@ -45,7 +45,7 @@ export const RESEARCH_FIGURES: ResearchFigure[] = [
     title: 'Domain Shift Failure Investigation (FedAvg Collapse)',
     category: 'Domain Shift',
     src: '/research-figures/domain_shift_failure_investigation.png',
-    reference: 'analysis/DOMAIN_SHIFT_FAILURE_INVESTIGATION.md · FedAvg',
+    reference: 'docs/analysis/DOMAIN_SHIFT_FAILURE_INVESTIGATION.md · FedAvg',
     explanation:
       'Documents why standard FedAvg collapses from 46.0% to 7.5% test accuracy when clients experience channel-permuted domain shift alongside Dirichlet (α=0.5) label skew.',
     caption: 'Fig 3. Empirical demonstration of FedAvg accuracy collapse under feature-space domain shift.',

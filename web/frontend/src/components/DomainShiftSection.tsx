@@ -142,7 +142,7 @@ export const DomainShiftSection: React.FC = () => {
             </div>
             <div className="p-6">
               <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">
-                Authentic Research Artifact · visualization/figures/domain_shift_failure_investigation.png
+                Authentic Research Artifact · results/figures/domain_shift_failure_investigation.png
               </div>
               <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
                 Retained without artificial score inflation: isolates conflicting RGB channel permutations (`np.roll`) combined with Dirichlet (`α=0.5`) skew as the primary cause of Case 7’s 7.5% mode collapse—motivating representation-alignment algorithms such as FCCL+ and FedFoA.

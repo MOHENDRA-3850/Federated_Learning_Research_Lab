@@ -19,7 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from experiments.reproducibility import collect_environment_manifest
+from src.experiments.reproducibility import collect_environment_manifest
 
 from web.backend.config import (
     API_TOKEN,

@@ -10,14 +10,14 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from implementation.common.data import (
+from src.implementation.common.data import (
     SyntheticDomainDataset,
     partition_data_dirichlet,
     partition_data_iid,
 )
-from implementation.common.models import build_model
-from implementation.common.utils import count_model_bytes, set_seed
-from simulation.prototype_fedavg import PrototypeServer, run_prototype_simulation
+from src.implementation.common.models import build_model
+from src.implementation.common.utils import count_model_bytes, set_seed
+from src.simulation.prototype_fedavg import PrototypeServer, run_prototype_simulation
 
 
 class TestPrototypeFL(unittest.TestCase):

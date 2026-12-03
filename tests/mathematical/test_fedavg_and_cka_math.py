@@ -6,9 +6,9 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from simulation.aggregation import fedavg_aggregate
-from simulation.server import FedAvgServer
-from simulation.simulator import compute_scientific_matrices, linear_cka
+from src.simulation.aggregation import fedavg_aggregate
+from src.simulation.server import FedAvgServer
+from src.simulation.simulator import compute_scientific_matrices, linear_cka
 
 
 class TestFedAvgAndCKAMath(unittest.TestCase):

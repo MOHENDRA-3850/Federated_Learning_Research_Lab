@@ -4,10 +4,10 @@ import unittest
 import torch
 import torch.nn.functional as F
 
-from datasets.download import load_synthetic_splits
-from datasets.partitioning import build_federated_partitions
-from implementation.common.model_registry import create_client_profile
-from implementation.fedharm.fedharm import (
+from src.datasets.download import load_synthetic_splits
+from src.datasets.partitioning import build_federated_partitions
+from src.implementation.common.model_registry import create_client_profile
+from src.implementation.fedharm.fedharm import (
     FedHARMClient,
     FedHARMServer,
     align_blocks_to_four,

@@ -3,12 +3,12 @@
 import unittest
 import torch
 
-from implementation.common.knowledge_transfer import validate_logits_payload, validate_qr_payload
-from implementation.fccl.fccl import FCCLClient, cross_correlation_matrix
-from implementation.fccl_plus.fccl_plus import FCCLPlusServer, compute_instance_similarity, fntd_loss
-from implementation.fedfoa.fedfoa import FedFoAServer, qr_factorize_features
-from implementation.fedharm.fedharm import FedHARMServer
-from implementation.mapseg.mapseg import FedMAPSegServer, MAPSegModel
+from src.implementation.common.knowledge_transfer import validate_logits_payload, validate_qr_payload
+from src.implementation.fccl.fccl import FCCLClient, cross_correlation_matrix
+from src.implementation.fccl_plus.fccl_plus import FCCLPlusServer, compute_instance_similarity, fntd_loss
+from src.implementation.fedfoa.fedfoa import FedFoAServer, qr_factorize_features
+from src.implementation.fedharm.fedharm import FedHARMServer
+from src.implementation.mapseg.mapseg import FedMAPSegServer, MAPSegModel
 
 
 class TestAlgorithmNegativeInputs(unittest.TestCase):

@@ -4,8 +4,8 @@ import unittest
 
 import torch
 
-from datasets.catalog import download_benchmark_dataset, get_catalog_summary
-from implementation.mapseg.mapseg import (
+from src.datasets.catalog import download_benchmark_dataset, get_catalog_summary
+from src.implementation.mapseg.mapseg import (
     FedMAPSegClient,
     FedMAPSegServer,
     MAPSegModel,

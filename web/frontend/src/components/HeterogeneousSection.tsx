@@ -25,7 +25,7 @@ export const HeterogeneousSection: React.FC = () => {
               Heterogeneous Neural Architectures
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-              Clients in realistic federated deployments differ in memory, FLOPs, and representation dimensions. Measured directly via <code className="font-mono text-xs text-[var(--accent)]">implementation/common/model_registry.py</code>, our four client backbones span an <strong className="text-[var(--ink-primary)]">89.6× parameter ratio</strong> and distinct latent spaces (<code className="font-mono text-xs">64-D</code> to <code className="font-mono text-xs">256-D</code>).
+              Clients in realistic federated deployments differ in memory, FLOPs, and representation dimensions. Measured directly via <code className="font-mono text-xs text-[var(--accent)]">src/implementation/common/model_registry.py</code>, our four client backbones span an <strong className="text-[var(--ink-primary)]">89.6× parameter ratio</strong> and distinct latent spaces (<code className="font-mono text-xs">64-D</code> to <code className="font-mono text-xs">256-D</code>).
             </p>
           </div>
 
@@ -156,7 +156,7 @@ export const HeterogeneousSection: React.FC = () => {
 
             <div className="mt-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
               <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
-                Layer Topology (implementation/common/models.py)
+                Layer Topology (src/implementation/common/models.py)
               </div>
               <div className="mt-1 font-mono text-xs text-[var(--ink-primary)]">
                 {active.blocks}

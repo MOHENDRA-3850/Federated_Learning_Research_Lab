@@ -279,7 +279,7 @@ export const ExperimentsSection: React.FC = () => {
               Experiment Analytics &amp; Dual-Dimension Telemetry
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-              Select from verified precomputed Federated Learning configurations committed in the repository archive (<code className="font-mono text-xs text-[var(--accent)]">public/research-experiments/</code>) and replay each experiment in synchronized <strong className="text-[var(--ink-primary)]">2D</strong> and <strong className="text-[var(--ink-primary)]">3D</strong> coordinates.
+              Select from verified precomputed Federated Learning configurations committed in the repository archive (<code className="font-mono text-xs text-[var(--accent)]">web/frontend/public/research-experiments/</code>) and replay each experiment in synchronized <strong className="text-[var(--ink-primary)]">2D</strong> and <strong className="text-[var(--ink-primary)]">3D</strong> coordinates.
             </p>
           </div>
 

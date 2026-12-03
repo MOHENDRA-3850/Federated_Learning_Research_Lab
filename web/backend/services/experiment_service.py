@@ -17,22 +17,22 @@ import torch
 from fastapi import HTTPException
 from torch.utils.data import DataLoader
 
-from datasets.download import load_synthetic_splits
-from datasets.partitioning import build_federated_partitions, compute_class_histogram
-from implementation.common.data import SyntheticDomainDataset
-from implementation.common.model_registry import create_client_profile
-from implementation.common.models import build_model
-from implementation.common.utils import get_device, save_checkpoint, save_json, set_seed
-from implementation.fccl.fccl import FCCLClient, FCCLServer
-from implementation.fccl_plus.fccl_plus import FCCLPlusClient, FCCLPlusServer
-from implementation.fedfoa.fedfoa import FedFoAClient, FedFoAServer
-from implementation.fedharm.fedharm import FedHARMClient, FedHARMServer
-from simulation.client import FedAvgClient
-from simulation.communication import CommunicationTracker
-from simulation.evaluation import evaluate_classifier
-from simulation.server import FedAvgServer
-from simulation.simulator import extract_client_representations
-from visualization.matrices import compute_scientific_matrices as compute_matrix_bundle
+from src.datasets.download import load_synthetic_splits
+from src.datasets.partitioning import build_federated_partitions, compute_class_histogram
+from src.implementation.common.data import SyntheticDomainDataset
+from src.implementation.common.model_registry import create_client_profile
+from src.implementation.common.models import build_model
+from src.implementation.common.utils import get_device, save_checkpoint, save_json, set_seed
+from src.implementation.fccl.fccl import FCCLClient, FCCLServer
+from src.implementation.fccl_plus.fccl_plus import FCCLPlusClient, FCCLPlusServer
+from src.implementation.fedfoa.fedfoa import FedFoAClient, FedFoAServer
+from src.implementation.fedharm.fedharm import FedHARMClient, FedHARMServer
+from src.simulation.client import FedAvgClient
+from src.simulation.communication import CommunicationTracker
+from src.simulation.evaluation import evaluate_classifier
+from src.simulation.server import FedAvgServer
+from src.simulation.simulator import extract_client_representations
+from src.visualization.matrices import compute_scientific_matrices as compute_matrix_bundle
 from web.backend.config import EXP_DIR, RESULTS_DIR, safe_resolve
 from web.backend.database import (
     create_experiment_record,

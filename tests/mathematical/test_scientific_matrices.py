@@ -3,7 +3,7 @@
 import unittest
 import numpy as np
 
-from visualization.matrices import (
+from src.visualization.matrices import (
     compute_scientific_matrices,
     cosine_similarity_matrix,
     cross_correlation_matrix,

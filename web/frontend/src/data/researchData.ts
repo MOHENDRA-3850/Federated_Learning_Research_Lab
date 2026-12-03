@@ -287,7 +287,7 @@ export const ALGORITHMS: AlgorithmSpec[] = [
     codeStatus: 'Implemented',
     validationStatus: 'Experimentally Validated (Synthetic)',
     externalBenchmarkStatus: 'Not Externally Benchmarked',
-    sourcePath: 'simulation/aggregation.py & simulation/simulator.py',
+    sourcePath: 'src/simulation/aggregation.py & src/simulation/simulator.py',
     settings: 'SyntheticDomainDataset, 4 clients, 5 rounds, 2 local epochs, SGD lr=0.01',
     technicalExplanation:
       'Clients optimize local cross-entropy on disjoint Dirichlet (α=0.5) splits and upload state_dicts. The server computes sample-weighted averages for floating-point parameters and takes the elementwise maximum for integer buffers (such as BatchNorm num_batches_tracked).',
@@ -314,7 +314,7 @@ export const ALGORITHMS: AlgorithmSpec[] = [
     codeStatus: 'Implemented',
     validationStatus: 'Unit Tested',
     externalBenchmarkStatus: 'Not Externally Benchmarked',
-    sourcePath: 'implementation/fccl/fccl.py',
+    sourcePath: 'src/implementation/fccl/fccl.py',
     settings: 'Adam lr=0.001, λ_col=0.0051, λ_loc=1.0, public unlabeled batch',
     technicalExplanation:
       'Enables SimpleCNN (128-D), ResNetMini (256-D), MobileNetMini (64-D), and EfficientNetMini (96-D) to collaborate purely in output logit space on a shared unlabeled public dataset while preserving private supervised classification.',
@@ -341,7 +341,7 @@ export const ALGORITHMS: AlgorithmSpec[] = [
     codeStatus: 'Implemented',
     validationStatus: 'Unit Tested',
     externalBenchmarkStatus: 'Not Externally Benchmarked',
-    sourcePath: 'implementation/fccl_plus/fccl_plus.py',
+    sourcePath: 'src/implementation/fccl_plus/fccl_plus.py',
     settings: 'ω=3.0, μ=0.02, τ=3.0, λ=0.0051, 3-seed synthetic benchmark',
     technicalExplanation:
       'Extends FCCL by aligning temperature-scaled inter-instance similarity distributions across heterogeneous feature dimensions (64-D to 256-D) and decoupling non-target probability mass to stabilize under domain shift.',
@@ -368,7 +368,7 @@ export const ALGORITHMS: AlgorithmSpec[] = [
     codeStatus: 'Partially Implemented',
     validationStatus: 'Unit Tested',
     externalBenchmarkStatus: 'Not Externally Benchmarked',
-    sourcePath: 'implementation/fedharm/fedharm.py',
+    sourcePath: 'src/implementation/fedharm/fedharm.py',
     settings: 'k=(128,256,512,1024) → 1920-D descriptor, α=0.5',
     technicalExplanation:
       'Solves heterogeneous dimension mismatch without averaging incompatible parameters by projecting salient multi-block activations into a shared 1920-D descriptor space and aligning them via cosine similarity.',
@@ -395,7 +395,7 @@ export const ALGORITHMS: AlgorithmSpec[] = [
     codeStatus: 'Partially Implemented',
     validationStatus: 'Unit Tested',
     externalBenchmarkStatus: 'Not Externally Benchmarked',
-    sourcePath: 'implementation/fedfoa/fedfoa.py',
+    sourcePath: 'src/implementation/fedfoa/fedfoa.py',
     settings: 'τ=0.2, λ=0.01, batch_size ≥ proj_dim (64-D)',
     technicalExplanation:
       'Audited across all 7 stages including rank-deficient QR stability, independently measurable contrastive loss L_C and calibration loss L_A, and exact Procrustes SVD gradient propagation.',
@@ -422,7 +422,7 @@ export const ALGORITHMS: AlgorithmSpec[] = [
     codeStatus: 'Partially Implemented',
     validationStatus: 'Unit Tested',
     externalBenchmarkStatus: 'Not Externally Benchmarked',
-    sourcePath: 'implementation/mapseg/mapseg.py',
+    sourcePath: 'src/implementation/mapseg/mapseg.py',
     settings: '32³ synthetic 3D volumes, 70% 3D masking, β=0.5 EMA, δ=0.025',
     technicalExplanation:
       'Implements 3D volumetric segmentation rather than 2D classification. Verified with unit & invariant tests for 3D MAE shapes, EMA teacher updates, normalized GLC loss bounds, Dice/IoU, and memory-chunked HD95/ASSD.',
@@ -609,7 +609,7 @@ export const REPRODUCIBILITY_AUDIT = {
 export const LIMITATIONS_AND_FUTURE = [
   {
     title: 'Incomplete & Placeholder Algorithms',
-    body: 'implementation/proposed/ remains a placeholder (NOT IMPLEMENTED). FedHARM, FedFoA, and MAPSeg are PARTIALLY IMPLEMENTED and UNIT TESTED with documented adaptations (e.g., Mini feature zero-padding, NT-Xent proxy augmentations, and 32³ synthetic 3D volumes).',
+    body: 'src/implementation/proposed/ remains a placeholder (NOT IMPLEMENTED). FedHARM, FedFoA, and MAPSeg are PARTIALLY IMPLEMENTED and UNIT TESTED with documented adaptations (e.g., Mini feature zero-padding, NT-Xent proxy augmentations, and 32³ synthetic 3D volumes).',
     direction: 'Complete full BYOL momentum encoders in FedFoA and native One-Cycle SGD schedules in FedHARM before proposing a novel hybrid method.',
   },
   {
