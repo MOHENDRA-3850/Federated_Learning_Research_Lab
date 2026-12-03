@@ -246,7 +246,7 @@ def main() -> None:
     axes[1].set_title("Diagnostic Ablation: SNR & Channel Permutation", fontweight="bold", loc="left")
     axes[1].legend(loc="upper right", fontsize=8)
 
-    save_figure(fig, Path("visualization/figures/domain_shift_failure_investigation.png"), "domain_shift_investigation.json")
+    save_figure(fig, Path("results/figures/domain_shift_failure_investigation.png"), "domain_shift_investigation.json")
 
     for c in cases:
         print(f"{c['name']}: acc={c['final_test_accuracy']:.4f}, loss={c['final_test_loss']:.4f}, f1={c['final_macro_f1']:.4f}, preds={c['predicted_class_counts']}")

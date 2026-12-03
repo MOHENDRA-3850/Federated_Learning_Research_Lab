@@ -35,8 +35,10 @@ def main() -> None:
     )
 
     md = render_benchmark_markdown(bench, non_iid, ablations)
-    Path("docs/RESEARCH_BENCHMARKS.md").write_text(md, encoding="utf-8")
-    generate_benchmark_figures(bench, ablations, Path("visualization/figures"))
+    docs_out = Path("docs/RESEARCH_BENCHMARKS.md")
+    docs_out.parent.mkdir(parents=True, exist_ok=True)
+    docs_out.write_text(md, encoding="utf-8")
+    generate_benchmark_figures(bench, ablations, Path("results/figures"))
     print("Generated benchmark JSONs, docs/RESEARCH_BENCHMARKS.md, and benchmark figures.")
 
 

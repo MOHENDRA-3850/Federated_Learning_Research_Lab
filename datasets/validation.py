@@ -57,7 +57,7 @@ def validate_partition_coverage(
 
 def save_sample_grid(
     dataset: Dataset,
-    out_path: str = "visualization/figures/dataset_sample_grid.png",
+    out_path: str = "results/figures/dataset_sample_grid.png",
     num_samples: int = 10,
 ) -> Path:
     """Save a clean grid of generated samples with their assigned labels for visual inspection."""

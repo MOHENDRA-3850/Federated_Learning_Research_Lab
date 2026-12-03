@@ -11,7 +11,7 @@ def run_instrumented_experiment(config_path: str = "configs/prototype_config.jso
 
     cfg["experiment_name"] = "prototype_fedavg_non_iid_instrumented"
     cfg["use_domain_shift"] = True
-    cfg["checkpoint_path"] = "experiments/prototype_instrumented_checkpoint.pt"
+    cfg["checkpoint_path"] = "results/checkpoints/prototype_instrumented_checkpoint.pt"
     cfg["results_path"] = "results/prototype_instrumented_run.json"
     cfg["matrix_path"] = "results/matrices/prototype_instrumented_matrices.npz"
     return run_prototype_simulation(cfg, instrument=True)

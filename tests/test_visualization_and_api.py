@@ -26,23 +26,23 @@ class TestVisualizationAndAPI(unittest.TestCase):
             with open("configs/prototype_config.json", "r", encoding="utf-8") as f:
                 cfg = json.load(f)
             cfg["results_path"] = "results/prototype_instrumented_run.json"
-            cfg["checkpoint_path"] = "experiments/prototype_instrumented_checkpoint.pt"
+            cfg["checkpoint_path"] = "results/checkpoints/prototype_instrumented_checkpoint.pt"
             run_prototype_simulation(cfg, instrument=True)
-        if not Path("visualization/figures/accuracy_curve.png").exists():
+        if not Path("results/figures/accuracy_curve.png").exists():
             generate_static_graphs()
             generate_matrix_heatmaps()
             export_all_csvs()
 
     def test_png_files_exist_and_open(self):
         expected_pngs = [
-            "visualization/figures/accuracy_curve.png",
-            "visualization/figures/train_test_loss_curve.png",
-            "visualization/figures/communication_cost.png",
-            "visualization/figures/round_execution_time.png",
-            "visualization/figures/client_feature_correlation_matrix.png",
-            "visualization/figures/client_cosine_similarity_matrix.png",
-            "visualization/figures/client_linear_cka_matrix.png",
-            "visualization/figures/feature_correlation_heatmap.png",
+            "results/figures/accuracy_curve.png",
+            "results/figures/train_test_loss_curve.png",
+            "results/figures/communication_cost.png",
+            "results/figures/round_execution_time.png",
+            "results/figures/client_feature_correlation_matrix.png",
+            "results/figures/client_cosine_similarity_matrix.png",
+            "results/figures/client_linear_cka_matrix.png",
+            "results/figures/feature_correlation_heatmap.png",
         ]
         for path_str in expected_pngs:
             p = Path(path_str)

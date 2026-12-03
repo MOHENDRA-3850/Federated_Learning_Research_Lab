@@ -5,8 +5,8 @@ __pycache__/
 .venv/
 venv/
 *.pt
-!experiments/prototype_checkpoint.pt
-!experiments/prototype_instrumented_checkpoint.pt
+!results/checkpoints/prototype_checkpoint.pt
+!results/checkpoints/prototype_instrumented_checkpoint.pt
 results/reproduced_proto/
 .vite/
 web/frontend/node_modules/

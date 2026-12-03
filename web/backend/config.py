@@ -12,15 +12,15 @@ DATA_DIR = Path(_DATA_DIR_RAW).resolve() if _DATA_DIR_RAW else None
 
 RESULTS_DIR = (DATA_DIR / "results") if DATA_DIR else (BASE_DIR / "results")
 CSV_DIR = RESULTS_DIR / "csv"
-FIG_DIR = BASE_DIR / "visualization" / "figures"
-EXP_DIR = (DATA_DIR / "experiments") if DATA_DIR else (BASE_DIR / "experiments")
+FIG_DIR = BASE_DIR / "results" / "figures"
+EXP_DIR = (DATA_DIR / "checkpoints") if DATA_DIR else (BASE_DIR / "results" / "checkpoints")
 FRONTEND_DIR = BASE_DIR / "web" / "legacy_frontend" / "website"
 
 _DB_PATH_RAW = os.getenv("FL_LAB_DB_PATH", "").strip()
 DB_PATH = Path(_DB_PATH_RAW).resolve() if _DB_PATH_RAW else (RESULTS_DIR / "experiments.db")
 
 BASELINE_RESULTS_DIR = BASE_DIR / "results"
-BASELINE_EXP_DIR = BASE_DIR / "experiments"
+BASELINE_EXP_DIR = BASE_DIR / "results" / "checkpoints"
 
 DEFAULT_SAMPLES_PER_CLIENT = 200
 MAX_CLIENTS = int(os.getenv("FL_LAB_MAX_CLIENTS", "12"))

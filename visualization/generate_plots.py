@@ -27,7 +27,7 @@ from visualization.theme import (
     style_axes,
 )
 
-FIG_DIR = Path("visualization/figures")
+FIG_DIR = Path("results/figures")
 CSV_DIR = Path("results/csv")
 
 
@@ -320,7 +320,7 @@ def generate_matrix_heatmaps(
     created.append(p3)
 
     # Real Confusion Matrix from saved checkpoint
-    ckpt_path = Path("experiments/prototype_instrumented_checkpoint.pt")
+    ckpt_path = Path("results/checkpoints/prototype_instrumented_checkpoint.pt")
     if ckpt_path.exists():
         device = get_device(prefer_gpu=False)
         ckpt = load_checkpoint(str(ckpt_path), device=device)
