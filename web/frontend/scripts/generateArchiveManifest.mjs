@@ -1,7 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ARCHIVE_DIR = path.resolve('public', 'research-experiments');
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const ARCHIVE_DIR = path.resolve(SCRIPT_DIR, '..', 'public', 'research-experiments');
 const OUT_FILE = path.join(ARCHIVE_DIR, 'archive_manifest.json');
 
 function configKey(c) {

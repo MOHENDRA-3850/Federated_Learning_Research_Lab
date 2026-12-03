@@ -8,6 +8,10 @@ venv/
 !experiments/prototype_checkpoint.pt
 !experiments/prototype_instrumented_checkpoint.pt
 results/reproduced_proto/
+.vite/
+web/frontend/node_modules/
+web/frontend/dist/
+web/frontend/tsconfig.tsbuildinfo
 node_modules/
 dist/
 tsconfig.tsbuildinfo

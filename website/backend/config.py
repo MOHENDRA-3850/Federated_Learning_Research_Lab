@@ -14,7 +14,7 @@ RESULTS_DIR = (DATA_DIR / "results") if DATA_DIR else (BASE_DIR / "results")
 CSV_DIR = RESULTS_DIR / "csv"
 FIG_DIR = BASE_DIR / "visualization" / "figures"
 EXP_DIR = (DATA_DIR / "experiments") if DATA_DIR else (BASE_DIR / "experiments")
-FRONTEND_DIR = BASE_DIR / "website" / "frontend"
+FRONTEND_DIR = BASE_DIR / "web" / "legacy_frontend" / "website"
 
 _DB_PATH_RAW = os.getenv("FL_LAB_DB_PATH", "").strip()
 DB_PATH = Path(_DB_PATH_RAW).resolve() if _DB_PATH_RAW else (RESULTS_DIR / "experiments.db")
