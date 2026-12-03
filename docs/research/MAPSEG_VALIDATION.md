@@ -1,7 +1,7 @@
-# MAPSeg Scientific Validation Report (`implementation/mapseg/mapseg.py`)
+# MAPSeg Scientific Validation Report (`src/implementation/mapseg/mapseg.py`)
 
 **Reference:** *MAPSeg: Unified Unsupervised Domain Adaptation for Heterogeneous Medical Image Segmentation* (CVPR 2024)  
-**Audited Code:** `implementation/mapseg/mapseg.py`  
+**Audited Code:** `src/implementation/mapseg/mapseg.py`  
 **Real 3D Medical Benchmark Status:** **`NOT RUN`** (no local `MMWHS_CT_MRI` / 3D Brain MRI dataset downloaded; CPU-only environment `torch 2.9.1+cpu`). Code status: **`UNIT_TESTED`** on 3D synthetic volumes (`32^3`).
 
 ---

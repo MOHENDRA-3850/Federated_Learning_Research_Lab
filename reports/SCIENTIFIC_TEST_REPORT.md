@@ -25,5 +25,5 @@
 ## 2. Explicit NOT RUN Scope (Never Marked as Passed)
 | Scope | Status | Reason |
 |---|---|---|
-| Real external image benchmarks (`MNIST`, `USPS`, `SVHN`, `CIFAR10`, `CIFAR100`, `Office31`, `Office-Home`) | **NOT RUN** | Dataset downloads gated on explicit user confirmation (`datasets/catalog.py`) and CPU-only compute (`2.9.1+cpu`). |
+| Real external image benchmarks (`MNIST`, `USPS`, `SVHN`, `CIFAR10`, `CIFAR100`, `Office31`, `Office-Home`) | **NOT RUN** | Dataset downloads gated on explicit user confirmation (`src/datasets/catalog.py`) and CPU-only compute (`2.9.1+cpu`). |
 | Real 3D clinical segmentation (`MMWHS_CT_MRI`, 3D Brain MRI) | **NOT RUN** | Requires licensed manual dataset download and GPU compute. |

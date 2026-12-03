@@ -4,7 +4,7 @@
 
 The instrumented non-IID + domain-shift prototype run (`results/prototype_instrumented_run.json`) records **`7.5%` (`0.075`)** held-out test accuracy (`macro_f1 = 0.0140`, `loss = 2.3247`) on a 10-class task — worse than the `10.0%` uniform random baseline.
 
-**This negative result is genuine and retained without modification.** Controlled ablation experiments (`experiments/scripts/investigate_domain_shift.py`, saved in `results/domain_shift_investigation.json` and plotted in `visualization/figures/domain_shift_failure_investigation.png`) isolate the exact mathematical and algorithmic causes.
+**This negative result is genuine and retained without modification.** Controlled ablation experiments (`src/experiments/scripts/investigate_domain_shift.py`, saved in `results/domain_shift_investigation.json` and plotted in `results/figures/domain_shift_failure_investigation.png`) isolate the exact mathematical and algorithmic causes.
 
 ---
 
@@ -31,7 +31,7 @@ All experiments use `SimpleCNN`, `num_clients=4`, `num_classes=10`, `samples_per
 ## 2. Root Causes Identified
 
 ### Cause 1 (Primary): Conflicting Channel Permutations Across Clients (`np.roll`)
-In `implementation/common/data.py` (`SyntheticDomainDataset`), class `c` is encoded by both a spatial patch `(base_r, base_c)` and a **channel index** `channel = c % 3`. Under `apply_domain_shift_tensor(images, domain_id)`:
+In `src/implementation/common/data.py` (`SyntheticDomainDataset`), class `c` is encoded by both a spatial patch `(base_r, base_c)` and a **channel index** `channel = c % 3`. Under `apply_domain_shift_tensor(images, domain_id)`:
 - Client 0 (`domain_id=0`) and Client 3 (`domain_id=3`, `3 % 3 = 0`) keep the original RGB channel order.
 - Client 1 (`domain_id=1`) rolls channels by `+1`.
 - Client 2 (`domain_id=2`) rolls channels by `+2`.

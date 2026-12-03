@@ -2,7 +2,7 @@
 
 **Project Workspace:** `.` (Project Root)  
 **Verification Date:** 2026-11-27  
-**Scope:** Stage-1 workspace inspection, PDF accessibility verification, paper identification (from PDF content), and independent technical analysis of all five papers. *(Note: Phase 0/1 prototype code, tests, visualizations, and dashboard were implemented in subsequent stages; see `README.md` and `documentation/PUBLICATION_ROADMAP.md`.)*
+**Scope:** Stage-1 workspace inspection, PDF accessibility verification, paper identification (from PDF content), and independent technical analysis of all five papers. *(Note: Phase 0/1 prototype code, tests, visualizations, and dashboard were implemented in subsequent stages; see `README.md` and `docs/archive/PUBLICATION_ROADMAP.md`.)*
 
 ---
 
@@ -10,11 +10,11 @@
 
 ### Directory Structure Found
 The root workspace contains the following subdirectories:
-- `analysis/` (empty)
+- `docs/analysis/` (empty)
 - `architechture/` (empty — note spelling in existing folder name)
-- `documentations/` (empty — plural; `documentation/WORKSPACE_VERIFICATION.md` was created as requested)
-- `experiments/` (empty)
-- `implementation/` (empty)
+- `documentations/` (empty — plural; `docs/archive/WORKSPACE_VERIFICATION.md` was created as requested)
+- `src/experiments/` (empty)
+- `src/implementation/` (empty)
 - `papers/` (contains the five paper folders listed below)
 - `results/` (empty)
 

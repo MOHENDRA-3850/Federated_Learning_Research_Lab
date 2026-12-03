@@ -6,12 +6,12 @@
 pip install -r requirements.txt
 
 # Run the backend & frontend locally (single-user local mode)
-uvicorn website.backend.app:app --host 127.0.0.1 --port 8000
+uvicorn web.backend.app:app --host 127.0.0.1 --port 8000
 ```
 Open `http://127.0.0.1:8000` in your browser.
 
 ## 2. Environment Variables for Production / Public Deployment
-Never expose mutating simulation/delete endpoints publicly without setting `FL_LAB_API_TOKEN`:
+Never expose mutating simulation or delete endpoints publicly without setting `FL_LAB_API_TOKEN`:
 
 | Variable | Default | Description |
 |---|---|---|
@@ -23,16 +23,16 @@ Never expose mutating simulation/delete endpoints publicly without setting `FL_L
 ```powershell
 $env:FL_LAB_API_TOKEN = "replace-with-strong-random-secret"
 $env:FL_LAB_CORS_ORIGINS = "https://fl-lab.example.com"
-uvicorn website.backend.app:app --host 127.0.0.1 --port 8000 --workers 1
+uvicorn web.backend.app:app --host 127.0.0.1 --port 8000 --workers 1
 ```
 
 ## 3. Security Controls Implemented
-- **Path Traversal Guard:** `website/backend/config.py` (`safe_resolve`) blocks `..`, `/`, `\`, and resolves strictly inside allowed artifact directories.
-- **No Arbitrary Code Execution:** Only validated Pydantic `SimulationRequest` parameters are accepted (`website/backend/schemas.py`).
-- **Rate Limiting & Auth:** `website/backend/security.py` enforces sliding-window rate limits (`check_rate_limit`) and optional API key checks (`require_control_auth`).
+- **Path Traversal Guard:** `web/backend/config.py` (`safe_resolve`) blocks `..`, `/`, `\`, and resolves strictly inside allowed artifact directories.
+- **No Arbitrary Code Execution:** Only validated Pydantic `SimulationRequest` parameters are accepted (`web/backend/schemas.py`).
+- **Rate Limiting & Auth:** `web/backend/security.py` enforces sliding-window rate limits (`check_rate_limit`) and optional API key checks (`require_control_auth`).
 - **Deletion Protection:** Baseline reference runs cannot be deleted (`403`), and other runs require explicit `{"confirm": true}` (`400` otherwise).
-- **Dataset Download Guard:** `datasets/catalog.py` blocks benchmark downloads unless `confirm_download=True`.
+- **Dataset Download Guard:** `src/datasets/catalog.py` blocks benchmark downloads unless `confirm_download=True`.
 
 ## 4. Backup & Reverse Proxy
-- Back up `results/experiments.db`, `results/*.json`, and `experiments/*.pt` regularly.
+- Back up `results/experiments.db`, `results/*.json`, and `results/checkpoints/*.pt` regularly.
 - Place Nginx or Caddy in front of Uvicorn (`127.0.0.1:8000`) with TLS/HTTPS termination.

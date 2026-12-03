@@ -4,7 +4,7 @@
 1. **Strict Split Hygiene:** Never select hyperparameters or checkpoints on the final held-out test set. Always use `train -> val -> test`.
 2. **Real Domain Shift:** Evaluate both **intra-domain** (client's own domain) and **inter-domain** (cross-client domains) accuracy.
 3. **Honest Baselines:** Compare `SOLO`, `FedAvg`, `FedProx`, `FedBN`, `FCCL`, `FCCL+`, `FedHARM`, and `FedFoA` under identical data splits, client counts, and budgets.
-4. **Negative Results Retained:** Keep `results/prototype_instrumented_run.json` (`7.5%`) and `analysis/DOMAIN_SHIFT_FAILURE_INVESTIGATION.md` intact as scientific evidence.
+4. **Negative Results Retained:** Keep `results/prototype_instrumented_run.json` (`7.5%`) and `docs/analysis/DOMAIN_SHIFT_FAILURE_INVESTIGATION.md` intact as scientific evidence.
 
 ## 2. Planned Benchmark Suites (Pending Dataset Download Confirmation)
 1. **Digits Domain-Shift Benchmark (for FCCL / FCCL+):**
@@ -20,7 +20,7 @@
 
 ## 3. Statistical & Ablation Protocol
 - Minimum **3 random seeds** (`42, 123, 456`) per benchmark configuration.
-- Report `mean ± std` and 95% confidence intervals (`visualization/scientific_plots.py`).
+- Report `mean ± std` and 95% confidence intervals (`src/visualization/scientific_plots.py`).
 - Required ablations:
   - `FCCL+`: `FCCM` only vs `FCCM + FISL` vs `FCCM + FISL + FNTD`.
   - `FedFoA`: `NT-Xent` only vs `NT-Xent + SVD calibration`.

@@ -66,7 +66,7 @@ Inspection of `.` revealed the following naming inconsistencies (no files or fol
 
 1. **Root-level typos / pluralization mismatches:**
    - `architechture/` — misspelled (`architechture` instead of `architecture`).
-   - `documentations/` (pre-existing, empty) vs. `documentation/` (created per Task 4 for `WORKSPACE_VERIFICATION.md`).
+   - `documentations/` (pre-existing, empty) vs. `docs/archive/` (created per Task 4 for `WORKSPACE_VERIFICATION.md`).
 2. **Inconsistent naming convention in `papers/`:**
    - `01_FCCL/`, `02_FCCL+/`, `03_FedHARM/` use two-digit numeric prefixes (`01_`, `02_`, `03_`).
    - `FedFOA/` and `MAPSeg/` lack numeric prefixes (`04_`, `05_`).

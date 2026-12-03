@@ -11,7 +11,7 @@ Formal notation, objectives, constraints, optimization procedures, pseudocode, a
 
 ---
 
-## 2. FedAvg (`simulation/simulator.py`, `simulation/aggregation.py`)
+## 2. FedAvg (`src/simulation/simulator.py`, `src/simulation/aggregation.py`)
 - **Objective:** $\min_w \sum_{k=1}^K \frac{n_k}{N} \mathcal{L}_{CE}(w; D_k)$, where $N = \sum_k n_k$.
 - **Constraint:** Homogeneous architecture ($w_k$ shapes must match; `fedavg_aggregate` raises `ValueError` otherwise).
 - **Communication Protocol:** Each round uploads float parameters + buffers ($|w|$ bytes per client) and broadcasts global $w^{(t+1)}$ to selected clients.
@@ -22,7 +22,7 @@ Formal notation, objectives, constraints, optimization procedures, pseudocode, a
 
 ---
 
-## 3. FCCL (`implementation/fccl/fccl.py`)
+## 3. FCCL (`src/implementation/fccl/fccl.py`)
 - **Objective:**
   - Collaborative step on $X_{pub}$:
     $$M_i = \tilde{Z}_i^\top \tilde{\bar{Z}} \in \mathbb{R}^{C \times C}, \quad \mathcal{L}_{Col} = \sum_{u=1}^C (1 - M_i^{uu})^2 + \lambda_{Col} \sum_{u \neq v} (1 + M_i^{uv})^2$$
@@ -32,7 +32,7 @@ Formal notation, objectives, constraints, optimization procedures, pseudocode, a
 
 ---
 
-## 4. FCCL+ (`implementation/fccl_plus/fccl_plus.py`)
+## 4. FCCL+ (`src/implementation/fccl_plus/fccl_plus.py`)
 - **Objective:**
   - Mean-centered FCCM: $\hat{Z}_i = Z_i - \bar{Z}_{i,\text{batch}}$, $\mathcal{L}_{FCCM} = \sum_u (1 - M_{uu})^2 + \lambda \sum_{u \neq v}(1 + M_{uv})^2$.
   - FISL (diagonal removed, $S_i \in \mathbb{R}^{B \times (B-1)}$): $S_i^{pq} = \frac{\langle h_p, h_q \rangle}{\mu \|h_p\|_2 \|h_q\|_2}$ ($p \neq q$), $\mathcal{L}_{FISL} = \mathrm{KL}(\sigma(\bar{S}) \parallel \sigma(S_i))$.
@@ -41,7 +41,7 @@ Formal notation, objectives, constraints, optimization procedures, pseudocode, a
 
 ---
 
-## 5. FedHARM (`implementation/fedharm/fedharm.py`)
+## 5. FedHARM (`src/implementation/fedharm/fedharm.py`)
 - **Objective:**
   - Block alignment to 4 stages $b \in \{1,2,3,4\}$; Top-$k$ ($k_b \in \{128,256,512,1024\}$) selection over $|\partial p_j^c / \partial F_j^b|$ yielding $d_j \in \mathbb{R}^{1920}$.
   - Shared alignment loss: $\mathcal{L} = \alpha \mathcal{L}_{CE}(\phi_j(x), y) + (1 - \alpha)(1 - \cos(d_j, \bar{d}))$.
@@ -49,7 +49,7 @@ Formal notation, objectives, constraints, optimization procedures, pseudocode, a
 
 ---
 
-## 6. FedFoA (`implementation/fedfoa/fedfoa.py`)
+## 6. FedFoA (`src/implementation/fedfoa/fedfoa.py`)
 - **Objective:**
   - Reduced QR ($m \ge n$): $Z = Q R$, $Q \in \mathbb{R}^{m \times n}$, $R \in \mathbb{R}^{n \times n}$.
   - Lemma 1 SVD calibration: $Q^* = V U^\top$ where $U \Sigma V^\top = \mathrm{SVD}(\hat{R} Z^\top)$, $\mathcal{L}_A = \|Z - Q^* \hat{R}\|_F$.
@@ -58,7 +58,7 @@ Formal notation, objectives, constraints, optimization procedures, pseudocode, a
 
 ---
 
-## 7. MAPSeg (`implementation/mapseg/mapseg.py`)
+## 7. MAPSeg (`src/implementation/mapseg/mapseg.py`)
 - **Objective:**
   - 3D MAE reconstruction on $70\%$ masked volumes ($32^3$ unit-test volumes).
   - Federated UDA target step: $\mathcal{L}_U = \beta (\mathcal{L}_{CE} + \mathcal{L}_{Dice}) + \delta (1 - \cos(\chi_{loc}, \chi_{glo}))$ with EMA teacher $\theta_{t+1} = \alpha \theta_t + (1 - \alpha)\phi_t$.

@@ -6,8 +6,8 @@
 
 ## 2. Gate Checklist Before Paper Submission
 1. **Fix P1 Mathematical/Dispatch Bugs:**
-   - Fix `glc_cosine_loss` denominator in `implementation/mapseg/mapseg.py`.
-   - Fix `extract_grad_topk_descriptor` softmax saliency in `implementation/fedharm/fedharm.py`.
+   - Fix `glc_cosine_loss` denominator in `src/implementation/mapseg/mapseg.py`.
+   - Fix `extract_grad_topk_descriptor` softmax saliency in `src/implementation/fedharm/fedharm.py`.
    - Wire `FCCL`, `FCCL+`, `FedHARM`, `FedFoA` runners into `experiment_service.py` (or restrict API schema until wired).
 2. **Fix P2 Reliability Items:**
    - Persist client optimizers across rounds in `fccl.py`, `fccl_plus.py`, `fedharm.py`, `fedfoa.py`.

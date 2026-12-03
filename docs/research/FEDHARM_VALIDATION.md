@@ -1,7 +1,7 @@
-# FedHARM Scientific Validation Report (`implementation/fedharm/fedharm.py`)
+# FedHARM Scientific Validation Report (`src/implementation/fedharm/fedharm.py`)
 
 **Reference:** *FedHARM: Harmonizing Model Architectural Diversity in Federated Learning* (ECCV 2024)  
-**Audited Code:** `implementation/fedharm/fedharm.py`, `implementation/common/feature_extractor.py`
+**Audited Code:** `src/implementation/fedharm/fedharm.py`, `src/implementation/common/feature_extractor.py`
 
 ---
 

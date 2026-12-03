@@ -26,20 +26,20 @@ $$\omega^{t+1} = \sum_{k=1}^{K} \frac{N_k}{N} \omega_k^{t+1}$$
 
 ## ৩. কোড ও ফাংশন ব্যাখ্যা (Code-to-Paper Mapping)
 
-### ক) `implementation/common/models.py`
+### ক) `src/implementation/common/models.py`
 - **উদ্দেশ্য:** বিভিন্ন আর্কিটেকচারের (Heterogeneous) CNN মডেল তৈরি করা (`SimpleCNN`, `ResNetMini`, `MobileNetMini`)।
 - **`forward_features(x)`:**
   - **Input:** ইমেজ টেনসর `x` যার আকার `(Batch, 3, 32, 32)`।
   - **Output:** `(h, logits)` — এখানে `h` হলো `128`-ডাইমেনশনের ফিচার ভেক্টর এবং `logits` হলো `10`-ক্লাসের প্রেডিকশন স্কোর।
 
-### খ) `implementation/common/data.py`
+### খ) `src/implementation/common/data.py`
 - **`partition_data_iid(...)`:** সব ক্লায়েন্টকে সমানভাবে সব ক্লাসের ডেটা দেয়।
 - **`partition_data_dirichlet(..., alpha=0.5)`:** Non-IID ডেটা তৈরি করে, যেখানে প্রতিটি ক্লায়েন্টের কাছে কিছু ক্লাসের ডেটা বেশি এবং কিছু ক্লাসের ডেটা কম থাকে (বাস্তব জগতের মতো)।
 
-### গ) `simulation/prototype_fedavg.py`
+### গ) `src/simulation/prototype_fedavg.py`
 - **`PrototypeClient.local_train(local_epochs)`:** ক্লায়েন্টের নিজস্ব ডেটায় Cross-Entropy Loss কমিয়ে SGD অপটিমাইজার দিয়ে মডেল আপডেট করে এবং `state_dict`, `train_loss`, ও `bytes_sent` রিটার্ন করে।
 - **`PrototypeServer.aggregate(client_payloads)`:** উপরের FedAvg সূত্র অনুযায়ী সব ক্লায়েন্টের ওয়েট গড় করে গ্লোবাল মডেল আপডেট করে।
-- **`run_prototype_simulation(config)`:** সম্পূর্ণ রাউন্ডগুলো চালিয়ে আসল রেজাল্ট `results/prototype_run.json` এবং মডেল চেকপয়েন্ট `experiments/prototype_checkpoint.pt` ফাইলে সংরক্ষণ করে।
+- **`run_prototype_simulation(config)`:** সম্পূর্ণ রাউন্ডগুলো চালিয়ে আসল রেজাল্ট `results/prototype_run.json` এবং মডেল চেকপয়েন্ট `results/checkpoints/prototype_checkpoint.pt` ফাইলে সংরক্ষণ করে।
 
 ---
 

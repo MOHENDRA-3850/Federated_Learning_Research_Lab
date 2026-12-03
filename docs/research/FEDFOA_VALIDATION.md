@@ -1,7 +1,7 @@
-# FedFoA Scientific Validation Report (`implementation/fedfoa/fedfoa.py`)
+# FedFoA Scientific Validation Report (`src/implementation/fedfoa/fedfoa.py`)
 
 **Reference:** *Feature Correlation-Guided Knowledge Transfer for Federated Self-Supervised Learning* (IEEE TNNLS 2025)  
-**Audited Code:** `implementation/fedfoa/fedfoa.py` (`qr_factorize_features`, `optimal_orthogonal_basis_svd`, `feature_calibration_loss`, `nt_xent_contrastive_loss`, `FedFoAClient`, `FedFoAServer`)
+**Audited Code:** `src/implementation/fedfoa/fedfoa.py` (`qr_factorize_features`, `optimal_orthogonal_basis_svd`, `feature_calibration_loss`, `nt_xent_contrastive_loss`, `FedFoAClient`, `FedFoAServer`)
 
 ---
 
