@@ -4,9 +4,9 @@ import unittest
 import torch
 import torch.nn.functional as F
 
-from implementation.common.model_registry import create_client_profile
-from implementation.fccl.fccl import cross_correlation_matrix, fccl_collaborative_loss
-from implementation.fccl_plus.fccl_plus import (
+from src.implementation.common.model_registry import create_client_profile
+from src.implementation.fccl.fccl import cross_correlation_matrix, fccl_collaborative_loss
+from src.implementation.fccl_plus.fccl_plus import (
     FCCLPlusClient,
     FCCLPlusServer,
     compute_instance_similarity,

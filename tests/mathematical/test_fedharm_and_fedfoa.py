@@ -4,17 +4,17 @@ import unittest
 
 import torch
 
-from datasets.download import load_synthetic_splits
-from datasets.partitioning import build_federated_partitions
-from implementation.common.model_registry import create_client_profile
-from implementation.fedfoa.fedfoa import (
+from src.datasets.download import load_synthetic_splits
+from src.datasets.partitioning import build_federated_partitions
+from src.implementation.common.model_registry import create_client_profile
+from src.implementation.fedfoa.fedfoa import (
     FedFoAClient,
     FedFoAServer,
     feature_calibration_loss,
     optimal_orthogonal_basis_svd,
     qr_factorize_features,
 )
-from implementation.fedharm.fedharm import (
+from src.implementation.fedharm.fedharm import (
     FedHARMClient,
     FedHARMServer,
     extract_grad_topk_descriptor,

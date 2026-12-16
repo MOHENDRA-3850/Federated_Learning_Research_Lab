@@ -8,14 +8,14 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from experiments.reproducibility import (
+from src.experiments.reproducibility import (
     check_environment_compatibility,
     collect_environment_manifest,
     load_resumable_checkpoint,
     reproduce_from_saved_result,
     save_resumable_checkpoint,
 )
-from implementation.common.utils import capture_rng_state, restore_rng_state, set_seed
+from src.implementation.common.utils import capture_rng_state, restore_rng_state, set_seed
 
 
 class TestFullReproducibility(unittest.TestCase):

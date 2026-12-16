@@ -6,17 +6,18 @@ from pathlib import Path
 
 import torch
 
-from implementation.common.feature_extractor import FeatureExtractorWrapper
-from implementation.common.knowledge_transfer import (
+from src.implementation.common.feature_extractor import FeatureExtractorWrapper
+from src.implementation.common.knowledge_transfer import (
     validate_logits_payload,
     validate_qr_payload,
     validate_similarity_payload,
 )
-from implementation.common.model_registry import (
+from src.implementation.common.model_registry import (
     check_homogeneous_compatibility,
     create_client_profile,
+    inspect_model_layers,
 )
-from implementation.common.utils import load_checkpoint, save_checkpoint
+from src.implementation.common.utils import load_checkpoint, save_checkpoint
 
 
 class TestHeterogeneousRegistry(unittest.TestCase):
@@ -70,6 +71,24 @@ class TestHeterogeneousRegistry(unittest.TestCase):
             save_checkpoint({"model_state_dict": profiles[3].model.state_dict()}, str(ckpt))
             loaded = load_checkpoint(str(ckpt), torch.device("cpu"))
             profiles[3].model.load_state_dict(loaded["model_state_dict"])
+
+    def test_inspect_model_layers_profiles_all_architectures(self):
+        expected_dims = {
+            "SimpleCNN": 128,
+            "ResNetMini": 256,
+            "MobileNetMini": 64,
+            "EfficientNetMini": 96,
+        }
+        for name, exp_dim in expected_dims.items():
+            info = inspect_model_layers(name, in_channels=3, num_classes=10, image_size=32)
+            self.assertEqual(info["feature_dim"], exp_dim)
+            self.assertEqual(info["output_shape"], [1, 10])
+            self.assertGreater(info["num_leaf_layers"], 0)
+            self.assertEqual(info["num_leaf_layers"], len(info["layers"]))
+            self.assertEqual(
+                sum(layer["params"] for layer in info["layers"]),
+                info["total_params"],
+            )
 
 
 if __name__ == "__main__":

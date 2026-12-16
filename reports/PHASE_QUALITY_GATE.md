@@ -11,7 +11,7 @@
 
 | # | File Path | Audited Scope | Verification Outcome | Remaining Limitation |
 |---|---|---|---|---|
-| 1 | `docs/publication/MATHEMATICAL_APPENDIX.md` | Problem formulations, notation, objectives, constraints, pseudocode, comm protocols for FedAvg, FCCL, FCCL+, FedHARM, FedFoA, MAPSeg | Verified against `simulation/` and `implementation/` source files | `implementation/proposed/` remains `NOT IMPLEMENTED` |
+| 1 | `docs/publication/MATHEMATICAL_APPENDIX.md` | Problem formulations, notation, objectives, constraints, pseudocode, comm protocols for FedAvg, FCCL, FCCL+, FedHARM, FedFoA, MAPSeg | Verified against `src/simulation/` and `src/implementation/` source files | `src/implementation/proposed/` remains `NOT IMPLEMENTED` |
 | 2 | `docs/publication/RESEARCH_METHODOLOGY_AND_OUTLINE.md` | Research gap, honest non-novelty statement, alternative explanations, experimental protocol, paper outline | Verified zero unsupported novelty or superiority claims | Results & Discussion sections await real-dataset benchmarks |
 | 3 | `docs/PUBLICATION_READINESS.md` | Step-by-step classification (`VERIFIED`, `PARTIALLY VERIFIED`, `NOT VERIFIED`, `NOT APPLICABLE`) | Honestly concludes **NOT YET READY FOR PEER-REVIEWED SUBMISSION** until real multi-seed benchmarks & novel method are completed | External benchmarks (`MNIST`, `USPS`, `SVHN`, `CIFAR10`, `CIFAR100`, `MMWHS`) remain `NOT RUN` |
 

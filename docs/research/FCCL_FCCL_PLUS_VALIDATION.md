@@ -1,8 +1,8 @@
 # FCCL & FCCL+ Scientific Validation Report
 
 **Audited Files:**
-- `implementation/fccl/fccl.py` (CVPR 2022: *Learn from Others and Be Yourself in Heterogeneous Federated Learning*)
-- `implementation/fccl_plus/fccl_plus.py` (IEEE TPAMI 2024: *Generalizable Heterogeneous Federated Cross-Correlation and Instance Similarity Learning*)
+- `src/implementation/fccl/fccl.py` (CVPR 2022: *Learn from Others and Be Yourself in Heterogeneous Federated Learning*)
+- `src/implementation/fccl_plus/fccl_plus.py` (IEEE TPAMI 2024: *Generalizable Heterogeneous Federated Cross-Correlation and Instance Similarity Learning*)
 - `tests/mathematical/test_fccl_and_fccl_plus.py`
 - `tests/mathematical/test_fccl_fccl_plus_audit.py`
 

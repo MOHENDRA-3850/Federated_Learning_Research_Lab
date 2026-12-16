@@ -10,14 +10,14 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from implementation.common.data import (
+from src.implementation.common.data import (
     SyntheticDomainDataset,
     partition_data_dirichlet,
     partition_data_iid,
 )
-from implementation.common.models import build_model
-from implementation.common.utils import count_model_bytes, set_seed
-from simulation.prototype_fedavg import PrototypeServer, run_prototype_simulation
+from src.implementation.common.models import build_model
+from src.implementation.common.utils import count_model_bytes, set_seed
+from src.simulation.prototype_fedavg import PrototypeServer, run_prototype_simulation
 
 
 class TestPrototypeFL(unittest.TestCase):
@@ -86,11 +86,13 @@ class TestPrototypeFL(unittest.TestCase):
             cfg1["local_epochs"] = 1
             cfg1["checkpoint_path"] = str(Path(tmp) / "c1.pt")
             cfg1["results_path"] = str(Path(tmp) / "r1.json")
+            cfg1["matrix_path"] = str(Path(tmp) / "m1.npz")
             res1 = run_prototype_simulation(cfg1, instrument=True)
 
             cfg2 = dict(cfg1)
             cfg2["checkpoint_path"] = str(Path(tmp) / "c2.pt")
             cfg2["results_path"] = str(Path(tmp) / "r2.json")
+            cfg2["matrix_path"] = str(Path(tmp) / "m2.npz")
             res2 = run_prototype_simulation(cfg2, instrument=True)
 
             # Exact reproducibility across runs with same seed

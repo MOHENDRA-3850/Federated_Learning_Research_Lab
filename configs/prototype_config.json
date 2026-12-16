@@ -15,6 +15,6 @@
   "batch_size": 32,
   "lr": 0.01,
   "model_name": "SimpleCNN",
-  "checkpoint_path": "experiments/prototype_checkpoint.pt",
+  "checkpoint_path": "results/checkpoints/prototype_checkpoint.pt",
   "results_path": "results/prototype_run.json"
 }

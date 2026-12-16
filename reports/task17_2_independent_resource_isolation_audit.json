@@ -1,0 +1,91 @@
+{
+  "audit_metadata": {
+    "task": "Task 17.2 - Independent Proxy Memory, Normalization & Data-Isolation Audit",
+    "audit_timestamp": "2026-12-12T17:33:06+05:30",
+    "mode": "read_only_audit",
+    "git_head": "f299796ef5ce376811a589707c332e05c954f357",
+    "final_classification": "READY WITH CONDITIONS",
+    "data_dir_present": false,
+    "archive_manifest_sha256": "707ADD945B63C9D7D68F237531FEC51A63001B17D91CC3A258768928B6C63CBF",
+    "task11_frozen_sha256": {
+      "results/rebaseline_proxy_v2/centralized_synthetic_sanity.json": "E0FB9DC04AFC622CB47FBECAAB9A39507F21321A627E8570873DC1705E453DCF",
+      "results/rebaseline_proxy_v2/confirmatory_benchmark_5seed.json": "B05AB1E53497BB7229F429D210E719959F8A76E014A7B72801044BAB9336C6B1",
+      "results/rebaseline_proxy_v2/confirmatory_benchmark_5seed.md": "76520F288D192AC09BDE5DCEAD202A73679F07907959004D98A817D2C162BEDB"
+    }
+  },
+  "section_classifications": {
+    "1_full_dataset_memory_accounting": {
+      "status": "PARTIALLY VERIFIED",
+      "key_evidence": [
+        "UnlabeledProxyDataset stores a single uint8 raw_images tensor (_images=None) in src/datasets/download.py:L69-76",
+        "ext_proxy_ad remains loaded on Python stack frames in _run_single_domain/_run_cross_domain_transfer/_run_multi_domain_collaboration (runner.py:L1026, L1132, L1264)",
+        "UnlabeledProxyDataset.__init__ creates transient 2x peak via raw_tensors list + torch.stack (download.py:L69-75)",
+        "_build_proxy_round_schedule_real pre-materializes all rounds (and 2*rounds for FCCL+) float32 batches in RAM (runner.py:L315-391)"
+      ],
+      "max_proxy_samples_limits_total_resident_ram": false
+    },
+    "2_memory_estimator_correctness": {
+      "status": "PARTIALLY VERIFIED",
+      "estimator_function": "src/datasets/download.py:estimate_proxy_materialization_bytes:L171-213",
+      "classification_of_estimate": "lower_bound_under_documented_assumptions",
+      "worked_component_estimates_mib": {
+        "MNIST_5000_subset": {"resident": 3.7384, "fccl": 3.8341, "fccl_plus": 3.9298},
+        "USPS_729_subset": {"resident": 0.1780, "fccl": 0.2092, "fccl_plus": 0.2405},
+        "SVHN_5000_capped": {"resident": 14.6484, "fccl": 15.0234, "fccl_plus": 15.3984},
+        "CIFAR10_5000_capped": {"resident": 14.6484, "fccl": 15.0234, "fccl_plus": 15.3984},
+        "CIFAR10_50000_uncapped": {"resident": 146.4844, "fccl": 146.8594, "fccl_plus": 147.2344}
+      },
+      "excluded_components": [
+        "Full upstream raw adapters (ext_proxy_ad, train_ad, test_ad)",
+        "Transient 1x clone list during torch.stack",
+        "Additional (rounds - 1) or (2*rounds - 1) pre-stacked schedule batches",
+        "FedHARM preloaded shared float32 batches",
+        "Model/optimizer parameters and framework allocator overhead"
+      ]
+    },
+    "3_normalization_mathematics": {
+      "status": "VERIFIED",
+      "function": "src/experiments/real_2d/runner.py:_resolve_proxy_transform_config:L177-245",
+      "numeric_tensor_verification": "Passed exact atol=1e-6 check for native_proxy_normalization, unit_interval_normalization, explicit_shared_normalization",
+      "no_double_normalization": true,
+      "pixel_scaling_before_normalization": true,
+      "no_domain0_inheritance_for_external_proxy": true,
+      "nuances": [
+        "3ch->1ch native std uses arithmetic mean (rho=1 correlation upper bound approximation)",
+        "Multi-domain internal ConcatDataset proxy (external_proxy_dataset=None) shares domain-0 normalization config across the pooled proxy"
+      ]
+    },
+    "4_image_level_leakage_isolation": {
+      "status": "VERIFIED",
+      "hashing_timing": "Pre-transform raw uint8 bytes (_extract_image_sha256, validation.py:L44-69)",
+      "cross_domain_target_test_checked": true,
+      "multi_domain_external_proxy_all_domains_checked": true,
+      "minor_findings": [
+        "When external_proxy_dataset=None in multi-domain collaboration, SHA-256 disjointness is checked per domain rather than across domain pairs (px_0 vs te_1)",
+        "Exact binary SHA-256 cannot detect resized/re-encoded near-duplicate images"
+      ]
+    },
+    "5_deterministic_sampling": {
+      "status": "VERIFIED",
+      "function": "src/datasets/download.py:select_deterministic_proxy_indices:L120-168",
+      "global_rng_untouched": true,
+      "label_free": true,
+      "no_silent_head_truncation": true
+    },
+    "6_test_quality_audit": {
+      "status": "PARTIALLY VERIFIED",
+      "test_file": "tests/unit/test_proxy_normalization_and_memory.py",
+      "verifies_runtime_behavior": true,
+      "missing_edge_cases": [
+        "Assertions inside unit tests check normalization metadata rather than output float tensor pixel values in proxy_batches",
+        "No unit test injects a Domain 1/2 train/test image collision against external proxy in multi-domain collaboration",
+        "No unit test exercises single-domain 1ch MNIST + RGB CIFAR-10 channel_adapted_from_native or multi-domain FedHARM cap division"
+      ]
+    }
+  },
+  "conditions_before_real_pilot": [
+    "Stage and verify canonical datasets under data/ (currently absent)",
+    "Keep max_proxy_samples capped (<=5000) and budget full adapter RAM separately from UnlabeledProxyDataset est.",
+    "Use unit_interval_normalization for mixed 1ch/3ch proxy setups or internal multi-domain proxy pooling"
+  ]
+}

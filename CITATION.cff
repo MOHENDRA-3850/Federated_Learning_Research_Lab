@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use FL_Research_Lab in your research, please cite this software and the underlying algorithm papers."
 title: "FL_Research_Lab: Heterogeneous Federated Learning Research Platform"
 type: software
-version: "0.4.0"
-date-released: "2026-11-28"
+version: "0.6.0"
+date-released: "2026-12-16"
 license: MIT
 repository-code: "https://github.com/MOHENDRA-3850/Federated_Learning_Research_Lab"
 authors:
@@ -15,40 +15,110 @@ references:
     authors:
       - family-names: McMahan
         given-names: H. Brendan
+      - family-names: Moore
+        given-names: Eider
+      - family-names: Ramage
+        given-names: Daniel
+      - family-names: Hampson
+        given-names: Seth
+      - family-names: Agüera y Arcas
+        given-names: Blaise
     year: 2017
-    collection-title: "AISTATS"
+    collection-title: "Proceedings of the 20th International Conference on Artificial Intelligence and Statistics (AISTATS)"
+    url: "https://arxiv.org/abs/1602.05629"
   - type: conference-paper
     title: "Learn from Others and Be Yourself in Heterogeneous Federated Learning"
     authors:
       - family-names: Huang
         given-names: Wenke
+      - family-names: Ye
+        given-names: Mang
+      - family-names: Du
+        given-names: Bo
     year: 2022
-    collection-title: "CVPR"
+    collection-title: "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)"
+    doi: "10.1109/CVPR52688.2022.00990"
   - type: article
     title: "Generalizable Heterogeneous Federated Cross-Correlation and Instance Similarity Learning"
     authors:
       - family-names: Huang
         given-names: Wenke
+      - family-names: Ye
+        given-names: Mang
+      - family-names: Shi
+        given-names: Zekun
+      - family-names: Wan
+        given-names: Guancheng
+      - family-names: Du
+        given-names: Bo
     year: 2024
     journal: "IEEE Transactions on Pattern Analysis and Machine Intelligence"
+    volume: 46
+    issue: 2
+    start: 712
+    end: 728
+    doi: "10.1109/TPAMI.2023.3327373"
   - type: conference-paper
     title: "FedHARM: Harmonizing Model Architectural Diversity in Federated Learning"
     authors:
       - family-names: Kastellos
-        given-names: Georgios
+        given-names: Anestis
+      - family-names: Psaltis
+        given-names: Athanasios
+      - family-names: Patrikakis
+        given-names: Charalampos Z.
+      - family-names: Daras
+        given-names: Petros
     year: 2024
-    collection-title: "ECCV"
+    collection-title: "European Conference on Computer Vision (ECCV)"
+    doi: "10.1007/978-3-031-73036-8_3"
   - type: article
     title: "Feature Correlation-Guided Knowledge Transfer for Federated Self-Supervised Learning"
     authors:
       - family-names: Liu
-        given-names: Z.
+        given-names: Yi
+      - family-names: Guo
+        given-names: Song
+      - family-names: Zhang
+        given-names: Jie
+      - family-names: Zhan
+        given-names: Yufeng
+      - family-names: Zhou
+        given-names: Qihua
+      - family-names: Wang
+        given-names: Yingchun
     year: 2025
     journal: "IEEE Transactions on Neural Networks and Learning Systems"
+    doi: "10.1109/TNNLS.2025.3541642"
   - type: conference-paper
-    title: "Unified Unsupervised Domain Adaptation for Heterogeneous Medical Image Segmentation"
+    title: "MAPSeg: Unified Unsupervised Domain Adaptation for Heterogeneous Medical Image Segmentation"
     authors:
       - family-names: Zhang
-        given-names: X.
+        given-names: Xuzhe
+      - family-names: Wu
+        given-names: Yuhao
+      - family-names: Angelini
+        given-names: Elsa
+      - family-names: Li
+        given-names: Ang
+      - family-names: Guo
+        given-names: Jia
+      - family-names: Rasmussen
+        given-names: Jerod M.
+      - family-names: O'Connor
+        given-names: Thomas G.
+      - family-names: Wadhwa
+        given-names: Pathik D.
+      - family-names: Jackowski
+        given-names: Andrea Parolin
+      - family-names: Li
+        given-names: Hai
+      - family-names: Posner
+        given-names: Jonathan
+      - family-names: Laine
+        given-names: Andrew F.
+      - family-names: Wang
+        given-names: Yun
     year: 2024
-    collection-title: "CVPR"
+    collection-title: "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)"
+    doi: "10.1109/CVPR52733.2024.00559"

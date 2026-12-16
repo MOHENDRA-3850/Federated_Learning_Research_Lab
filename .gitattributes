@@ -1,0 +1,38 @@
+# Normalize line endings across Windows / Linux contributors while preserving binary artifacts
+* text=auto eol=lf
+
+*.py text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.mjs text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.toml text eol=lf
+*.cff text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.txt text eol=lf
+*.sh text eol=lf
+*.svg text eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.pt binary
+*.pth binary
+*.npz binary
+*.npy binary
+*.gz binary
+*.zip binary
+*.bz2 binary
+*.mat binary

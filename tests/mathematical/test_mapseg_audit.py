@@ -4,7 +4,7 @@ import inspect
 import unittest
 import torch
 
-from implementation.mapseg.mapseg import (
+from src.implementation.mapseg.mapseg import (
     FedMAPSegClient,
     FedMAPSegServer,
     MAPSegModel,

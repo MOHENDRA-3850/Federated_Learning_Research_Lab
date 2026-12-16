@@ -4,16 +4,16 @@ import unittest
 
 import torch
 
-from datasets.download import load_synthetic_splits
-from datasets.partitioning import build_federated_partitions
-from implementation.common.model_registry import create_client_profile
-from implementation.fccl.fccl import (
+from src.datasets.download import load_synthetic_splits
+from src.datasets.partitioning import build_federated_partitions
+from src.implementation.common.model_registry import create_client_profile
+from src.implementation.fccl.fccl import (
     FCCLClient,
     FCCLServer,
     cross_correlation_matrix,
     fccl_collaborative_loss,
 )
-from implementation.fccl_plus.fccl_plus import (
+from src.implementation.fccl_plus.fccl_plus import (
     FCCLPlusClient,
     FCCLPlusServer,
     compute_instance_similarity,

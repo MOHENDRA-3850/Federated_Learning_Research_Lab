@@ -1,0 +1,528 @@
+{
+  "hardware": {
+    "execution_device": "cpu",
+    "cuda_available": false,
+    "cpu_ram_total_bytes": 16483880960,
+    "cpu_ram_available_bytes": 2838732800,
+    "cpu_ram_total_gb": 15.3518,
+    "cpu_ram_available_gb": 2.6438,
+    "full_mnist_raw_adapter_bytes": 54880000,
+    "full_mnist_raw_adapter_mb": 52.3376
+  },
+  "by_method": {
+    "FedAvg": {
+      "preflight_estimate": {
+        "lazy_round_scheduling_active": false,
+        "preloaded_full_round_cache_bytes": 0,
+        "proxy_resource_audit": {
+          "eligible_pool_size": 0,
+          "selected_proxy_samples": 0,
+          "max_proxy_samples": 5000,
+          "selection_applied": false,
+          "selection_method": "none",
+          "proxy_selection_seed": 42,
+          "estimated_proxy_bytes": 0,
+          "estimated_proxy_mb": 0.0,
+          "max_proxy_memory_mb": 128.0,
+          "allocated_proxy_bytes": 0
+        },
+        "client_model_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 151498,
+            "param_bytes": 606776
+          },
+          {
+            "client_id": 1,
+            "model_name": "SimpleCNN",
+            "num_params": 151498,
+            "param_bytes": 606776
+          },
+          {
+            "client_id": 2,
+            "model_name": "SimpleCNN",
+            "num_params": 151498,
+            "param_bytes": 606776
+          },
+          {
+            "client_id": 3,
+            "model_name": "SimpleCNN",
+            "num_params": 151498,
+            "param_bytes": 606776
+          }
+        ],
+        "total_model_parameters": 605992,
+        "total_model_param_bytes": 2427104,
+        "optimizer_state_multiplier": 1,
+        "estimated_model_and_optimizer_bytes": 4854208,
+        "budget_check_passed": true
+      },
+      "runtime_measured": {
+        "method": "FedAvg",
+        "execution_device": "cpu",
+        "proxy_storage_modes": [],
+        "adapter_resident_bytes": 0,
+        "selected_proxy_storage_bytes": 0,
+        "referenced_source_slice_bytes": 0,
+        "index_array_bytes": 0,
+        "retained_schedule_tensor_bytes": 0,
+        "lazy_schedule_retained_batches": 0,
+        "current_round_batch_peak_bytes": 0,
+        "fccl_plus_dual_view_bytes": 0,
+        "fedharm_shared_cache_bytes": 0,
+        "transform_intermediate_bytes": 0,
+        "dataloader_and_worker_bytes": 0,
+        "model_parameters_bytes": 2427104,
+        "optimizer_state_estimated_bytes": 2427104,
+        "total_model_and_optimizer_bytes": 4854208,
+        "cpu_ram_bytes_estimate": 4854208,
+        "gpu_vram_bytes_estimate": 0,
+        "estimation_classification": {
+          "measured": [
+            "adapter_resident_bytes",
+            "selected_proxy_storage_bytes",
+            "referenced_source_slice_bytes",
+            "index_array_bytes",
+            "retained_schedule_tensor_bytes",
+            "current_round_batch_peak_bytes",
+            "dataloader_and_worker_bytes",
+            "model_parameters_bytes"
+          ],
+          "estimated": [
+            "fccl_plus_dual_view_bytes",
+            "fedharm_shared_cache_bytes",
+            "transform_intermediate_bytes",
+            "optimizer_state_estimated_bytes",
+            "cpu_ram_bytes_estimate",
+            "gpu_vram_bytes_estimate"
+          ]
+        }
+      },
+      "process_memory": {
+        "rss_before_mb": 350.4297,
+        "rss_after_mb": 402.4961,
+        "rss_net_delta_mb": 52.0664,
+        "tracemalloc_current_mb": 0.5896,
+        "tracemalloc_python_heap_peak_mb": 90.0224,
+        "gpu_peak_memory_mb": null,
+        "wall_clock_sec": 422.1175
+      },
+      "timing": {
+        "train_time_sec": 282.775336,
+        "ssl_train_time_sec": 0.0,
+        "probe_train_time_sec": 0.0,
+        "comm_agg_time_sec": 0.061825,
+        "eval_time_sec": 101.461892,
+        "total_time_sec": 384.299053
+      },
+      "communication": {
+        "algo_upload_bytes": 7281312,
+        "algo_download_bytes": 7281312,
+        "algo_total_bytes": 14562624,
+        "proxy_provisioning_bytes": 0,
+        "shared_subset_provisioning_bytes": 0,
+        "modeled_control_metadata_bytes": 0,
+        "upload_transmissions": 12,
+        "download_transmissions": 12,
+        "metadata_transmissions": 0,
+        "total_transmissions": 24
+      }
+    },
+    "FCCL": {
+      "preflight_estimate": {
+        "lazy_round_scheduling_active": true,
+        "preloaded_full_round_cache_bytes": 0,
+        "proxy_resource_audit": {
+          "eligible_pool_size": 6000,
+          "selected_proxy_samples": 5000,
+          "max_proxy_samples": 5000,
+          "selection_applied": true,
+          "selection_method": "deterministic_seeded_permutation",
+          "proxy_selection_seed": 42,
+          "storage_mode": "index_backed_uint8_view",
+          "estimated_proxy_bytes": 4020352,
+          "estimated_proxy_mb": 3.834106,
+          "max_proxy_memory_mb": 128.0,
+          "allocated_proxy_bytes": 40000,
+          "referenced_source_slice_bytes": 3920000,
+          "full_adapter_dataset_bytes": 47040000,
+          "index_array_bytes": 80000,
+          "schedule_tensor_bytes": 0,
+          "current_round_batch_bytes": 100352,
+          "fccl_plus_dual_view_bytes": 0,
+          "fedharm_shared_tensors_bytes": 0,
+          "transform_intermediate_bytes": 200704,
+          "dataloader_and_worker_bytes": 0,
+          "working_batch_bytes": 100352,
+          "memory_scope": "proxy_component_cpu_ram_estimate_not_total_process_ram"
+        },
+        "client_model_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 151498,
+            "param_bytes": 606811
+          },
+          {
+            "client_id": 1,
+            "model_name": "ResNetMini",
+            "num_params": 308538,
+            "param_bytes": 1240046
+          },
+          {
+            "client_id": 2,
+            "model_name": "MobileNetMini",
+            "num_params": 13898,
+            "param_bytes": 58511
+          },
+          {
+            "client_id": 3,
+            "model_name": "EfficientNetMini",
+            "num_params": 52546,
+            "param_bytes": 217999
+          }
+        ],
+        "total_model_parameters": 526480,
+        "total_model_param_bytes": 2123367,
+        "optimizer_state_multiplier": 2,
+        "estimated_model_and_optimizer_bytes": 6370101,
+        "budget_check_passed": true
+      },
+      "runtime_measured": {
+        "method": "FCCL",
+        "execution_device": "cpu",
+        "proxy_storage_modes": [],
+        "adapter_resident_bytes": 47040000,
+        "selected_proxy_storage_bytes": 0,
+        "referenced_source_slice_bytes": 3920000,
+        "index_array_bytes": 80000,
+        "retained_schedule_tensor_bytes": 0,
+        "lazy_schedule_retained_batches": 0,
+        "current_round_batch_peak_bytes": 100352,
+        "fccl_plus_dual_view_bytes": 0,
+        "fedharm_shared_cache_bytes": 0,
+        "transform_intermediate_bytes": 200704,
+        "dataloader_and_worker_bytes": 0,
+        "model_parameters_bytes": 4191504,
+        "optimizer_state_estimated_bytes": 8383008,
+        "total_model_and_optimizer_bytes": 12574512,
+        "cpu_ram_bytes_estimate": 59915568,
+        "gpu_vram_bytes_estimate": 0,
+        "estimation_classification": {
+          "measured": [
+            "adapter_resident_bytes",
+            "selected_proxy_storage_bytes",
+            "referenced_source_slice_bytes",
+            "index_array_bytes",
+            "retained_schedule_tensor_bytes",
+            "current_round_batch_peak_bytes",
+            "dataloader_and_worker_bytes",
+            "model_parameters_bytes"
+          ],
+          "estimated": [
+            "fccl_plus_dual_view_bytes",
+            "fedharm_shared_cache_bytes",
+            "transform_intermediate_bytes",
+            "optimizer_state_estimated_bytes",
+            "cpu_ram_bytes_estimate",
+            "gpu_vram_bytes_estimate"
+          ]
+        }
+      },
+      "process_memory": {
+        "rss_before_mb": 351.1875,
+        "rss_after_mb": 271.2305,
+        "rss_net_delta_mb": -79.957,
+        "tracemalloc_current_mb": 52.937,
+        "tracemalloc_python_heap_peak_mb": 90.0224,
+        "gpu_peak_memory_mb": null,
+        "wall_clock_sec": 1391.327
+      },
+      "timing": {
+        "train_time_sec": 1066.723277,
+        "ssl_train_time_sec": 0.0,
+        "probe_train_time_sec": 0.0,
+        "comm_agg_time_sec": 0.001118,
+        "eval_time_sec": 289.083954,
+        "total_time_sec": 1355.808349
+      },
+      "communication": {
+        "algo_upload_bytes": 15360,
+        "algo_download_bytes": 15360,
+        "algo_total_bytes": 30720,
+        "proxy_provisioning_bytes": 1204224,
+        "shared_subset_provisioning_bytes": 0,
+        "modeled_control_metadata_bytes": 0,
+        "upload_transmissions": 12,
+        "download_transmissions": 12,
+        "metadata_transmissions": 0,
+        "total_transmissions": 24
+      }
+    },
+    "FCCL+": {
+      "preflight_estimate": {
+        "lazy_round_scheduling_active": true,
+        "preloaded_full_round_cache_bytes": 0,
+        "proxy_resource_audit": {
+          "eligible_pool_size": 6000,
+          "selected_proxy_samples": 5000,
+          "max_proxy_samples": 5000,
+          "selection_applied": true,
+          "selection_method": "deterministic_seeded_permutation",
+          "proxy_selection_seed": 42,
+          "storage_mode": "index_backed_uint8_view",
+          "estimated_proxy_bytes": 4120704,
+          "estimated_proxy_mb": 3.92981,
+          "max_proxy_memory_mb": 128.0,
+          "allocated_proxy_bytes": 40000,
+          "referenced_source_slice_bytes": 3920000,
+          "full_adapter_dataset_bytes": 47040000,
+          "index_array_bytes": 80000,
+          "schedule_tensor_bytes": 0,
+          "current_round_batch_bytes": 100352,
+          "fccl_plus_dual_view_bytes": 200704,
+          "fedharm_shared_tensors_bytes": 0,
+          "transform_intermediate_bytes": 200704,
+          "dataloader_and_worker_bytes": 0,
+          "working_batch_bytes": 200704,
+          "memory_scope": "proxy_component_cpu_ram_estimate_not_total_process_ram"
+        },
+        "client_model_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 151498,
+            "param_bytes": 606811
+          },
+          {
+            "client_id": 1,
+            "model_name": "ResNetMini",
+            "num_params": 308538,
+            "param_bytes": 1240046
+          },
+          {
+            "client_id": 2,
+            "model_name": "MobileNetMini",
+            "num_params": 13898,
+            "param_bytes": 58511
+          },
+          {
+            "client_id": 3,
+            "model_name": "EfficientNetMini",
+            "num_params": 52546,
+            "param_bytes": 217999
+          }
+        ],
+        "total_model_parameters": 526480,
+        "total_model_param_bytes": 2123367,
+        "optimizer_state_multiplier": 2,
+        "estimated_model_and_optimizer_bytes": 6370101,
+        "budget_check_passed": true
+      },
+      "runtime_measured": {
+        "method": "FCCL+",
+        "execution_device": "cpu",
+        "proxy_storage_modes": [],
+        "adapter_resident_bytes": 47040000,
+        "selected_proxy_storage_bytes": 0,
+        "referenced_source_slice_bytes": 3920000,
+        "index_array_bytes": 80000,
+        "retained_schedule_tensor_bytes": 0,
+        "lazy_schedule_retained_batches": 0,
+        "current_round_batch_peak_bytes": 200704,
+        "fccl_plus_dual_view_bytes": 200704,
+        "fedharm_shared_cache_bytes": 0,
+        "transform_intermediate_bytes": 200704,
+        "dataloader_and_worker_bytes": 0,
+        "model_parameters_bytes": 4191504,
+        "optimizer_state_estimated_bytes": 8383008,
+        "total_model_and_optimizer_bytes": 12574512,
+        "cpu_ram_bytes_estimate": 60015920,
+        "gpu_vram_bytes_estimate": 0,
+        "estimation_classification": {
+          "measured": [
+            "adapter_resident_bytes",
+            "selected_proxy_storage_bytes",
+            "referenced_source_slice_bytes",
+            "index_array_bytes",
+            "retained_schedule_tensor_bytes",
+            "current_round_batch_peak_bytes",
+            "dataloader_and_worker_bytes",
+            "model_parameters_bytes"
+          ],
+          "estimated": [
+            "fccl_plus_dual_view_bytes",
+            "fedharm_shared_cache_bytes",
+            "transform_intermediate_bytes",
+            "optimizer_state_estimated_bytes",
+            "cpu_ram_bytes_estimate",
+            "gpu_vram_bytes_estimate"
+          ]
+        }
+      },
+      "process_memory": {
+        "rss_before_mb": 351.1211,
+        "rss_after_mb": 324.293,
+        "rss_net_delta_mb": -26.8281,
+        "tracemalloc_current_mb": 52.5373,
+        "tracemalloc_python_heap_peak_mb": 90.0224,
+        "gpu_peak_memory_mb": null,
+        "wall_clock_sec": 992.9754
+      },
+      "timing": {
+        "train_time_sec": 680.994535,
+        "ssl_train_time_sec": 0.0,
+        "probe_train_time_sec": 0.0,
+        "comm_agg_time_sec": 0.001277,
+        "eval_time_sec": 278.699915,
+        "total_time_sec": 959.695726
+      },
+      "communication": {
+        "algo_upload_bytes": 62976,
+        "algo_download_bytes": 62976,
+        "algo_total_bytes": 125952,
+        "proxy_provisioning_bytes": 1204224,
+        "shared_subset_provisioning_bytes": 0,
+        "modeled_control_metadata_bytes": 0,
+        "upload_transmissions": 12,
+        "download_transmissions": 12,
+        "metadata_transmissions": 0,
+        "total_transmissions": 24
+      }
+    },
+    "FedHARM": {
+      "preflight_estimate": {
+        "lazy_round_scheduling_active": true,
+        "preloaded_full_round_cache_bytes": 0,
+        "proxy_resource_audit": {
+          "eligible_pool_size": 6000,
+          "selected_proxy_samples": 5000,
+          "max_proxy_samples": 5000,
+          "selection_applied": true,
+          "selection_method": "deterministic_seeded_permutation",
+          "proxy_selection_seed": 42,
+          "storage_mode": "index_backed_transformed_subset",
+          "estimated_proxy_bytes": 42420352,
+          "estimated_proxy_mb": 40.4552,
+          "max_proxy_memory_mb": 128.0,
+          "allocated_proxy_bytes": 80000,
+          "referenced_source_slice_bytes": 3920000,
+          "full_adapter_dataset_bytes": 47040000,
+          "index_array_bytes": 80000,
+          "schedule_tensor_bytes": 0,
+          "current_round_batch_bytes": 100352,
+          "fccl_plus_dual_view_bytes": 0,
+          "fedharm_shared_tensors_bytes": 38500352,
+          "transform_intermediate_bytes": 200704,
+          "dataloader_and_worker_bytes": 0,
+          "working_batch_bytes": 100352,
+          "memory_scope": "proxy_component_cpu_ram_estimate_not_total_process_ram"
+        },
+        "client_model_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 151498,
+            "param_bytes": 606811
+          },
+          {
+            "client_id": 1,
+            "model_name": "ResNetMini",
+            "num_params": 308538,
+            "param_bytes": 1240046
+          },
+          {
+            "client_id": 2,
+            "model_name": "MobileNetMini",
+            "num_params": 13898,
+            "param_bytes": 58511
+          },
+          {
+            "client_id": 3,
+            "model_name": "EfficientNetMini",
+            "num_params": 52546,
+            "param_bytes": 217999
+          }
+        ],
+        "total_model_parameters": 526480,
+        "total_model_param_bytes": 2123367,
+        "optimizer_state_multiplier": 2,
+        "estimated_model_and_optimizer_bytes": 6370101,
+        "budget_check_passed": true
+      },
+      "runtime_measured": {
+        "method": "FedHARM",
+        "execution_device": "cpu",
+        "proxy_storage_modes": [
+          "index_backed_transformed_subset"
+        ],
+        "adapter_resident_bytes": 47040000,
+        "selected_proxy_storage_bytes": 0,
+        "referenced_source_slice_bytes": 3920000,
+        "index_array_bytes": 80000,
+        "retained_schedule_tensor_bytes": 0,
+        "lazy_schedule_retained_batches": 0,
+        "current_round_batch_peak_bytes": 100608,
+        "fccl_plus_dual_view_bytes": 0,
+        "fedharm_shared_cache_bytes": 38500352,
+        "transform_intermediate_bytes": 200704,
+        "dataloader_and_worker_bytes": 0,
+        "model_parameters_bytes": 4191504,
+        "optimizer_state_estimated_bytes": 16766016,
+        "total_model_and_optimizer_bytes": 20957520,
+        "cpu_ram_bytes_estimate": 106698576,
+        "gpu_vram_bytes_estimate": 0,
+        "estimation_classification": {
+          "measured": [
+            "adapter_resident_bytes",
+            "selected_proxy_storage_bytes",
+            "referenced_source_slice_bytes",
+            "index_array_bytes",
+            "retained_schedule_tensor_bytes",
+            "current_round_batch_peak_bytes",
+            "dataloader_and_worker_bytes",
+            "model_parameters_bytes"
+          ],
+          "estimated": [
+            "fccl_plus_dual_view_bytes",
+            "fedharm_shared_cache_bytes",
+            "transform_intermediate_bytes",
+            "optimizer_state_estimated_bytes",
+            "cpu_ram_bytes_estimate",
+            "gpu_vram_bytes_estimate"
+          ]
+        }
+      },
+      "process_memory": {
+        "rss_before_mb": 351.2734,
+        "rss_after_mb": 240.9961,
+        "rss_net_delta_mb": -110.2773,
+        "tracemalloc_current_mb": 52.1813,
+        "tracemalloc_python_heap_peak_mb": 90.0224,
+        "gpu_peak_memory_mb": null,
+        "wall_clock_sec": 1538.2858
+      },
+      "timing": {
+        "train_time_sec": 1223.244223,
+        "ssl_train_time_sec": 0.0,
+        "probe_train_time_sec": 0.0,
+        "comm_agg_time_sec": 0.366145,
+        "eval_time_sec": 279.981237,
+        "total_time_sec": 1503.591604
+      },
+      "communication": {
+        "algo_upload_bytes": 460800000,
+        "algo_download_bytes": 460800000,
+        "algo_total_bytes": 921600000,
+        "proxy_provisioning_bytes": 0,
+        "shared_subset_provisioning_bytes": 62880000,
+        "modeled_control_metadata_bytes": 0,
+        "upload_transmissions": 1884,
+        "download_transmissions": 1884,
+        "metadata_transmissions": 0,
+        "total_transmissions": 3768
+      }
+    }
+  }
+}

@@ -1,47 +1,73 @@
 """Step 2 & Step 6 tests: metric contamination prevention, non-finite losses, and invalid aggregation weights."""
 
+import tempfile
 import unittest
+from pathlib import Path
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
 
-from implementation.common.models import build_model
-from simulation.aggregation import fedavg_aggregate
-from simulation.client import FedAvgClient
-from simulation.evaluation import evaluate_classifier
-from simulation.simulator import run_simulation
+from src.implementation.common.models import build_model
+from src.simulation.aggregation import fedavg_aggregate
+from src.simulation.client import FedAvgClient
+from src.simulation.evaluation import evaluate_classifier
+from src.simulation.simulator import run_simulation
 
 
 class TestEvaluationIntegrity(unittest.TestCase):
     def test_no_val_to_test_metric_contamination_during_training(self):
-        cfg = {
-            "experiment_name": "integrity_check",
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg = {
+                "experiment_name": "integrity_check",
+                "seed": 42,
+                "prefer_gpu": False,
+                "num_clients": 2,
+                "num_classes": 10,
+                "input_channels": 3,
+                "image_size": 32,
+                "samples_per_client": 30,
+                "test_samples": 30,
+                "rounds": 2,
+                "local_epochs": 1,
+                "batch_size": 16,
+                "lr": 0.01,
+                "optimizer": "Adam",
+                "partition": "iid",
+                "model_name": "SimpleCNN",
+                "matrix_path": str(Path(tmp) / "integrity_matrices.npz"),
+            }
+            res = run_simulation(cfg, instrument=True)
+            for row in res["history"]:
+                self.assertIsNotNone(row["val_accuracy"])
+                self.assertIsNotNone(row["val_loss"])
+                self.assertIsNone(row["test_accuracy"])
+                self.assertIsNone(row["test_loss"])
+            for crow in res["client_history"]:
+                self.assertIsNotNone(crow["local_val_accuracy"])
+                self.assertIsNone(crow["local_test_accuracy"])
+            self.assertIsNotNone(res["final_test_metrics"]["accuracy"])
+
+    def test_heterogeneous_config_rejected_safely_by_fedavg_simulator(self):
+        base_cfg = {
+            "experiment_name": "hetero_reject_check",
             "seed": 42,
             "prefer_gpu": False,
             "num_clients": 2,
             "num_classes": 10,
             "input_channels": 3,
             "image_size": 32,
-            "samples_per_client": 30,
-            "test_samples": 30,
-            "rounds": 2,
+            "samples_per_client": 20,
+            "test_samples": 20,
+            "rounds": 1,
             "local_epochs": 1,
-            "batch_size": 16,
+            "batch_size": 10,
             "lr": 0.01,
-            "optimizer": "Adam",
             "partition": "iid",
-            "model_name": "SimpleCNN",
         }
-        res = run_simulation(cfg, instrument=True)
-        for row in res["history"]:
-            self.assertIsNotNone(row["val_accuracy"])
-            self.assertIsNotNone(row["val_loss"])
-            self.assertIsNone(row["test_accuracy"])
-            self.assertIsNone(row["test_loss"])
-        for crow in res["client_history"]:
-            self.assertIsNotNone(crow["local_val_accuracy"])
-            self.assertIsNone(crow["local_test_accuracy"])
-        self.assertIsNotNone(res["final_test_metrics"]["accuracy"])
+        with self.assertRaises(ValueError):
+            run_simulation({**base_cfg, "model_name": "HeterogeneousMix"}, instrument=False)
+        with self.assertRaises(ValueError):
+            run_simulation({**base_cfg, "model_name": "SimpleCNN", "client_models": ["SimpleCNN", "ResNetMini"]}, instrument=False)
 
     def test_invalid_aggregation_weights_and_nan_params_rejected(self):
         m = nn.Linear(4, 2)

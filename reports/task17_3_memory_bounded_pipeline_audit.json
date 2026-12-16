@@ -1,0 +1,70 @@
+{
+  "audit_metadata": {
+    "task": "Task 17.3 - Memory-Bounded Proxy Pipeline & Complete Leakage Isolation",
+    "git_head": "f299796ef5ce376811a589707c332e05c954f357",
+    "final_classification": "READY WITH CONDITIONS",
+    "data_dir_present": false,
+    "archive_manifest_sha256": "707ADD945B63C9D7D68F237531FEC51A63001B17D91CC3A258768928B6C63CBF",
+    "task11_frozen_sha256": {
+      "results/rebaseline_proxy_v2/centralized_synthetic_sanity.json": "E0FB9DC04AFC622CB47FBECAAB9A39507F21321A627E8570873DC1705E453DCF",
+      "results/rebaseline_proxy_v2/confirmatory_benchmark_5seed.json": "B05AB1E53497BB7229F429D210E719959F8A76E014A7B72801044BAB9336C6B1",
+      "results/rebaseline_proxy_v2/confirmatory_benchmark_5seed.md": "76520F288D192AC09BDE5DCEAD202A73679F07907959004D98A817D2C162BEDB"
+    }
+  },
+  "fix_classifications": {
+    "zero_copy_index_backed_proxy": {
+      "status": "FIXED AND VERIFIED",
+      "module": "src/datasets/download.py",
+      "symbol": "UnlabeledProxyDataset",
+      "storage_mode": "index_backed_uint8_view",
+      "synthetic_fallback_preserved": "materialized_float32_buffer"
+    },
+    "zero_copy_sha256_hashing": {
+      "status": "FIXED AND VERIFIED",
+      "module": "src/datasets/validation.py",
+      "symbol": "_extract_image_sha256"
+    },
+    "lazy_proxy_round_schedule": {
+      "status": "FIXED AND VERIFIED",
+      "module": "src/experiments/real_2d/runner.py",
+      "symbol": "LazyProxyRoundSchedule",
+      "retained_round_tensors": 0
+    },
+    "lazy_fedharm_shared_loader": {
+      "status": "FIXED AND VERIFIED",
+      "module": "src/experiments/real_2d/runner.py",
+      "symbol": "_prepare_fedharm_shared_plan"
+    },
+    "full_10_component_resource_accounting": {
+      "status": "FIXED AND VERIFIED",
+      "symbols": [
+        "src/datasets/download.py:estimate_proxy_materialization_bytes",
+        "src/experiments/real_2d/runner.py:_build_resource_accounting"
+      ],
+      "cpu_vs_gpu_separated": true,
+      "measured_vs_estimated_classified": true
+    },
+    "multi_domain_complete_cross_isolation": {
+      "status": "FIXED AND VERIFIED",
+      "module": "src/experiments/real_2d/runner.py",
+      "symbol": "_validate_multi_domain_cross_isolation",
+      "enforced_when_dedup_disabled": true,
+      "perceptual_duplicate_guarantee": false
+    }
+  },
+  "worked_cpu_ram_estimates_mib": {
+    "MNIST_5000_1ch": {"FCCL": 3.834106, "FCCL+": 3.92981, "FedHARM": 40.4552},
+    "USPS_729_1ch": {"FCCL": 0.273682, "FCCL+": 0.369385, "FedHARM": 5.613037},
+    "SVHN_5000_3ch": {"FCCL": 15.023438, "FCCL+": 15.398438, "FedHARM": 51.644531},
+    "CIFAR10_5000_3ch": {"FCCL": 15.023438, "FCCL+": 15.398438, "FedHARM": 51.644531},
+    "CIFAR10_50000_uncapped": {"FCCL": 146.859375, "FCCL+": 147.234375, "FedHARM": 513.070312}
+  },
+  "verification": {
+    "full_unittest_command": "python -m unittest discover -s tests -v",
+    "tests_passed": 132,
+    "tests_failed": 0,
+    "tests_errored": 0,
+    "tests_skipped": 0,
+    "duration_sec": 381.193
+  }
+}
