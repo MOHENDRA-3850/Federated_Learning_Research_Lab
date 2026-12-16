@@ -1,10 +1,18 @@
 # Experiments Guide (`FL_Research_Lab`)
 
-## 1. Datasets (`src/datasets/catalog.py`)
+## 1. Datasets (`src/datasets/`)
 - **Active Synthetic Datasets:**
   - `SyntheticDomainDataset` (`3x32x32`, 10 classes, Gaussian noise `1.0`, signal `0.65`, spatial jitter `+-2px`, `5%` label noise, optional domain shift).
   - `SyntheticVolumetricSegDataset` (`1x32x32x32`, 3 classes) for 3D MAPSeg unit tests.
-- **Cataloged Benchmark Datasets (Download Gated on Confirmation):** `MNIST`, `FashionMNIST`, `USPS`, `SVHN`, `CIFAR10`, `CIFAR100`, `Office31`, `OfficeHome`, `MMWHS_CT_MRI` — currently `NOT RUN`.
+- **Disjoint Split Protocols (`src/datasets/download.py` & `validation.py`):**
+  - Homogeneous `FedAvg`: 3-way split (`train_sub`, `val_sub`, `test_ds`).
+  - Heterogeneous Benchmarks & Ablations: 4-way split (`train_sub`, `proxy_sub`, `val_sub`, `test_ds`):
+    - *Unlabeled public proxy (`UnlabeledProxyDataset`):* `FCCL`, `FCCL+`.
+    - *Labeled shared subset:* `FedHARM` (ECCV 2024 Sec. 3.1 & Alg. 1 shared-label requirement, strictly disjoint from `val_sub` and `test_ds`).
+    - *Public-data-free:* `FedFoA` (FedSSL + `train_sub` linear probe), `MAPSeg` (unlabeled 3D target adaptation).
+- **Active Real 2D Pilots (Single-Seed Exploratory `seed=42`):**
+  - Official `MNIST` (`60,000` train / `10,000` test, staged offline with `confirm_download=True`) executed cleanly across `FedAvg`, `FCCL`, `FCCL+`, and `FedHARM` under strict `train / proxy / val / test` SHA-256 deduplication (`results/real_data_pilot_mnist_v1/`). **`FedFoA` on MNIST remains `NOT RUN`**.
+- **Cataloged & Fixture-Tested Benchmark Datasets (`NOT RUN` on Full Real Benchmarks):** `FashionMNIST`, `USPS`, `SVHN`, `CIFAR10`, `CIFAR100`, `Office31`, `OfficeHome`, `MMWHS_CT_MRI` (download gated on `confirm_download=True`). Offline real-2D adapters, 4-way deduplicated split policies, cross-domain alignment, and seeded augmentations for `MNIST`, `USPS`, `SVHN`, and `CIFAR10` are documented in [`docs/DATASETS_AND_PROTOCOLS.md`](DATASETS_AND_PROTOCOLS.md).
 
 ## 2. Partition Strategies (`src/datasets/partitioning.py`)
 - `iid`: Uniform random split across clients.

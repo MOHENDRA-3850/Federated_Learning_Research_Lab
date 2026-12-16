@@ -22,6 +22,19 @@ dist/
 tsconfig.tsbuildinfo
 .env
 .env.*
-!.env.example
 .DS_Store
 Thumbs.db
+
+# Downloaded external datasets (staged locally with confirm_download=True; exclude binary raw downloads)
+data/MNIST/
+data/USPS/
+data/SVHN/
+data/cifar-10-batches-py/
+data/**/*.gz
+data/**/t10k-*
+data/**/train-*
+results/experiments.db*
+
+# Copyrighted publisher / third-party research PDFs (retained locally; indexed via research/paper_references.md)
+papers/**/*.pdf
+*.tsbuildinfo

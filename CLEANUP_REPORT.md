@@ -78,3 +78,12 @@ All 9 checkpoints under `results/checkpoints/` (`prototype_checkpoint.pt`, `prot
 1. **Docker Daemon Offline Locally:** `deploy/Dockerfile` and `.dockerignore` paths were verified by inspection for root-context builds, while a live `docker build` requires starting Docker Desktop first.
 2. **Static Web Asset Mirrors (`web/frontend/public/research-{experiments,figures}/`):** The 11 JSON files and 16 PNG figures in `web/frontend/public/` duplicate files in `results/` so Vite/Netlify static hosting works without backend runtime access. Nothing was deleted.
 3. **Unmodified Research Scope:** No algorithm logic, model layers, hyperparameters, numeric seeds, or `papers/` PDFs were changed. External dataset benchmarks (`MNIST`, `CIFAR-10/100`, `Office31`, `Office-Home`, `MMWHS_CT_MRI`) remain `NOT RUN`, and `src/implementation/proposed/` remains `NOT IMPLEMENTED`.
+
+---
+
+## 6. Post-Audit Backend Retirement Finalization (`[0.5.0]`, 2026-12-11)
+
+- **Architecture:** Transitioned cleanly to a **Pure Python FL Research Engine + 100% Static React/Vite Showcase (`web/frontend/`)**.
+- **Retired:** Removed `web/backend/`, `web/legacy_frontend/`, `render.yaml`, `deploy/Dockerfile`, `.dockerignore`, `.env.example`, `tests/integration/test_api_and_db_lifecycle.py`, `tests/test_visualization_and_api.py`, `results/experiments.db`, and 7 backed-up local `exp_*.pt` checkpoints (preserving all matching `results/*.json` records and both `prototype*.pt` baseline checkpoints).
+- **Extracted & Added:** Added `inspect_model_layers()` to `src/implementation/common/model_registry.py`, heterogeneous fail-safe guard in `src/simulation/simulator.py`, offline `src/experiments/publish_archives.py`, and pure `tests/test_visualization.py`.
+- **Verified:** `65/65` pure scientific unit/math/leakage/reproducibility/visualization tests pass cleanly with zero mutation to tracked `results/`, and `npm --prefix web/frontend run build` compiles with zero backend dependency.

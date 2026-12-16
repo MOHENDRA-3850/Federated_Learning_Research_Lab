@@ -1,0 +1,144 @@
+{
+  "audit_metadata": {
+    "task": "Task 17 - Research-Grade Real Dataset Readiness & Scientific Validation Audit",
+    "audit_timestamp": "2026-12-12T12:46:18+05:30",
+    "repository": "MOHENDRA-3850/Federated_Learning_Research_Lab",
+    "branch": "cleanup/repo-structure",
+    "git_head": "f299796ef5ce376811a589707c332e05c954f357",
+    "overall_classification": "READY WITH CONDITIONS",
+    "offline_only": true,
+    "datasets_downloaded": false,
+    "data_dir_present": false,
+    "real_benchmark_executed": false,
+    "archives_published": false,
+    "commit_or_deploy_performed": false
+  },
+  "working_tree_status": {
+    "diff_stat_summary": "67 files changed, 2523 insertions(+), 6664 deletions(-)",
+    "archive_manifest_sha256": "707ADD945B63C9D7D68F237531FEC51A63001B17D91CC3A258768928B6C63CBF",
+    "archive_manifest_modified_vs_head": false,
+    "task11_frozen_sha256": {
+      "results/rebaseline_proxy_v2/centralized_synthetic_sanity.json": "E0FB9DC04AFC622CB47FBECAAB9A39507F21321A627E8570873DC1705E453DCF",
+      "results/rebaseline_proxy_v2/confirmatory_benchmark_5seed.json": "B05AB1E53497BB7229F429D210E719959F8A76E014A7B72801044BAB9336C6B1",
+      "results/rebaseline_proxy_v2/confirmatory_benchmark_5seed.md": "76520F288D192AC09BDE5DCEAD202A73679F07907959004D98A817D2C162BEDB"
+    }
+  },
+  "dataset_readiness": {
+    "MNIST": {
+      "fixture_parser_status": "VERIFIED",
+      "real_archive_status": "NOT VERIFIED",
+      "shape": [1, 28, 28],
+      "num_classes": 10,
+      "commercial_use": "UNCLEAR / UNVERIFIED",
+      "spdx_license": null
+    },
+    "USPS": {
+      "fixture_parser_status": "VERIFIED",
+      "real_archive_status": "NOT VERIFIED",
+      "shape": [1, 16, 16],
+      "num_classes": 10,
+      "commercial_use": "NOT CLEARED / UNVERIFIED",
+      "spdx_license": null,
+      "notes": "Assumes dense 1..256 libsvm feature ordering"
+    },
+    "SVHN": {
+      "fixture_parser_status": "VERIFIED",
+      "real_archive_status": "NOT VERIFIED",
+      "shape": [3, 32, 32],
+      "num_classes": 10,
+      "commercial_use": "PROHIBITED without permission (Non-Commercial Research Only)",
+      "spdx_license": null
+    },
+    "CIFAR10": {
+      "fixture_parser_status": "VERIFIED",
+      "real_archive_status": "NOT VERIFIED",
+      "shape": [3, 32, 32],
+      "num_classes": 10,
+      "commercial_use": "UNCLEAR / UNVERIFIED",
+      "spdx_license": null
+    }
+  },
+  "algorithm_fidelity": {
+    "FedAvg": {
+      "status": "VERIFIED",
+      "optimizer_gradient_audit": "VERIFIED",
+      "supervision_group": "homogeneous_supervised_no_proxy"
+    },
+    "FCCL": {
+      "status": "PARTIALLY VERIFIED",
+      "optimizer_gradient_audit": "VERIFIED",
+      "supervision_group": "heterogeneous_unlabeled_public_proxy",
+      "deviations": ["Mini-CNN backbones vs ResNet/MobileNet/EfficientNet/GoogLeNet", "Cyclic mini-batch proxy schedule"]
+    },
+    "FCCL+": {
+      "status": "PARTIALLY VERIFIED",
+      "optimizer_gradient_audit": "VERIFIED",
+      "supervision_group": "heterogeneous_unlabeled_public_proxy",
+      "deviations": ["Asymmetric weak->strong public views vs TPAMI Alg. 1", "Digits horizontal flips disabled", "Mini-CNN backbones"]
+    },
+    "FedHARM": {
+      "status": "PARTIALLY VERIFIED",
+      "optimizer_gradient_audit": "VERIFIED",
+      "supervision_group": "heterogeneous_labeled_shared_subset_reduced_variant",
+      "deviations": ["Constant Adam lr=0.001 vs One-Cycle LR", "Reduced shared subset and epochs", "Mini-CNN backbones"]
+    },
+    "FedFoA": {
+      "status": "PARTIALLY VERIFIED",
+      "optimizer_gradient_audit": "VERIFIED",
+      "supervision_group": "heterogeneous_public_data_free_ssl",
+      "deviations": ["NT-Xent + _augment flip vs BYOL", "Single post-SSL linear probe"]
+    }
+  },
+  "data_leakage_findings": {
+    "four_way_sha256_isolation": "VERIFIED",
+    "unlabeled_proxy_label_stripping": "VERIFIED",
+    "target_test_isolation_single_and_cross_domain": "VERIFIED",
+    "val_test_eval_transform_only": "VERIFIED",
+    "normalization_stat_leakage": "NONE (static stats only)",
+    "minor_nuance": "Multi-domain external CIFAR-10 proxy currently inherits domain-0 normalization stats unless explicit_01_range is set"
+  },
+  "mathematical_verification_status": {
+    "a_intra_and_a_inter": "VERIFIED",
+    "student_t_confidence_intervals": "VERIFIED (n=1 -> None)",
+    "qr_svd_procrustes_fedfoa": "VERIFIED",
+    "optimizer_and_gradient_flow_all_5_methods": "VERIFIED"
+  },
+  "test_results": {
+    "test_optimizer_gradient_audit": {"tests": 5, "status": "OK", "duration_sec": 7.080},
+    "test_real_dataset_adapters": {"tests": 7, "status": "OK", "duration_sec": 1.206},
+    "test_real_2d_runner": {"tests": 13, "status": "OK", "duration_sec": 36.544},
+    "full_python_suite": {"tests": 120, "status": "OK", "duration_sec": 251.311}
+  },
+  "resource_estimates": {
+    "raw_uint8_mib": {
+      "MNIST": 52.34,
+      "USPS": 2.27,
+      "SVHN": 290.89,
+      "CIFAR10": 175.78
+    },
+    "unlabeled_proxy_50k_cifar10_mib": 732.42,
+    "measured_model_memory_mb": {
+      "SimpleCNN_3ch": 0.5809,
+      "ResNetMini_3ch": 3.1944,
+      "MobileNetMini_3ch": 0.0378,
+      "EfficientNetMini_3ch": 0.1903
+    },
+    "cpu_bottlenecks": [
+      "torch.set_num_threads(1) during set_seed()",
+      "FedHARM per-batch retain_graph=True autograd across large shared subsets"
+    ]
+  },
+  "publication_readiness": {
+    "unit_test_validated": true,
+    "synthetic_fixture_validated": true,
+    "real_dataset_validated": false,
+    "paper_scale_reproduced": false,
+    "independently_reproduced": false
+  },
+  "blockers": [
+    "Real datasets (MNIST, USPS, SVHN, CIFAR-10) not staged under data/ (Test-Path data == False); canonical binary archive parsing not yet verified on upstream files",
+    "UnlabeledProxyDataset lacks an explicit max_proxy_samples cap (50k CIFAR-10 proxy consumes ~732 MiB RAM)",
+    "Multi-domain external proxy inherits domain-0 normalization stats instead of proxy-native or explicit [0,1] normalization",
+    "Single-seed real-dataset baseline sanity check and CPU wall-clock timing remain unexecuted"
+  ]
+}

@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.6.0] - 2026-12-16
+### Added
+- **Option A Research Lab Harmonization & Governance:**
+  - Created root `LIMITATIONS.md` and `.gitattributes`, dedicated `research/` knowledge base (`paper_references.md` with verified DOIs and full author metadata, `research_questions.md`, `research_gaps.md`, `literature_review/heterogeneous_fl_survey.md`, `research_notes/mnist_pilot_and_supervision_asymmetry.md`).
+  - Untracked copyrighted publisher PDFs (`papers/**/*.pdf`) from Git via `.gitignore` and `git rm --cached` while preserving all local PDF files intact.
+- **Tasks 15–17.3 Real-2D Dataset Infrastructure:**
+  - Implemented offline-first adapters for `MNIST`, `USPS`, `SVHN`, and `CIFAR-10` (`src/datasets/adapters.py`), SHA-256 content deduplication (`validation.py`), seeded weak/strong/evaluation augmentations (`augmentations.py`), cross-domain alignment (`cross_domain.py`), explicit external proxy normalization policies, and memory-bounded index-backed proxy scheduling (`src/experiments/real_2d/`).
+- **Tasks 18–29 Controlled Real-Data MNIST Pilots (`seed=42`) & Forensic Audits:**
+  - Staged verified official `MNIST` (`60,000` train / `10,000` test) and completed exploratory `seed=42` pilots for `FedAvg` (`0.9736`), `FCCL` (`0.8127`), `FCCL+` (`0.8393`), and `FedHARM` (`0.9724`); `FedFoA` MNIST remains `NOT RUN`.
+- **Tasks 31–33 Source-Verified Visual Documentation System:**
+  - Generated 25 standardized `300 DPI PNG` + `SVG` figures and 4 multi-page PDF atlases under `results/visual_documentation/`, deployed `/research-atlas/*.png` to `web/frontend/public/`, and removed the unverified `prototype_instrumented_matrices.npz` Linear CKA explorer from `MathSection.tsx`.
+
+### Fixed
+- **Task 6–14 Scientific Correctness Overhaul:**
+  - Enforced 4-way split isolation (`train / proxy / val / test`) across benchmarks/ablations, froze clean 5-seed synthetic baseline (`results/rebaseline_proxy_v2/` + `CentralizedSanityBaseline`), corrected Student-$t$ 95% confidence intervals (`n=0/1/2/3/5`), deterministic FedFoA linear probing and QR payload validation, masked-voxel-only 3D MAE loss (`MAPSeg`), and persistent `ManagedOptimizer` states.
+- **Task 26 FedHARM Autograd Saliency Repair:**
+  - Fixed `FeatureExtractorWrapper.extract_blocks_and_logits` and `extract_grad_topk_descriptor` so `SimpleCNN` and `MobileNetMini` maintain unbroken autograd graphs for ECCV 2024 Eq. (1) softmax gradient saliency (no silent `abs(F)` fallback).
+- **Dependencies & Metadata (`0.6.0`):**
+  - Removed invalid `torch==2.15.0+cpu` / `torchvision==0.29.1+cpu` Linux pins in `requirements.txt`, synchronized versions across `pyproject.toml` and `CITATION.cff`, and updated test ledgers to verified `135/135` tests across 30 modules.
+
+## [0.5.0] - 2026-12-11
+### Changed
+- **Architecture Finalization (Pure Python Research Engine + Static Showcase):**
+  - Retired `web/backend/`, `web/legacy_frontend/`, `render.yaml`, `deploy/Dockerfile`, `.dockerignore`, `.env.example`, and `results/experiments.db` (exported verified offline JSON/SQL/raw backups beforehand).
+  - Removed FastAPI, Uvicorn, and Pydantic from `requirements.txt` and removed the unused `/api` proxy from `web/frontend/vite.config.ts`.
+  - Extracted layer-by-layer forward-hook profiling (`inspect_model_layers`) from `registry_service.py` into `src/implementation/common/model_registry.py` with independent unit tests.
+  - Hardened `src/simulation/simulator.py` to fail fast (`ValueError`) on heterogeneous client configs instead of silently evaluating an untrained global model.
+  - Added offline archive publisher (`src/experiments/publish_archives.py`) with SHA-256 verification, duplicate detection, conflict protection, and dry-run default.
+  - Isolated `matrix_path` in simulation/reproducibility/prototype/metrics tests so running `unittest` never mutates committed `results/matrices/prototype_instrumented_matrices.npz`.
+  - Replaced legacy API test files with pure `tests/test_visualization.py` (PNG/CSV checks, Markdown report generation, and isolated figure export); verified `65/65` tests passing and `npm --prefix web/frontend run build` cleanly.
+
 ## [0.4.1] - 2026-12-03
 ### Changed
 - **Repository Refactor (`cleanup/repo-structure`):**
