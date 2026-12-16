@@ -11,6 +11,7 @@ from torch.utils.data import DataLoader, Dataset
 
 from src.implementation.common.knowledge_transfer import validate_logits_payload
 from src.implementation.common.model_registry import ClientModelProfile
+from src.implementation.common.utils import ManagedOptimizer
 
 
 def cross_correlation_matrix(z_i: torch.Tensor, z_bar: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
@@ -73,11 +74,44 @@ class FCCLClient:
         self.device = device
         self.pretrained_teacher: nn.Module | None = None
         self.prev_teacher: nn.Module | None = None
+        self._pretrain_opt_mgr = ManagedOptimizer(lambda params: torch.optim.Adam(params, lr=self.lr))
+        self._collab_opt_mgr = ManagedOptimizer(lambda params: torch.optim.Adam(params, lr=self.lr))
+        self._local_opt_mgr = ManagedOptimizer(lambda params: torch.optim.Adam(params, lr=self.lr))
+
+    @property
+    def pretrain_optimizer(self) -> torch.optim.Optimizer:
+        """Active Adam optimizer for supervised intra-domain teacher pretraining."""
+        return self._pretrain_opt_mgr.get(self.model)
+
+    @property
+    def collab_optimizer(self) -> torch.optim.Optimizer:
+        """Persistent Adam optimizer for public cross-correlation collaboration steps."""
+        return self._collab_opt_mgr.get(self.model)
+
+    @property
+    def local_optimizer(self) -> torch.optim.Optimizer:
+        """Persistent Adam optimizer for private continual learning steps."""
+        return self._local_opt_mgr.get(self.model)
+
+    def reset_optimizers(self) -> None:
+        """Clear accumulated Adam moments across all FCCL training stages."""
+        self._pretrain_opt_mgr.reset()
+        self._collab_opt_mgr.reset()
+        self._local_opt_mgr.reset()
+
+    def replace_model(self, model_or_profile: ClientModelProfile | nn.Module) -> None:
+        """Swap local model/profile and reset optimizers so no stale parameter references remain."""
+        if isinstance(model_or_profile, ClientModelProfile):
+            self.profile = model_or_profile
+            self.model = model_or_profile.model.to(self.device)
+        else:
+            self.model = model_or_profile.to(self.device)
+        self.reset_optimizers()
 
     def pretrain_intra_teacher(self, epochs: int = 2) -> float:
         """Pretrain initial local model theta_i* on private data (Sec. 3.2 & 4)."""
         self.model.train()
-        opt = torch.optim.Adam(self.model.parameters(), lr=self.lr)
+        opt = self.pretrain_optimizer
         last_loss = 0.0
         for _ in range(epochs):
             for x, y in self.train_loader:
@@ -104,7 +138,7 @@ class FCCLClient:
     def collaborative_step(self, x_pub: torch.Tensor, z_bar: torch.Tensor) -> Dict[str, float]:
         """Optimize L_Col on unlabeled public data (Alg. 1, lines 8-12)."""
         self.model.train()
-        opt = torch.optim.Adam(self.model.parameters(), lr=self.lr)
+        opt = self.collab_optimizer
         opt.zero_grad()
         z_i = self.model(x_pub.to(self.device))
         m_i = cross_correlation_matrix(z_i, z_bar.to(self.device).detach())
@@ -118,7 +152,7 @@ class FCCLClient:
         if self.pretrained_teacher is None or self.prev_teacher is None:
             raise RuntimeError("Call pretrain_intra_teacher() before local_continual_step().")
         self.model.train()
-        opt = torch.optim.Adam(self.model.parameters(), lr=self.lr)
+        opt = self.local_optimizer
         total_loss = 0.0
         batches = 0
         for _ in range(epochs):

@@ -86,11 +86,13 @@ class TestPrototypeFL(unittest.TestCase):
             cfg1["local_epochs"] = 1
             cfg1["checkpoint_path"] = str(Path(tmp) / "c1.pt")
             cfg1["results_path"] = str(Path(tmp) / "r1.json")
+            cfg1["matrix_path"] = str(Path(tmp) / "m1.npz")
             res1 = run_prototype_simulation(cfg1, instrument=True)
 
             cfg2 = dict(cfg1)
             cfg2["checkpoint_path"] = str(Path(tmp) / "c2.pt")
             cfg2["results_path"] = str(Path(tmp) / "r2.json")
+            cfg2["matrix_path"] = str(Path(tmp) / "m2.npz")
             res2 = run_prototype_simulation(cfg2, instrument=True)
 
             # Exact reproducibility across runs with same seed

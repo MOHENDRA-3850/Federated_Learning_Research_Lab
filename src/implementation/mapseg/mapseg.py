@@ -9,6 +9,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import Dataset
 
+from src.implementation.common.utils import ManagedOptimizer
 from src.simulation.aggregation import fedavg_aggregate
 
 
@@ -171,6 +172,48 @@ def glc_cosine_loss(chi_loc: torch.Tensor, chi_glo: torch.Tensor, eps: float = 1
     return torch.mean(1.0 - cos)
 
 
+def masked_mae_loss(
+    prediction: torch.Tensor, target: torch.Tensor, voxel_mask: torch.Tensor
+) -> torch.Tensor:
+    """Masked 3D MAE reconstruction MSE computed exclusively over masked voxels (Sec. 3.2).
+
+    Mask polarity convention (matching ``apply_3d_patch_mask``):
+        - ``1`` = masked-out voxel (included in MSE reconstruction loss)
+        - ``0`` = visible voxel (excluded from loss and gradient)
+
+    Args:
+        prediction: Reconstructed volume tensor of shape ``(B, C, D, H, W)``.
+        target: Ground-truth volume tensor of shape ``(B, C, D, H, W)``.
+        voxel_mask: Binary mask tensor of shape ``(B, 1, D, H, W)`` or ``(B, C, D, H, W)``.
+    """
+    if prediction.ndim != 5 or target.ndim != 5 or voxel_mask.ndim != 5:
+        raise ValueError(
+            f"masked_mae_loss requires 5D (B, C, D, H, W) tensors; got "
+            f"prediction={tuple(prediction.shape)}, target={tuple(target.shape)}, mask={tuple(voxel_mask.shape)}."
+        )
+    if prediction.shape != target.shape:
+        raise ValueError(
+            f"Prediction shape {tuple(prediction.shape)} != target shape {tuple(target.shape)}."
+        )
+    b, c, d, h, w = prediction.shape
+    if voxel_mask.shape[0] != b or voxel_mask.shape[2:] != (d, h, w) or voxel_mask.shape[1] not in (1, c):
+        raise ValueError(
+            f"Invalid voxel_mask shape {tuple(voxel_mask.shape)} for prediction shape {tuple(prediction.shape)}; "
+            f"expected ({b}, 1|{c}, {d}, {h}, {w})."
+        )
+    if not torch.isfinite(voxel_mask).all():
+        raise ValueError("voxel_mask contains non-finite values.")
+    if not torch.all((voxel_mask == 0) | (voxel_mask == 1)):
+        raise ValueError("voxel_mask must be strictly binary with values in {0, 1} (1 = masked, 0 = visible).")
+
+    expanded_mask = voxel_mask.expand_as(prediction) if voxel_mask.shape[1] == 1 and c != 1 else voxel_mask
+    mask_bool = expanded_mask == 1
+    if int(mask_bool.sum().item()) == 0:
+        raise ValueError("masked_mae_loss requires at least one masked voxel (mask == 1), got an empty mask.")
+
+    return F.mse_loss(prediction[mask_bool], target[mask_bool], reduction="mean")
+
+
 def dice_score_3d(logits: torch.Tensor, targets: torch.Tensor, num_classes: int, eps: float = 1e-6) -> float:
     """Compute mean foreground+background 3D Dice score."""
     preds = logits.argmax(dim=1)
@@ -290,11 +333,27 @@ class FedMAPSegClient:
         self.teacher = copy.deepcopy(model).to(device).eval()
         self.lr = lr
         self.device = device
+        self._optimizer_mgr = ManagedOptimizer(lambda params: torch.optim.Adam(params, lr=self.lr))
+
+    @property
+    def optimizer(self) -> torch.optim.Optimizer:
+        """Active Adam optimizer bound to current student parameters."""
+        return self._optimizer_mgr.get(self.student)
+
+    def reset_optimizer(self) -> None:
+        """Clear local student Adam state (called automatically when global weights overwrite local weights)."""
+        self._optimizer_mgr.reset()
+
+    def replace_student_model(self, model: MAPSegModel) -> None:
+        """Replace student model safely and rebuild optimizer without stale parameter references."""
+        self.student = model.to(self.device)
+        self._optimizer_mgr.reset()
 
     def load_global_teacher(self, state_dict: Dict[str, torch.Tensor]) -> None:
-        """Synchronize both student and EMA teacher weights from global state."""
+        """Synchronize both student and EMA teacher weights from global state and clear stale Adam moments."""
         self.teacher.load_state_dict(copy.deepcopy(state_dict))
         self.student.load_state_dict(copy.deepcopy(state_dict))
+        self.reset_optimizer()
 
     def target_adapt_step(self, x_target: torch.Tensor, beta: float = 0.5, delta: float = 0.025) -> Dict[str, object]:
         """Run one unsupervised target adaptation step via MPL + GLC and update EMA teacher."""
@@ -305,7 +364,7 @@ class FedMAPSegClient:
             pseudo = self.teacher(x_target).argmax(dim=1)
         x_masked, _ = apply_3d_patch_mask(x_target, patch_size=8, mask_ratio=0.70)
 
-        opt = torch.optim.Adam(self.student.parameters(), lr=self.lr)
+        opt = self.optimizer
         opt.zero_grad()
         logits_m, chi_loc, chi_glo = self.student.forward_glc(x_masked, x_target)
         l_u = beta * hybrid_ce_dice_loss(logits_m, pseudo) + delta * glc_cosine_loss(chi_loc, chi_glo)
@@ -318,15 +377,29 @@ class FedMAPSegClient:
 class FedMAPSegServer:
     """Federated UDA server: source-domain supervision + aggregating client EMA teachers (Sec. 3.5)."""
 
-    def __init__(self, model: MAPSegModel, device: torch.device = torch.device("cpu")):
+    def __init__(self, model: MAPSegModel, device: torch.device = torch.device("cpu"), lr: float = 1e-3):
         self.model = model.to(device)
+        self.lr = lr
         self.device = device
+        self._optimizer_mgr = ManagedOptimizer(lambda params: torch.optim.Adam(params, lr=self.lr))
 
-    def source_train_step(self, x_source: torch.Tensor, y_source: torch.Tensor, lr: float = 1e-3) -> float:
+    @property
+    def optimizer(self) -> torch.optim.Optimizer:
+        """Active server Adam optimizer bound to current global model parameters."""
+        return self._optimizer_mgr.get(self.model)
+
+    def reset_optimizer(self) -> None:
+        """Clear server Adam state (called automatically when aggregated client teachers overwrite model)."""
+        self._optimizer_mgr.reset()
+
+    def source_train_step(self, x_source: torch.Tensor, y_source: torch.Tensor, lr: float | None = None) -> float:
         """Supervised source-domain training on the server (never accesses client target data)."""
+        if lr is not None and lr != self.lr:
+            self.lr = float(lr)
+            self._optimizer_mgr.reset()
         self.model.train()
         x_source, y_source = x_source.to(self.device), y_source.to(self.device)
-        opt = torch.optim.Adam(self.model.parameters(), lr=lr)
+        opt = self.optimizer
         opt.zero_grad()
         logits, chi_loc, chi_glo = self.model.forward_glc(x_source, x_source)
         loss = hybrid_ce_dice_loss(logits, y_source) + 0.025 * glc_cosine_loss(chi_loc, chi_glo)
@@ -335,7 +408,8 @@ class FedMAPSegServer:
         return float(loss.item())
 
     def aggregate_teachers(self, payloads: List[Dict[str, object]]) -> Dict[str, torch.Tensor]:
-        """Aggregate client EMA teacher parameters via weighted FedAvg."""
+        """Aggregate client EMA teacher parameters via weighted FedAvg and reset server warmup optimizer."""
         agg = fedavg_aggregate(payloads)
         self.model.load_state_dict(agg)
+        self.reset_optimizer()
         return agg

@@ -3,7 +3,7 @@
 import json
 import random
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Callable, Dict, List, Tuple
 
 import numpy as np
 import torch
@@ -85,3 +85,26 @@ def save_json(data: Dict[str, Any], path: str) -> None:
 def count_model_bytes(model: torch.nn.Module) -> int:
     """Compute total state_dict memory footprint in bytes (parameters + buffers)."""
     return sum(t.numel() * t.element_size() for t in model.state_dict().values())
+
+
+class ManagedOptimizer:
+    """Persist an optimizer across local steps while rebuilding safely if model parameters change."""
+
+    def __init__(self, factory: Callable[[List[torch.nn.Parameter]], torch.optim.Optimizer]) -> None:
+        self._factory = factory
+        self._optimizer: torch.optim.Optimizer | None = None
+        self._param_ids: Tuple[int, ...] = ()
+
+    def get(self, model: torch.nn.Module) -> torch.optim.Optimizer:
+        """Return the active optimizer bound to ``model``, rebuilding if parameter objects changed."""
+        params = list(model.parameters())
+        param_ids = tuple(id(p) for p in params)
+        if self._optimizer is None or param_ids != self._param_ids:
+            self._optimizer = self._factory(params)
+            self._param_ids = param_ids
+        return self._optimizer
+
+    def reset(self) -> None:
+        """Clear accumulated optimizer state (e.g., after external global weight replacement)."""
+        self._optimizer = None
+        self._param_ids = ()

@@ -107,27 +107,36 @@ def run_simulation(config: Dict[str, Any], instrument: bool = False) -> Dict[str
     }
 
     hetero_models = config.get("client_models")
-    base_model_name = "SimpleCNN" if model_name == "HeterogeneousMix" else model_name
-    global_model = build_model(base_model_name, in_channels=in_channels, num_classes=num_classes)
-    server = FedAvgServer(global_model, device=device)
     hetero_cycle = ["SimpleCNN", "ResNetMini", "MobileNetMini", "EfficientNetMini"]
-    clients = []
+    client_model_names = []
     for cid in range(num_clients):
         if isinstance(hetero_models, list) and cid < len(hetero_models):
-            m_name = hetero_models[cid]
+            m_name = str(hetero_models[cid])
         elif model_name == "HeterogeneousMix":
             m_name = hetero_cycle[cid % len(hetero_cycle)]
         else:
-            m_name = model_name
-        clients.append(
-            FedAvgClient(
-                client_id=cid,
-                model=build_model(m_name, in_channels=in_channels, num_classes=num_classes),
-                train_dataset=client_datasets[cid],
-                batch_size=batch_size, lr=lr, optimizer_name=optimizer_name,
-                num_classes=num_classes, seed=seed, device=device,
-            )
+            m_name = str(model_name)
+        client_model_names.append(m_name)
+
+    if model_name == "HeterogeneousMix" or len(set(client_model_names)) > 1:
+        raise ValueError(
+            "Heterogeneous client architectures are unsupported in the homogeneous FedAvg "
+            f"simulator (requested client models: {client_model_names}). Use a heterogeneous "
+            "method orchestrator (FCCL, FCCL+, FedHARM, or FedFoA) instead."
         )
+
+    global_model = build_model(client_model_names[0], in_channels=in_channels, num_classes=num_classes)
+    server = FedAvgServer(global_model, device=device)
+    clients = [
+        FedAvgClient(
+            client_id=cid,
+            model=build_model(client_model_names[cid], in_channels=in_channels, num_classes=num_classes),
+            train_dataset=client_datasets[cid],
+            batch_size=batch_size, lr=lr, optimizer_name=optimizer_name,
+            num_classes=num_classes, seed=seed, device=device,
+        )
+        for cid in range(num_clients)
+    ]
 
     comm = CommunicationTracker()
     rng = np.random.default_rng(seed)
@@ -146,11 +155,9 @@ def run_simulation(config: Dict[str, Any], instrument: bool = False) -> Dict[str
         client_selection_history.append({"round": r, "selected_clients": [c.client_id for c in selected]})
         global_weights = server.global_model.state_dict()
         payloads = []
-        is_hetero = len({type(c.model).__name__ for c in clients}) > 1
 
         for client in selected:
-            if not is_hetero:
-                client.set_weights(global_weights)
+            client.set_weights(global_weights)
             failed = bool(failure_rate > 0.0 and rng.random() < failure_rate)
             p = client.local_train(local_epochs=local_epochs, simulate_failure=failed)
             if instrument and not p["failed"]:
@@ -177,17 +184,14 @@ def run_simulation(config: Dict[str, Any], instrument: bool = False) -> Dict[str
                 client_history.append(c_row)
             payloads.append(p)
 
-        if instrument and r == rounds and not is_hetero:
+        if instrument and r == rounds:
             client_feats = extract_client_representations(clients, val_loader, device)
             matrix_bundle = _compute_matrix_bundle(client_feats)
             matrices = matrix_bundle["matrices"]
 
         agg_start = time.perf_counter()
-        if not is_hetero:
-            agg = server.aggregate(payloads)
-            down_bytes = agg["bytes_broadcast"]
-        else:
-            down_bytes = 0
+        agg = server.aggregate(payloads)
+        down_bytes = agg["bytes_broadcast"]
         server_agg_sec = round(time.perf_counter() - agg_start, 6)
         up_bytes = sum(p["bytes_sent"] for p in payloads)
         comm_rec = comm.record_round(r, up_bytes, down_bytes)
@@ -226,6 +230,12 @@ def run_simulation(config: Dict[str, Any], instrument: bool = False) -> Dict[str
     final_test_metrics = evaluate_classifier(server.global_model, test_loader, device, num_classes=num_classes)
 
     cfg_hash = hashlib.sha1(json.dumps(config, sort_keys=True).encode()).hexdigest()[:8]
+    fp_hash = hashlib.sha256()
+    for i in range(min(32, len(train_sub))):
+        x_i, y_i = train_sub[i]
+        fp_hash.update(x_i.detach().cpu().numpy().tobytes())
+        fp_hash.update(np.asarray(y_i, dtype=np.int64).tobytes())
+    fp_hash.update(str(len(train_sub)).encode("utf-8"))
     results: Dict[str, Any] = {
         "experiment_name": config.get("experiment_name", "fedavg_experiment"),
         "device": str(device),
@@ -236,6 +246,23 @@ def run_simulation(config: Dict[str, Any], instrument: bool = False) -> Dict[str
             "numpy_version": np.__version__,
             "config_hash": cfg_hash,
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        },
+        "data_protocol": {
+            "dataset_name": str(config.get("dataset", "SyntheticDomainDataset")),
+            "dataset_version": "1.0_synthetic",
+            "split_proportions": {"train": round(1.0 - val_ratio, 4), "proxy": 0.0, "val": val_ratio},
+            "split_seed": seed,
+            "partition_method": partition,
+            "public_proxy_protocol": "none_parameter_averaging",
+            "proxy_labels_available": False,
+            "sample_counts": {
+                "train": len(train_sub),
+                "proxy": 0,
+                "val": len(val_sub),
+                "test": len(test_ds),
+            },
+            "dataset_fingerprint": fp_hash.hexdigest()[:12],
+            "data_access_assumptions": "Clients train supervised on private partitions; homogeneous weights averaged; val/test held strictly read-only.",
         },
         "config": config,
         "class_histograms": class_histograms,

@@ -9,6 +9,7 @@ from torch.utils.data import DataLoader, Dataset
 
 from src.implementation.common.feature_extractor import FeatureExtractorWrapper
 from src.implementation.common.model_registry import ClientModelProfile
+from src.implementation.common.utils import ManagedOptimizer
 
 BLOCK_TOP_K: Tuple[int, int, int, int] = (128, 256, 512, 1024)  # sum = 1920
 
@@ -36,20 +37,26 @@ def extract_grad_topk_descriptor(
 ) -> Tuple[torch.Tensor, torch.Tensor]:
     """Gradient-based Feature Extraction Module (Eq. 1, Alg. 1 lines 6-12).
 
-    Computes |d(p_c) / d(F^b)| w.r.t. ground-truth class logits, selects Top-k
-    salient activations per block, and returns (descriptor [B, 1920], logits [B, C]).
+    Computes |d(p_c) / d(F^b)| w.r.t. ground-truth class softmax probabilities
+    along a single connected forward graph, selects Top-k salient activations per
+    aligned block, and returns (descriptor [B, 1920], logits [B, C]).
     """
     wrapper = FeatureExtractorWrapper(model)
-    blocks = align_blocks_to_four(wrapper.extract_blocks(x))
-    for b_feat in blocks:
-        b_feat.retain_grad()
+    raw_blocks, logits = wrapper.extract_blocks_and_logits(x)
+    blocks = align_blocks_to_four(raw_blocks)
 
-    # Forward through classifier head using final block pooled features
-    if hasattr(model, "pool"):
-        h = torch.flatten(model.pool(blocks[-1]), 1)
-        logits = model.classifier(h)
-    else:
-        _, logits = wrapper.extract_features(x)
+    seen_ids: set[int] = set()
+    for b_feat in blocks:
+        if b_feat.requires_grad and id(b_feat) not in seen_ids:
+            b_feat.retain_grad()
+            seen_ids.add(id(b_feat))
+
+    model_name = model.__class__.__name__
+    if not logits.requires_grad:
+        raise RuntimeError(
+            f"FedHARM gradient saliency unavailable for model '{model_name}': "
+            "logits do not require_grad and cannot propagate gradients to extracted feature blocks."
+        )
 
     # Target-class softmax probability sum for gradient saliency: |d(p_c) / d(F^b)| (Eq. 1)
     probs = F.softmax(logits, dim=1)
@@ -60,13 +67,24 @@ def extract_grad_topk_descriptor(
 
     batch_size = x.shape[0]
     selected_parts: List[torch.Tensor] = []
-    for b_feat, g_map, k in zip(blocks, grads, top_k_per_block):
+    for block_idx, (b_feat, g_map, k) in enumerate(zip(blocks, grads, top_k_per_block)):
         if g_map is None:
-            flat_feat = b_feat.reshape(batch_size, -1)
-            importance = flat_feat.abs()
-        else:
-            flat_feat = b_feat.reshape(batch_size, -1)
-            importance = g_map.reshape(batch_size, -1).abs()
+            raise RuntimeError(
+                f"FedHARM gradient saliency unavailable for model '{model_name}' at aligned block {block_idx}: "
+                "class-probability logits are disconnected from extracted feature tensors (got None gradient)."
+            )
+        if not torch.isfinite(g_map).all():
+            raise RuntimeError(
+                f"Non-finite gradient detected for model '{model_name}' at aligned block {block_idx} "
+                "during FedHARM Eq. (1) saliency extraction."
+            )
+
+        flat_feat = b_feat.reshape(batch_size, -1)
+        if not torch.isfinite(flat_feat).all():
+            raise RuntimeError(
+                f"Non-finite feature activation detected for model '{model_name}' at aligned block {block_idx}."
+            )
+        importance = g_map.reshape(batch_size, -1).abs()
 
         num_avail = flat_feat.shape[1]
         k_eff = min(k, num_avail)
@@ -101,11 +119,37 @@ class FedHARMClient:
         self.lr = lr
         self.alpha = alpha
         self.device = device
+        self._private_opt_mgr = ManagedOptimizer(lambda params: torch.optim.Adam(params, lr=self.lr))
+        self._align_opt_mgr = ManagedOptimizer(lambda params: torch.optim.Adam(params, lr=self.lr))
+
+    @property
+    def private_optimizer(self) -> torch.optim.Optimizer:
+        """Persistent Adam optimizer for private supervised training on D_i."""
+        return self._private_opt_mgr.get(self.model)
+
+    @property
+    def align_optimizer(self) -> torch.optim.Optimizer:
+        """Persistent Adam optimizer for shared-subset descriptor alignment steps."""
+        return self._align_opt_mgr.get(self.model)
+
+    def reset_optimizers(self) -> None:
+        """Clear accumulated Adam moments across FedHARM training stages."""
+        self._private_opt_mgr.reset()
+        self._align_opt_mgr.reset()
+
+    def replace_model(self, model_or_profile: ClientModelProfile | nn.Module) -> None:
+        """Swap local model/profile and reset optimizers so no stale parameter references remain."""
+        if isinstance(model_or_profile, ClientModelProfile):
+            self.profile = model_or_profile
+            self.model = model_or_profile.model.to(self.device)
+        else:
+            self.model = model_or_profile.to(self.device)
+        self.reset_optimizers()
 
     def local_train_private(self, epochs: int = 1) -> float:
         """Fully supervised local training on private dataset D_i (Alg. 1 lines 3-5)."""
         self.model.train()
-        opt = torch.optim.Adam(self.model.parameters(), lr=self.lr)
+        opt = self.private_optimizer
         total_loss, batches = 0.0, 0
         for _ in range(epochs):
             for x, y in self.private_loader:
@@ -129,7 +173,7 @@ class FedHARMClient:
     ) -> float:
         """Dual-loss alignment on shared subset: alpha*L_CE + (1-alpha)*L_COS (Alg. 1 line 22)."""
         self.model.train()
-        opt = torch.optim.Adam(self.model.parameters(), lr=self.lr)
+        opt = self.align_optimizer
         opt.zero_grad()
         desc, logits = extract_grad_topk_descriptor(self.model, x_shared.to(self.device), y_shared.to(self.device))
         l_ce = F.cross_entropy(logits, y_shared.to(self.device))

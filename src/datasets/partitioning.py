@@ -106,6 +106,22 @@ def compute_class_histogram(subset: Subset, num_classes: int) -> List[int]:
     return counts
 
 
+def _extract_labels_for_partition(dataset: Dataset) -> np.ndarray:
+    """Read integer labels without advancing stochastic transform RNG state when possible."""
+    if (
+        hasattr(dataset, "subset")
+        and hasattr(dataset, "indices")
+        and hasattr(dataset.subset, "dataset")
+        and hasattr(dataset.subset.dataset, "labels")
+    ):
+        return np.array([int(dataset.subset.dataset.labels[idx]) for idx in dataset.indices], dtype=np.int64)
+    if isinstance(dataset, Subset) and hasattr(dataset.dataset, "labels"):
+        return np.array([int(dataset.dataset.labels[idx]) for idx in dataset.indices], dtype=np.int64)
+    if hasattr(dataset, "labels"):
+        return np.array([int(v) for v in dataset.labels], dtype=np.int64)
+    return np.array([int(dataset[i][1]) for i in range(len(dataset))], dtype=np.int64)
+
+
 def build_federated_partitions(
     dataset: Dataset,
     num_clients: int,
@@ -117,7 +133,7 @@ def build_federated_partitions(
     min_samples: int = 10,
 ) -> List[Dataset]:
     """Partition dataset into client Datasets supporting iid, label_skew/dirichlet, quantity_skew, and domain_shift."""
-    labels = np.array([int(dataset[i][1]) for i in range(len(dataset))])
+    labels = _extract_labels_for_partition(dataset)
 
     if partition == "iid":
         mapping = partition_iid(labels, num_clients, seed=seed)
@@ -135,9 +151,24 @@ def build_federated_partitions(
     else:
         raise ValueError(f"Unsupported partition '{partition}'.")
 
+    has_stochastic_clone = (
+        hasattr(dataset, "transform")
+        and hasattr(dataset, "subset")
+        and getattr(dataset.transform, "is_stochastic", False)
+        and hasattr(dataset.transform, "clone")
+    )
+
     client_datasets: List[Dataset] = []
     for cid in range(num_clients):
-        sub = Subset(dataset, mapping[cid])
+        if has_stochastic_clone:
+            from src.datasets.download import TransformedSubset
+
+            client_orig_idx = [int(dataset.indices[k]) for k in mapping[cid]]
+            raw_sub = Subset(dataset.subset.dataset, client_orig_idx)
+            client_tf = dataset.transform.clone(seed=int(dataset.transform.seed) + cid * 1009)
+            sub: Dataset = TransformedSubset(raw_sub, transform=client_tf, split_role=getattr(dataset, "split_role", "train"))
+        else:
+            sub = Subset(dataset, mapping[cid])
         if use_domain_shift:
             client_datasets.append(DomainShiftedSubset(sub, domain_id=cid))
         else:

@@ -26,9 +26,26 @@ def render_benchmark_markdown(bench: Dict[str, Any], non_iid: Dict[str, Any], ab
             acc = row["accuracy"]
             comm = row["comm_mb"]
             rt = row["runtime_sec"]
+            std_str = f"{acc['std']*100:.2f}%" if acc.get("std") is not None else "N/A"
+            ci_str = f"±{acc['ci95']*100:.2f}%" if acc.get("ci95") is not None else "N/A (n=1)"
+            note = row.get("protocol_fidelity") or "—"
             lines.append(
-                f"| {method} | `completed` | {acc['mean']*100:.2f}% ± {acc['std']*100:.2f}% | ±{acc['ci95']*100:.2f}% | {comm['mean']:.4f} | {rt['mean']:.2f} | — |"
+                f"| {method} | `completed` | {acc['mean']*100:.2f}% ± {std_str} | {ci_str} | {comm['mean']:.4f} | {rt['mean']:.2f} | {note} |"
             )
+
+    # Preserve method protocol-fidelity details (explicitly flagging reduced-scale variants vs paper specs)
+    for method, row in bench.get("summary_by_method", {}).items():
+        pf = row.get("protocol_fidelity")
+        pfd = row.get("protocol_fidelity_details")
+        if pf and pfd:
+            lines.extend([
+                "",
+                f"### Protocol Identity & Fidelity (`{method}`)",
+                f"- **Protocol Fidelity:** `{pf}` (reduced-scale synthetic variant, NOT a full-scale paper reproduction)",
+                f"- **Shared Subset Size:** `{pfd.get('shared_subset_size')}` | **Batch Sizes / Round:** `{pfd.get('batch_sizes_per_round')}` | **Full-Subset Coverage:** `{pfd.get('full_subset_coverage')}`",
+                f"- **Epochs / Round (Private / Align):** `{pfd.get('private_epochs_per_round')}` / `{pfd.get('align_epochs_per_round')}` | **Optimizer:** `{pfd.get('optimizer')}` | **LR:** `{pfd.get('learning_rate')}` (`{pfd.get('lr_schedule')}`)",
+                f"- **Deviations from ECCV 2024 Paper:** {'; '.join(pfd.get('reduced_scale_deviations', []))}",
+            ])
 
     lines.extend([
         "",
@@ -38,7 +55,9 @@ def render_benchmark_markdown(bench: Dict[str, Any], non_iid: Dict[str, Any], ab
     ])
     for name, reg in non_iid.get("regimes", {}).items():
         acc = reg["accuracy"]
-        lines.append(f"| {name} | `{reg['partition']}` | `{reg['use_domain_shift']}` | {acc['mean']*100:.2f}% ± {acc['std']*100:.2f}% | ±{acc['ci95']*100:.2f}% |")
+        std_str = f"{acc['std']*100:.2f}%" if acc.get("std") is not None else "N/A"
+        ci_str = f"±{acc['ci95']*100:.2f}%" if acc.get("ci95") is not None else "N/A (n=1)"
+        lines.append(f"| {name} | `{reg['partition']}` | `{reg['use_domain_shift']}` | {acc['mean']*100:.2f}% ± {std_str} | {ci_str} |")
 
     lines.extend(["", "## 3. Ablation Studies (Part B)"])
     for key, title in [("fccl_plus", "FCCL+"), ("fedfoa", "FedFoA (Linear Probe)"), ("fedharm", "FedHARM"), ("mapseg", "MAPSeg (3D Dice)")]:

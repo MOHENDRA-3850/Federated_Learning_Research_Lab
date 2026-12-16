@@ -8,8 +8,9 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.utils.data import DataLoader, Dataset
 
-from src.implementation.common.knowledge_transfer import validate_logits_payload, validate_similarity_payload
+from src.implementation.common.knowledge_transfer import validate_logits_payload
 from src.implementation.common.model_registry import ClientModelProfile
+from src.implementation.common.utils import ManagedOptimizer
 
 
 def fccm_cross_correlation(z_i: torch.Tensor, z_bar: torch.Tensor, eps: float = 1e-8) -> torch.Tensor:
@@ -102,6 +103,32 @@ class FCCLPlusClient:
         self.prev_teacher: nn.Module = copy.deepcopy(self.model).eval()
         for p in self.prev_teacher.parameters():
             p.requires_grad_(False)
+        self._collab_opt_mgr = ManagedOptimizer(lambda params: torch.optim.Adam(params, lr=self.lr))
+        self._local_opt_mgr = ManagedOptimizer(lambda params: torch.optim.Adam(params, lr=self.lr))
+
+    @property
+    def collab_optimizer(self) -> torch.optim.Optimizer:
+        """Persistent Adam optimizer for public FCCM + FISL collaborative alignment."""
+        return self._collab_opt_mgr.get(self.model)
+
+    @property
+    def local_optimizer(self) -> torch.optim.Optimizer:
+        """Persistent Adam optimizer for private CE + FNTD updates."""
+        return self._local_opt_mgr.get(self.model)
+
+    def reset_optimizers(self) -> None:
+        """Clear accumulated Adam moments across FCCL+ stages."""
+        self._collab_opt_mgr.reset()
+        self._local_opt_mgr.reset()
+
+    def replace_model(self, model_or_profile: ClientModelProfile | nn.Module) -> None:
+        """Swap local model/profile and reset optimizers so no stale parameter references remain."""
+        if isinstance(model_or_profile, ClientModelProfile):
+            self.profile = model_or_profile
+            self.model = model_or_profile.model.to(self.device)
+        else:
+            self.model = model_or_profile.to(self.device)
+        self.reset_optimizers()
 
     @torch.no_grad()
     def compute_public_signals(self, x_pub: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
@@ -116,7 +143,7 @@ class FCCLPlusClient:
     ) -> Dict[str, float]:
         """Optimize joint FCCM + FISL collaborative alignment loss on public probe data."""
         self.model.train()
-        opt = torch.optim.Adam(self.model.parameters(), lr=self.lr)
+        opt = self.collab_optimizer
         opt.zero_grad()
         h_i, z_i = self.model.forward_features(x_pub.to(self.device))
         m_i = fccm_cross_correlation(z_i, z_bar.to(self.device))
@@ -131,7 +158,7 @@ class FCCLPlusClient:
     def local_fntd_step(self, epochs: int = 1) -> float:
         """Optimize L_local = L_CE + L_FNTD(T: theta^{e-1}) (Eq. 14)."""
         self.model.train()
-        opt = torch.optim.Adam(self.model.parameters(), lr=self.lr)
+        opt = self.local_optimizer
         total_loss, batches = 0.0, 0
         for _ in range(epochs):
             for x, y in self.train_loader:

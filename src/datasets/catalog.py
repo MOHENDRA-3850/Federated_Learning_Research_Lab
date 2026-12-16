@@ -20,12 +20,12 @@ class DatasetSpec:
 
 DATASET_CATALOG: Dict[str, DatasetSpec] = {
     "SyntheticDomainDataset": DatasetSpec("SyntheticDomainDataset", "2D Debug Classification", 10, 1.0, "MIT (Generated)", "src/implementation/common/data.py", True),
-    "MNIST": DatasetSpec("MNIST", "2D Digits Classification", 10, 55.0, "CC BY-SA 3.0", "torchvision.datasets.MNIST", True),
+    "MNIST": DatasetSpec("MNIST", "2D Digits Classification", 10, 55.0, "No formal SPDX license on canonical site (LeCun/Cortes copyright; commercial unclear)", "torchvision.datasets.MNIST", True),
     "FashionMNIST": DatasetSpec("FashionMNIST", "2D Public/Classification", 10, 55.0, "MIT", "torchvision.datasets.FashionMNIST", True),
-    "USPS": DatasetSpec("USPS", "2D Digits Domain", 10, 10.0, "Public Research", "torchvision.datasets.USPS", True),
-    "SVHN": DatasetSpec("SVHN", "2D Digits Domain", 10, 180.0, "Non-Commercial Research", "torchvision.datasets.SVHN", True),
-    "CIFAR10": DatasetSpec("CIFAR10", "2D Classification", 10, 170.0, "MIT / Unknown", "torchvision.datasets.CIFAR10", True),
-    "CIFAR100": DatasetSpec("CIFAR100", "2D Classification / Public", 100, 170.0, "MIT / Unknown", "torchvision.datasets.CIFAR100", True),
+    "USPS": DatasetSpec("USPS", "2D Digits Domain", 10, 10.0, "Academic / Non-Commercial Unverified (no explicit SPDX license)", "torchvision.datasets.USPS", True),
+    "SVHN": DatasetSpec("SVHN", "2D Digits Domain", 10, 180.0, "Non-Commercial Research Only (Stanford UFLDL)", "torchvision.datasets.SVHN", True),
+    "CIFAR10": DatasetSpec("CIFAR10", "2D Classification", 10, 170.0, "No formal SPDX license on canonical page (citation required; commercial unclear)", "torchvision.datasets.CIFAR10", True),
+    "CIFAR100": DatasetSpec("CIFAR100", "2D Classification / Public", 100, 170.0, "No formal SPDX license on canonical page (citation required; commercial unclear)", "torchvision.datasets.CIFAR100", True),
     "Office31": DatasetSpec("Office31", "2D Domain Shift", 31, 80.0, "Academic Research", "Manual / Official Mirror", False),
     "OfficeHome": DatasetSpec("OfficeHome", "2D Domain Shift", 65, 1200.0, "Academic Research", "Manual / Official Mirror", False),
     "MMWHS_CT_MRI": DatasetSpec("MMWHS_CT_MRI", "3D Cardiac Segmentation", 5, 1500.0, "Challenge License Required", "MMWHS Challenge Portal", False),

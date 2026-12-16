@@ -20,6 +20,7 @@ class TestReproducibilityAndCheckpoints(unittest.TestCase):
             cfg["participation_rate"] = 0.75
             cfg["checkpoint_path"] = str(Path(tmp) / "ckpt.pt")
             cfg["results_path"] = str(Path(tmp) / "res.json")
+            cfg["matrix_path"] = str(Path(tmp) / "matrices.npz")
 
             res1 = run_simulation(cfg, instrument=True)
             res2 = run_simulation(cfg, instrument=True)

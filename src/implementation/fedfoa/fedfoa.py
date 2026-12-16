@@ -9,6 +9,7 @@ from torch.utils.data import DataLoader, Dataset
 
 from src.implementation.common.knowledge_transfer import validate_qr_payload
 from src.implementation.common.model_registry import ClientModelProfile
+from src.implementation.common.utils import ManagedOptimizer
 
 
 def qr_factorize_features(z: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
@@ -66,15 +67,66 @@ class FedFoAClient:
         lam: float = 0.01,
         tau: float = 0.2,
         device: torch.device = torch.device("cpu"),
+        momentum: float = 0.9,
     ):
         self.client_id = client_id
         self.profile = profile
         self.model = profile.model.to(device)
-        self.loader = DataLoader(unlabeled_dataset, batch_size=batch_size, shuffle=True, drop_last=True)
+        self.proj_dim = int(profile.feature_dim)
+        self.num_samples = len(unlabeled_dataset)
+        min_required = max(2, self.proj_dim)
+        if batch_size < min_required:
+            raise ValueError(
+                f"FedFoAClient {client_id}: requested batch_size={batch_size} violates "
+                f"QR/NT-Xent constraint batch_size >= max(2, proj_dim)={min_required}."
+            )
+        if self.num_samples < min_required:
+            raise ValueError(
+                f"FedFoAClient {client_id}: dataset has {self.num_samples} samples, fewer than "
+                f"minimum required max(2, proj_dim)={min_required} for valid QR factorization."
+            )
+        # Adapt batch_size downward only when min_required <= num_samples < batch_size so at least
+        # one full valid batch executes without violating m >= n in QR factorization.
+        self.requested_batch_size = int(batch_size)
+        self.effective_batch_size = min(self.requested_batch_size, self.num_samples)
+        self.loader = DataLoader(
+            unlabeled_dataset,
+            batch_size=self.effective_batch_size,
+            shuffle=True,
+            drop_last=True,
+        )
+        if len(self.loader) < 1:
+            raise ValueError(
+                f"FedFoAClient {client_id}: configured DataLoader yielded 0 batches "
+                f"(samples={self.num_samples}, effective_batch_size={self.effective_batch_size})."
+            )
         self.lr = lr
         self.lam = lam
         self.tau = tau
         self.device = device
+        self.momentum = momentum
+        self._optimizer_mgr = ManagedOptimizer(
+            lambda params: torch.optim.SGD(params, lr=self.lr, momentum=self.momentum)
+        )
+
+    @property
+    def optimizer(self) -> torch.optim.Optimizer:
+        """Persistent SGD optimizer bound to current local SSL encoder + projector parameters."""
+        return self._optimizer_mgr.get(self.model)
+
+    def reset_optimizer(self) -> None:
+        """Clear accumulated SGD momentum buffers."""
+        self._optimizer_mgr.reset()
+
+    def replace_model(self, model_or_profile: ClientModelProfile | nn.Module) -> None:
+        """Swap local model/profile and rebuild SGD optimizer cleanly."""
+        if isinstance(model_or_profile, ClientModelProfile):
+            self.profile = model_or_profile
+            self.model = model_or_profile.model.to(self.device)
+            self.proj_dim = int(model_or_profile.feature_dim)
+        else:
+            self.model = model_or_profile.to(self.device)
+        self.reset_optimizer()
 
     @staticmethod
     def _augment(x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
@@ -87,15 +139,21 @@ class FedFoAClient:
     ) -> Dict[str, object]:
         """Run one FedSSL epoch (Alg. 1) and return round-averaged upper-triangular R_bar."""
         self.model.train()
-        opt = torch.optim.SGD(self.model.parameters(), lr=self.lr, momentum=0.9)
+        opt = self.optimizer
         r_accum: torch.Tensor | None = None
         batches = 0
         total_loss = 0.0
         total_lc = 0.0
         total_la = 0.0
         eligible_downloaded = 0
+        # Server broadcasts the round's pool trace scalars once per non-warmup round
+        selection_metadata_bytes = (4 * len(server_r_pool)) if (not warmup and server_r_pool) else 0
 
         for x, _ in self.loader:
+            if x.shape[0] < max(2, self.proj_dim):
+                raise ValueError(
+                    f"FedFoAClient {self.client_id}: encountered batch size {x.shape[0]} < {max(2, self.proj_dim)}."
+                )
             x = x.to(self.device)
             v1, v2 = self._augment(x)
             opt.zero_grad()
@@ -124,15 +182,28 @@ class FedFoAClient:
             total_la += float(l_a.item())
             batches += 1
 
-        r_bar = (r_accum / max(1, batches)).detach() if r_accum is not None else torch.zeros(self.profile.feature_dim, self.profile.feature_dim)
+        if batches == 0 or r_accum is None:
+            raise RuntimeError(
+                f"FedFoAClient {self.client_id}: executed 0 batches (samples={self.num_samples}, "
+                f"effective_batch_size={self.effective_batch_size}); refusing to upload a zero matrix."
+            )
+
+        r_bar = (r_accum / batches).detach()
         r_bytes = int(r_bar.numel() * r_bar.element_size())
         return {
-            "train_loss": total_loss / max(1, batches),
-            "l_c": total_lc / max(1, batches),
-            "l_a": total_la / max(1, batches),
+            "train_loss": total_loss / batches,
+            "l_c": total_lc / batches,
+            "l_a": total_la / batches,
             "r_bar": r_bar,
             "bytes_uploaded": r_bytes,
             "bytes_downloaded": r_bytes * eligible_downloaded,
+            "r_uploaded_count": 1,
+            "r_downloaded_count": eligible_downloaded,
+            "selection_metadata_bytes": selection_metadata_bytes,
+            "effective_batch_size": self.effective_batch_size,
+            "proj_dim": self.proj_dim,
+            "sample_count": self.num_samples,
+            "batches_executed": batches,
         }
 
 

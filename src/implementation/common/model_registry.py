@@ -105,3 +105,73 @@ def check_homogeneous_compatibility(profiles: List[ClientModelProfile]) -> None:
                 raise ValueError(
                     f"Parameter shape mismatch for '{k}': {ref_sd[k].shape} vs {sd[k].shape}"
                 )
+
+
+def inspect_model_layers(
+    model_name: str,
+    in_channels: int = 3,
+    num_classes: int = 10,
+    image_size: int = 32,
+    feat_dim: Optional[int] = None,
+) -> Dict[str, Any]:
+    """Profile a registered model leaf-layer by leaf-layer using forward hooks."""
+    model = build_model(model_name, in_channels=in_channels, num_classes=num_classes, feat_dim=feat_dim)
+    model.eval()
+    total_params = sum(p.numel() for p in model.parameters())
+    trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    non_trainable_params = total_params - trainable_params
+    buffer_elements = sum(b.numel() for b in model.buffers())
+
+    layers: List[Dict[str, Any]] = []
+    hooks = []
+
+    def _make_hook(layer_name: str, mod: nn.Module):
+        def _hook(_module: nn.Module, inp: Any, out: Any) -> None:
+            in_shape = list(inp[0].shape) if isinstance(inp, tuple) and inp and hasattr(inp[0], "shape") else []
+            if isinstance(out, torch.Tensor):
+                out_shape = list(out.shape)
+            elif isinstance(out, (tuple, list)) and out and hasattr(out[0], "shape"):
+                out_shape = list(out[0].shape)
+            else:
+                out_shape = []
+            m_params = sum(p.numel() for p in mod.parameters(recurse=False))
+            layers.append(
+                {
+                    "name": layer_name,
+                    "type": mod.__class__.__name__,
+                    "input_shape": in_shape,
+                    "output_shape": out_shape,
+                    "params": m_params,
+                    "trainable": any(p.requires_grad for p in mod.parameters(recurse=False)),
+                }
+            )
+
+        return _hook
+
+    for name, mod in model.named_modules():
+        if name == "" or len(list(mod.children())) > 0:
+            continue
+        hooks.append(mod.register_forward_hook(_make_hook(name, mod)))
+
+    input_shape = (1, in_channels, image_size, image_size)
+    with torch.no_grad():
+        feat, logits = model.forward_features(torch.zeros(*input_shape))
+
+    for h in hooks:
+        h.remove()
+
+    return {
+        "model_name": model_name,
+        "input_shape": list(input_shape),
+        "feature_shape": list(feat.shape),
+        "feature_dim": int(feat.shape[-1]),
+        "output_shape": list(logits.shape),
+        "total_params": total_params,
+        "trainable_params": trainable_params,
+        "non_trainable_params": non_trainable_params,
+        "buffer_elements": buffer_elements,
+        "estimated_macs": int(estimate_macs(model, input_shape)),
+        "memory_mb": round(count_model_bytes(model) / (1024 * 1024), 4),
+        "num_leaf_layers": len(layers),
+        "layers": layers,
+    }

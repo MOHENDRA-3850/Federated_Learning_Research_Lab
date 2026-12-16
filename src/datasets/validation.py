@@ -1,7 +1,8 @@
 """Dataset, split, and partition integrity validators plus sample visualization."""
 
+import hashlib
 from pathlib import Path
-from typing import Dict, List, Sequence, Tuple
+from typing import Any, Dict, List, Sequence, Tuple
 
 import matplotlib
 matplotlib.use("Agg")
@@ -29,11 +30,95 @@ def validate_dataset_integrity(
     return {"num_samples": len(dataset), "num_classes": num_classes}
 
 
-def validate_disjoint_splits(train_sub: Subset, val_sub: Subset) -> None:
-    """Ensure train and validation Subsets share zero underlying indices."""
-    overlap = set(train_sub.indices).intersection(set(val_sub.indices))
-    if overlap:
-        raise AssertionError(f"Train/Val split overlap detected: {len(overlap)} shared indices")
+def _extract_split_indices(split: Dataset) -> set[int]:
+    """Return index set from a Subset, TransformedSubset, or UnlabeledProxyDataset."""
+    if hasattr(split, "source_indices"):
+        return {int(i) for i in split.source_indices}
+    if hasattr(split, "subset") and hasattr(split.subset, "indices"):
+        return {int(i) for i in split.subset.indices}
+    if hasattr(split, "indices"):
+        return {int(i) for i in split.indices}
+    raise TypeError(f"Expected Subset or UnlabeledProxyDataset with indices, got {type(split).__name__}")
+
+
+def _extract_image_sha256(ds: Dataset, idx: int) -> str:
+    """Compute canonical content SHA-256 digest using raw image bytes when available."""
+    cur: Any = ds
+    cur_idx = int(idx)
+    tensor: torch.Tensor | None = None
+    for _ in range(5):
+        if hasattr(cur, "get_raw_sample"):
+            tensor = cur.get_raw_sample(cur_idx)
+            break
+        if hasattr(cur, "raw_images"):
+            tensor = cur.raw_images[cur_idx]
+            break
+        if hasattr(cur, "images"):
+            tensor = cur.images[cur_idx]
+            break
+        if isinstance(cur, Subset):
+            cur_idx = int(cur.indices[cur_idx])
+            cur = cur.dataset
+        elif hasattr(cur, "subset"):
+            cur = cur.subset
+        else:
+            item = cur[cur_idx]
+            tensor = item[0] if isinstance(item, tuple) else item
+            break
+    if tensor is None:
+        item = ds[idx]
+        tensor = item[0] if isinstance(item, tuple) else item
+    raw_bytes = tensor.detach().cpu().contiguous().numpy().tobytes()
+    return hashlib.sha256(raw_bytes).hexdigest()
+
+
+def compute_image_hash_index(dataset: Dataset) -> Dict[str, List[int]]:
+    """Map image content SHA-256 digests to sample indices inside a dataset."""
+    out: Dict[str, List[int]] = {}
+    for i in range(len(dataset)):
+        digest = _extract_image_sha256(dataset, i)
+        out.setdefault(digest, []).append(i)
+    return out
+
+
+def validate_no_duplicate_images(dataset: Dataset) -> None:
+    """Reject any dataset containing duplicate sample content hashes."""
+    hash_map = compute_image_hash_index(dataset)
+    dups = {h: idxs for h, idxs in hash_map.items() if len(idxs) > 1}
+    if dups:
+        sample_dups = next(iter(dups.values()))
+        raise AssertionError(
+            f"Detected {len(dups)} duplicate image hash group(s) inside dataset (e.g., indices {sample_dups[:4]})."
+        )
+
+
+def validate_disjoint_splits(*splits: Dataset) -> None:
+    """Ensure all passed splits share zero underlying indices across every pair."""
+    if len(splits) < 2:
+        raise ValueError("validate_disjoint_splits requires at least 2 splits.")
+    idx_sets = [_extract_split_indices(sp) for sp in splits]
+    for i in range(len(idx_sets)):
+        for j in range(i + 1, len(idx_sets)):
+            overlap = idx_sets[i].intersection(idx_sets[j])
+            if overlap:
+                raise AssertionError(f"Split overlap detected between splits ({i}, {j}): {len(overlap)} shared indices")
+
+
+def validate_disjoint_image_hashes(*datasets: Dataset) -> None:
+    """Verify pixel-content SHA-256 disjointness across multiple splits/datasets."""
+    if len(datasets) < 2:
+        raise ValueError("validate_disjoint_image_hashes requires at least 2 datasets.")
+    hash_sets = []
+    for ds in datasets:
+        hashes = {_extract_image_sha256(ds, i) for i in range(len(ds))}
+        hash_sets.append(hashes)
+    for i in range(len(hash_sets)):
+        for j in range(i + 1, len(hash_sets)):
+            overlap = hash_sets[i].intersection(hash_sets[j])
+            if overlap:
+                raise AssertionError(
+                    f"Image content SHA-256 overlap detected between dataset {i} and {j}: {len(overlap)} shared images"
+                )
 
 
 def validate_partition_coverage(

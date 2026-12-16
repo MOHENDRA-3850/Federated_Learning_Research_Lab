@@ -5,6 +5,7 @@ import math
 from typing import Any, Dict, List, Sequence
 
 import numpy as np
+from scipy.stats import t as student_t
 
 from src.implementation.common.utils import save_json
 from src.simulation.simulator import run_simulation
@@ -12,8 +13,8 @@ from src.simulation.simulator import run_simulation
 DEFAULT_SEEDS: tuple[int, ...] = (42, 123, 456, 789, 2024)
 
 
-def summarize_metric_series(values: Sequence[float]) -> Dict[str, float]:
-    """Compute sample mean, standard deviation (ddof=1), and 95% confidence interval half-width."""
+def summarize_metric_series(values: Sequence[float]) -> Dict[str, Any]:
+    """Compute mean, sample SD (ddof=1), SE, df, Student-t critical value, and two-sided 95% CI."""
     arr = np.asarray(values, dtype=np.float64)
     if arr.size == 0:
         raise ValueError("Cannot summarize empty metric series.")
@@ -21,13 +22,38 @@ def summarize_metric_series(values: Sequence[float]) -> Dict[str, float]:
         raise ValueError("Metric series contains NaN or Inf.")
     n = int(arr.size)
     mean = float(np.mean(arr))
-    std = float(np.std(arr, ddof=1)) if n > 1 else 0.0
-    ci95 = float(1.96 * std / math.sqrt(n)) if n > 1 else 0.0
+    df = max(0, n - 1)
+    if n > 1:
+        std_val = float(np.std(arr, ddof=1))
+        se_val = float(std_val / math.sqrt(n))
+        t_val = float(student_t.ppf(0.975, df=df))
+        ci_val = float(t_val * se_val)
+        std_out: float | None = round(std_val, 6)
+        se_out: float | None = round(se_val, 6)
+        t_out: float | None = round(t_val, 6)
+        ci_out: float | None = round(ci_val, 6)
+        ci_low: float | None = round(mean - ci_val, 6)
+        ci_high: float | None = round(mean + ci_val, 6)
+        ci_method = "student_t_95"
+    else:
+        std_out = None
+        se_out = None
+        t_out = None
+        ci_out = None
+        ci_low = None
+        ci_high = None
+        ci_method = "undefined_n1"
     return {
         "n": n,
+        "df": df,
         "mean": round(mean, 6),
-        "std": round(std, 6),
-        "ci95": round(ci95, 6),
+        "std": std_out,
+        "se": se_out,
+        "t_crit": t_out,
+        "ci95": ci_out,
+        "ci95_lower": ci_low,
+        "ci95_upper": ci_high,
+        "ci_method": ci_method,
         "min": round(float(np.min(arr)), 6),
         "max": round(float(np.max(arr)), 6),
     }
