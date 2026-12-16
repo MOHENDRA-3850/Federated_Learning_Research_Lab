@@ -1,8 +1,5 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import katex from 'katex';
-import { SIMILARITY_MATRICES } from '../data/researchData';
-
-type MatrixKey = keyof typeof SIMILARITY_MATRICES;
 
 const KatexBlock: React.FC<{ tex: string; displayMode?: boolean }> = ({
   tex,
@@ -70,10 +67,6 @@ const FORMULATIONS = [
 ];
 
 export const MathSection: React.FC = () => {
-  const [matrixKey, setMatrixKey] = useState<MatrixKey>('linearCka');
-  const [hovered, setHovered] = useState<{ r: number; c: number; val: number } | null>(null);
-  const activeMatrix = SIMILARITY_MATRICES[matrixKey];
-
   return (
     <section
       id="mathematics"
@@ -110,86 +103,45 @@ export const MathSection: React.FC = () => {
             ))}
           </div>
 
-          {/* Right: Sticky Interactive Matrix Explorer */}
+          {/* Right: Representation Analysis & Unverified Matrix Audit Notice */}
           <div className="lg:col-span-5">
             <div className="surface-card lg:sticky lg:top-24 rounded-3xl p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">
-                    Interactive Saved Matrix Explorer
-                  </span>
-                  <h3 className="mt-0.5 text-base font-bold text-[var(--ink-primary)]">
-                    {activeMatrix.label}
-                  </h3>
-                </div>
-              </div>
-
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {(
-                  [
-                    { id: 'linearCka', label: 'Linear CKA' },
-                    { id: 'cosineSimilarity', label: 'Cosine' },
-                    { id: 'featureCorrelation', label: 'Pearson' },
-                  ] as const
-                ).map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setMatrixKey(m.id)}
-                    className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-                      matrixKey === m.id
-                        ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                        : 'border-[var(--border-hairline)] text-[var(--ink-secondary)]'
-                    }`}
-                  >
-                    {m.label}
-                  </button>
-                ))}
-              </div>
-
-              <p className="mt-3 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                {activeMatrix.description}
+              <span className="font-mono text-[10px] uppercase tracking-wider text-rose-400">
+                Representation Similarity · Forensic Audit Notice
+              </span>
+              <h3 className="mt-1 text-base font-bold text-[var(--ink-primary)]">
+                MNIST Heterogeneous CKA: Data Unavailable
+              </h3>
+              <p className="mt-2.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                <strong className="text-[var(--ink-primary)]">Linear CKA</strong> is implemented and mathematically unit-tested inside{' '}
+                <code className="font-mono text-[11px] text-[var(--accent)]">src/visualization/matrices.py</code>. However, raw per-client probe activation tensors{' '}
+                <code className="font-mono text-[11px]">(K, N, D)</code> were not persisted in{' '}
+                <code className="font-mono text-[11px]">mnist_pilot_results.json</code>.
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                The legacy <code className="font-mono text-[11px]">prototype_instrumented_matrices.npz</code> CKA table was audited and{' '}
+                <strong className="text-rose-300">removed from active showcase display</strong> because its matrix values disagree with{' '}
+                <code className="font-mono text-[11px]">prototype_instrumented_run.json</code> and reflect earlier homogeneous synthetic runs rather than heterogeneous MNIST clients.
               </p>
 
-              <div className="mt-5 grid grid-cols-5 gap-2 font-mono text-xs">
-                <div />
-                {[0, 1, 2, 3].map((c) => (
-                  <div
-                    key={c}
-                    className="text-center text-[11px] text-[var(--ink-muted)]"
-                  >
-                    C{c}
-                  </div>
-                ))}
-                {activeMatrix.values.map((row, r) => (
-                  <React.Fragment key={r}>
-                    <div className="flex items-center justify-end pr-2 text-[11px] text-[var(--ink-muted)]">
-                      C{r}
-                    </div>
-                    {row.map((val, c) => {
-                      const intensity = Math.max(0.14, val * 0.65);
-                      return (
-                        <div
-                          key={c}
-                          onMouseEnter={() => setHovered({ r, c, val })}
-                          onMouseLeave={() => setHovered(null)}
-                          className="flex h-12 items-center justify-center rounded-xl border border-[var(--border-hairline)] font-mono text-xs font-medium text-[var(--ink-primary)] transition hover:border-[var(--accent)]"
-                          style={{
-                            backgroundColor: `rgba(60, 179, 136, ${intensity})`,
-                          }}
-                        >
-                          {val.toFixed(3)}
-                        </div>
-                      );
-                    })}
-                  </React.Fragment>
-                ))}
+              <div className="mt-4 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[#f8fafc] p-2">
+                <a
+                  href="/research-atlas/fig_adv_05_unavailable_tensors_ledger.png"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block"
+                >
+                  <img
+                    src="/research-atlas/fig_adv_05_unavailable_tensors_ledger.png"
+                    alt="Forensic Audit of Excluded Prototype Figures and Unavailable CKA Tensors"
+                    loading="lazy"
+                    className="w-full rounded-xl object-contain"
+                  />
+                </a>
               </div>
 
-              <div className="mt-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-well)] px-3.5 py-2 font-mono text-[11px] text-[var(--ink-primary)]">
-                {hovered
-                  ? `Cell (Client ${hovered.r}, Client ${hovered.c}) = ${hovered.val.toFixed(6)}`
-                  : `Source: ${activeMatrix.source}`}
+              <div className="mt-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-well)] px-3.5 py-2.5 font-mono text-[11px] text-[var(--ink-secondary)]">
+                Requirement for Valid CKA: Save heterogeneous MNIST client checkpoints &rarr; pass shared unlabeled probe batch &rarr; run <code className="text-[var(--accent)]">compute_scientific_matrices()</code>.
               </div>
             </div>
           </div>

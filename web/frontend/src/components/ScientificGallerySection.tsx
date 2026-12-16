@@ -4,10 +4,11 @@ import { RESEARCH_FIGURES, ResearchFigure } from '../data/galleryAndTestsData';
 
 const CATEGORIES = [
   'All',
-  'Benchmarks & Ablations',
-  'Training & Loss',
-  'Similarity Matrices',
-  'Domain Shift',
+  'MNIST Real-Data Pilot',
+  'Architecture Diagrams',
+  'Model Architectures',
+  'Algorithms',
+  'Advanced Analysis',
 ] as const;
 
 export const ScientificGallerySection: React.FC = () => {
@@ -42,10 +43,10 @@ export const ScientificGallerySection: React.FC = () => {
               Section I · Scientific Visual Atlas
             </span>
             <h2 className="mt-2 text-3xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
-              Authentic Research Figures &amp; Diagnostic Plots
+              Standardized Research Visual Atlas (25 Verified Plates)
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-              All 16 high-resolution Matplotlib and representation-matrix figures generated directly from <code className="font-mono text-xs text-[var(--accent)]">results/figures/</code>. Select any plate to inspect or zoom full-screen.
+              Source-verified system blueprints, exact PyTorch model topologies, algorithm flows, and programmatically plotted MNIST pilot &amp; 5-seed benchmark figures from <code className="font-mono text-xs text-[var(--accent)]">results/visual_documentation/</code>. Outdated prototype and pre-fix visuals are archived cleanly on disk and excluded from active views.
             </p>
           </div>
 

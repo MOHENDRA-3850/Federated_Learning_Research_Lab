@@ -90,8 +90,8 @@ export const HeroSection: React.FC = () => {
           {[
             { k: 'Implemented Methods', v: '06 Paradigms' },
             { k: 'Architectural Span', v: '64-D to 256-D (89.6×)' },
-            { k: 'Verified Invariants', v: '63 / 63 Audited Tests' },
-            { k: 'Visual Atlas', v: '16 Empirical Figures' },
+            { k: 'Verified Invariants', v: '135 / 135 Pure Scientific Tests' },
+            { k: 'Visual Atlas', v: '25 Source-Verified Atlas Plates' },
           ].map((stat) => (
             <div key={stat.k}>
               <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">

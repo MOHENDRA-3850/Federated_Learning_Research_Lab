@@ -1,0 +1,491 @@
+{
+  "suite": "fair_baseline_comparison",
+  "git_commit": "f299796",
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "summary_by_method": {
+    "FedAvg": {
+      "status": "completed",
+      "accuracy": {
+        "n": 3,
+        "mean": 0.104167,
+        "std": 0.007217,
+        "ci95": 0.008167,
+        "min": 0.1,
+        "max": 0.1125
+      },
+      "val_accuracy": {
+        "n": 3,
+        "mean": 0.139394,
+        "std": 0.063853,
+        "ci95": 0.072256,
+        "min": 0.072727,
+        "max": 0.2
+      },
+      "upload_mb": {
+        "n": 3,
+        "mean": 4.646912,
+        "std": 0.0,
+        "ci95": 0.0,
+        "min": 4.646912,
+        "max": 4.646912
+      },
+      "download_mb": {
+        "n": 3,
+        "mean": 4.646912,
+        "std": 0.0,
+        "ci95": 0.0,
+        "min": 4.646912,
+        "max": 4.646912
+      },
+      "comm_mb": {
+        "n": 3,
+        "mean": 9.293823,
+        "std": 0.0,
+        "ci95": 0.0,
+        "min": 9.293823,
+        "max": 9.293823
+      },
+      "train_time_sec": {
+        "n": 3,
+        "mean": 1.9338,
+        "std": 2.653182,
+        "ci95": 3.002358,
+        "min": 0.3902,
+        "max": 4.9974
+      },
+      "eval_time_sec": {
+        "n": 3,
+        "mean": 0.199467,
+        "std": 0.004606,
+        "ci95": 0.005212,
+        "min": 0.195,
+        "max": 0.2042
+      },
+      "comm_agg_time_sec": {
+        "n": 3,
+        "mean": 0.0232,
+        "std": 0.000781,
+        "ci95": 0.000884,
+        "min": 0.0227,
+        "max": 0.0241
+      },
+      "runtime_sec": {
+        "n": 3,
+        "mean": 2.346733,
+        "std": 2.662403,
+        "ci95": 3.012792,
+        "min": 0.8024,
+        "max": 5.421
+      },
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "none_parameter_averaging",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 0,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "eee29cae4752",
+        "data_access_assumptions": "Clients train supervised on private partitions; server averages homogeneous weights; validation and test sets stay strictly read-only."
+      },
+      "client_profiles": [
+        {
+          "client_id": 0,
+          "model_name": "SimpleCNN",
+          "num_params": 152074,
+          "feature_dim": 128
+        },
+        {
+          "client_id": 1,
+          "model_name": "SimpleCNN",
+          "num_params": 152074,
+          "feature_dim": 128
+        },
+        {
+          "client_id": 2,
+          "model_name": "SimpleCNN",
+          "num_params": 152074,
+          "feature_dim": 128
+        },
+        {
+          "client_id": 3,
+          "model_name": "SimpleCNN",
+          "num_params": 152074,
+          "feature_dim": 128
+        }
+      ],
+      "macro_f1": {
+        "n": 3,
+        "mean": 0.018933,
+        "std": 0.001124,
+        "ci95": 0.001272,
+        "min": 0.018182,
+        "max": 0.020225
+      }
+    }
+  },
+  "runs": [
+    {
+      "experiment_id": "bench_fedavg_dirichlet_s42_d20143",
+      "method": "FedAvg",
+      "seed": 42,
+      "status": "completed",
+      "git_commit": "f299796",
+      "dataset_fingerprint": "eee29cae4752",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "none_parameter_averaging",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 0,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "eee29cae4752",
+        "data_access_assumptions": "Clients train supervised on private partitions; server averages homogeneous weights; validation and test sets stay strictly read-only."
+      },
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "local_epochs": 1,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": false,
+        "models": [
+          "SimpleCNN",
+          "SimpleCNN",
+          "SimpleCNN",
+          "SimpleCNN"
+        ],
+        "client_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          },
+          {
+            "client_id": 1,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          },
+          {
+            "client_id": 2,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          },
+          {
+            "client_id": 3,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          }
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.1,
+        "final_val_accuracy": 0.145455,
+        "macro_f1": 0.018182,
+        "upload_mb": 4.646912,
+        "download_mb": 4.646912,
+        "comm_mb": 9.293823,
+        "train_time_sec": 4.9974,
+        "eval_time_sec": 0.1992,
+        "comm_agg_time_sec": 0.0228,
+        "runtime_sec": 5.421,
+        "val_curve": [
+          0.1273,
+          0.1455
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.1125,
+          "std_client_accuracy": 0.0,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.29258
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.1125,
+              "macro_f1": 0.03549,
+              "loss": 2.301929
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.298178
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.29757
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fedavg_dirichlet_s123_cd4bc3",
+      "method": "FedAvg",
+      "seed": 123,
+      "status": "completed",
+      "git_commit": "f299796",
+      "dataset_fingerprint": "2bcbb35ce1aa",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 123,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "none_parameter_averaging",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 0,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "2bcbb35ce1aa",
+        "data_access_assumptions": "Clients train supervised on private partitions; server averages homogeneous weights; validation and test sets stay strictly read-only."
+      },
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "local_epochs": 1,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": false,
+        "models": [
+          "SimpleCNN",
+          "SimpleCNN",
+          "SimpleCNN",
+          "SimpleCNN"
+        ],
+        "client_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          },
+          {
+            "client_id": 1,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          },
+          {
+            "client_id": 2,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          },
+          {
+            "client_id": 3,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          }
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.1,
+        "final_val_accuracy": 0.2,
+        "macro_f1": 0.018391,
+        "upload_mb": 4.646912,
+        "download_mb": 4.646912,
+        "comm_mb": 9.293823,
+        "train_time_sec": 0.4138,
+        "eval_time_sec": 0.195,
+        "comm_agg_time_sec": 0.0241,
+        "runtime_sec": 0.8024,
+        "val_curve": [
+          0.1818,
+          0.2
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.1125,
+          "std_client_accuracy": 0.023385,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.1,
+              "macro_f1": 0.018182,
+              "loss": 2.312205
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.1125,
+              "macro_f1": 0.03289,
+              "loss": 2.307222
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.15,
+              "macro_f1": 0.054535,
+              "loss": 2.306523
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.0875,
+              "macro_f1": 0.024577,
+              "loss": 2.306526
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fedavg_dirichlet_s456_b9d3e4",
+      "method": "FedAvg",
+      "seed": 456,
+      "status": "completed",
+      "git_commit": "f299796",
+      "dataset_fingerprint": "568fe6243c7d",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 456,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "none_parameter_averaging",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 0,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "568fe6243c7d",
+        "data_access_assumptions": "Clients train supervised on private partitions; server averages homogeneous weights; validation and test sets stay strictly read-only."
+      },
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "local_epochs": 1,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": false,
+        "models": [
+          "SimpleCNN",
+          "SimpleCNN",
+          "SimpleCNN",
+          "SimpleCNN"
+        ],
+        "client_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          },
+          {
+            "client_id": 1,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          },
+          {
+            "client_id": 2,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          },
+          {
+            "client_id": 3,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          }
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.1125,
+        "final_val_accuracy": 0.072727,
+        "macro_f1": 0.020225,
+        "upload_mb": 4.646912,
+        "download_mb": 4.646912,
+        "comm_mb": 9.293823,
+        "train_time_sec": 0.3902,
+        "eval_time_sec": 0.2042,
+        "comm_agg_time_sec": 0.0227,
+        "runtime_sec": 0.8168,
+        "val_curve": [
+          0.0727,
+          0.0727
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.1125,
+          "std_client_accuracy": 0.0,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.297888
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.299903
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.298238
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020455,
+              "loss": 2.307122
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

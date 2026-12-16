@@ -1,0 +1,1952 @@
+{
+  "suite": "fair_baseline_comparison",
+  "git_commit": "f299796",
+  "seeds": [
+    42,
+    123,
+    456
+  ],
+  "summary_by_method": {
+    "FedAvg": {
+      "status": "skipped_incompatible",
+      "reason": "FedAvg requires homogeneous state_dict structures and cannot aggregate heterogeneous models."
+    },
+    "FCCL": {
+      "status": "completed",
+      "accuracy": {
+        "n": 3,
+        "mean": 0.097917,
+        "std": 0.001804,
+        "ci95": 0.002042,
+        "min": 0.096875,
+        "max": 0.1
+      },
+      "val_accuracy": {
+        "n": 3,
+        "mean": 0.119697,
+        "std": 0.022423,
+        "ci95": 0.025374,
+        "min": 0.104545,
+        "max": 0.145455
+      },
+      "upload_mb": {
+        "n": 3,
+        "mean": 0.00824,
+        "std": 0.0,
+        "ci95": 0.0,
+        "min": 0.00824,
+        "max": 0.00824
+      },
+      "download_mb": {
+        "n": 3,
+        "mean": 0.00824,
+        "std": 0.0,
+        "ci95": 0.0,
+        "min": 0.00824,
+        "max": 0.00824
+      },
+      "comm_mb": {
+        "n": 3,
+        "mean": 0.016479,
+        "std": 0.0,
+        "ci95": 0.0,
+        "min": 0.016479,
+        "max": 0.016479
+      },
+      "train_time_sec": {
+        "n": 3,
+        "mean": 3.467667,
+        "std": 0.933648,
+        "ci95": 1.056522,
+        "min": 2.6544,
+        "max": 4.4872
+      },
+      "eval_time_sec": {
+        "n": 3,
+        "mean": 0.794067,
+        "std": 0.400099,
+        "ci95": 0.452754,
+        "min": 0.5526,
+        "max": 1.2559
+      },
+      "comm_agg_time_sec": {
+        "n": 3,
+        "mean": 0.000333,
+        "std": 5.8e-05,
+        "ci95": 6.5e-05,
+        "min": 0.0003,
+        "max": 0.0004
+      },
+      "runtime_sec": {
+        "n": 3,
+        "mean": 4.497067,
+        "std": 1.343873,
+        "ci95": 1.520736,
+        "min": 3.4178,
+        "max": 6.0023
+      },
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "unlabeled_public_proxy",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 27,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "eee29cae4752",
+        "data_access_assumptions": "Clients align logits on an unlabeled public proxy batch strictly disjoint from private train, validation, and held-out test splits."
+      },
+      "client_profiles": [
+        {
+          "client_id": 0,
+          "model_name": "SimpleCNN",
+          "num_params": 152074,
+          "feature_dim": 128
+        },
+        {
+          "client_id": 1,
+          "model_name": "ResNetMini",
+          "num_params": 835162,
+          "feature_dim": 256
+        },
+        {
+          "client_id": 2,
+          "model_name": "MobileNetMini",
+          "num_params": 9322,
+          "feature_dim": 64
+        },
+        {
+          "client_id": 3,
+          "model_name": "EfficientNetMini",
+          "num_params": 47986,
+          "feature_dim": 96
+        }
+      ],
+      "macro_f1": {
+        "n": 3,
+        "mean": 0.019849,
+        "std": 0.002314,
+        "ci95": 0.002619,
+        "min": 0.017588,
+        "max": 0.022213
+      }
+    },
+    "FCCL+": {
+      "status": "completed",
+      "accuracy": {
+        "n": 3,
+        "mean": 0.096875,
+        "std": 0.0125,
+        "ci95": 0.014145,
+        "min": 0.084375,
+        "max": 0.109375
+      },
+      "val_accuracy": {
+        "n": 3,
+        "mean": 0.10303,
+        "std": 0.025847,
+        "ci95": 0.029248,
+        "min": 0.081818,
+        "max": 0.131818
+      },
+      "upload_mb": {
+        "n": 3,
+        "mean": 0.029663,
+        "std": 0.0,
+        "ci95": 0.0,
+        "min": 0.029663,
+        "max": 0.029663
+      },
+      "download_mb": {
+        "n": 3,
+        "mean": 0.029663,
+        "std": 0.0,
+        "ci95": 0.0,
+        "min": 0.029663,
+        "max": 0.029663
+      },
+      "comm_mb": {
+        "n": 3,
+        "mean": 0.059326,
+        "std": 0.0,
+        "ci95": 0.0,
+        "min": 0.059326,
+        "max": 0.059326
+      },
+      "train_time_sec": {
+        "n": 3,
+        "mean": 1.679467,
+        "std": 0.323216,
+        "ci95": 0.365754,
+        "min": 1.4413,
+        "max": 2.0474
+      },
+      "eval_time_sec": {
+        "n": 3,
+        "mean": 0.4919,
+        "std": 0.089714,
+        "ci95": 0.10152,
+        "min": 0.4248,
+        "max": 0.5938
+      },
+      "comm_agg_time_sec": {
+        "n": 3,
+        "mean": 0.0004,
+        "std": 0.0001,
+        "ci95": 0.000113,
+        "min": 0.0003,
+        "max": 0.0005
+      },
+      "runtime_sec": {
+        "n": 3,
+        "mean": 2.410467,
+        "std": 0.430298,
+        "ci95": 0.486928,
+        "min": 2.0869,
+        "max": 2.8988
+      },
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "unlabeled_public_proxy",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 27,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "eee29cae4752",
+        "data_access_assumptions": "Clients compute cross-correlation (FCCM) and instance similarity (FISL) on an unlabeled public proxy batch disjoint from val/test."
+      },
+      "client_profiles": [
+        {
+          "client_id": 0,
+          "model_name": "SimpleCNN",
+          "num_params": 152074,
+          "feature_dim": 128
+        },
+        {
+          "client_id": 1,
+          "model_name": "ResNetMini",
+          "num_params": 835162,
+          "feature_dim": 256
+        },
+        {
+          "client_id": 2,
+          "model_name": "MobileNetMini",
+          "num_params": 9322,
+          "feature_dim": 64
+        },
+        {
+          "client_id": 3,
+          "model_name": "EfficientNetMini",
+          "num_params": 47986,
+          "feature_dim": 96
+        }
+      ],
+      "macro_f1": {
+        "n": 3,
+        "mean": 0.020225,
+        "std": 0.004427,
+        "ci95": 0.00501,
+        "min": 0.015178,
+        "max": 0.023454
+      }
+    },
+    "FedHARM": {
+      "status": "completed",
+      "accuracy": {
+        "n": 3,
+        "mean": 0.107292,
+        "std": 0.027303,
+        "ci95": 0.030896,
+        "min": 0.084375,
+        "max": 0.1375
+      },
+      "val_accuracy": {
+        "n": 3,
+        "mean": 0.107576,
+        "std": 0.022422,
+        "ci95": 0.025373,
+        "min": 0.081818,
+        "max": 0.122727
+      },
+      "upload_mb": {
+        "n": 3,
+        "mean": 1.582031,
+        "std": 0.0,
+        "ci95": 0.0,
+        "min": 1.582031,
+        "max": 1.582031
+      },
+      "download_mb": {
+        "n": 3,
+        "mean": 1.582031,
+        "std": 0.0,
+        "ci95": 0.0,
+        "min": 1.582031,
+        "max": 1.582031
+      },
+      "comm_mb": {
+        "n": 3,
+        "mean": 3.164062,
+        "std": 0.0,
+        "ci95": 0.0,
+        "min": 3.164062,
+        "max": 3.164062
+      },
+      "train_time_sec": {
+        "n": 3,
+        "mean": 1.640767,
+        "std": 0.113036,
+        "ci95": 0.127912,
+        "min": 1.5362,
+        "max": 1.7607
+      },
+      "eval_time_sec": {
+        "n": 3,
+        "mean": 0.405133,
+        "std": 0.010083,
+        "ci95": 0.01141,
+        "min": 0.3982,
+        "max": 0.4167
+      },
+      "comm_agg_time_sec": {
+        "n": 3,
+        "mean": 0.000767,
+        "std": 5.8e-05,
+        "ci95": 6.5e-05,
+        "min": 0.0007,
+        "max": 0.0008
+      },
+      "runtime_sec": {
+        "n": 3,
+        "mean": 2.247833,
+        "std": 0.127945,
+        "ci95": 0.144784,
+        "min": 2.1219,
+        "max": 2.3777
+      },
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "labeled_shared_subset",
+        "proxy_labels_available": true,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 27,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "eee29cae4752",
+        "data_access_assumptions": "Per Kastellos et al. (ECCV 2024 Sec. 3.1 & Alg. 1), all clients share a small labeled subset C carved from the pool disjoint from val and test."
+      },
+      "client_profiles": [
+        {
+          "client_id": 0,
+          "model_name": "SimpleCNN",
+          "num_params": 152074,
+          "feature_dim": 128
+        },
+        {
+          "client_id": 1,
+          "model_name": "ResNetMini",
+          "num_params": 835162,
+          "feature_dim": 256
+        },
+        {
+          "client_id": 2,
+          "model_name": "MobileNetMini",
+          "num_params": 9322,
+          "feature_dim": 64
+        },
+        {
+          "client_id": 3,
+          "model_name": "EfficientNetMini",
+          "num_params": 47986,
+          "feature_dim": 96
+        }
+      ],
+      "macro_f1": {
+        "n": 3,
+        "mean": 0.022318,
+        "std": 0.009071,
+        "ci95": 0.010264,
+        "min": 0.015178,
+        "max": 0.032524
+      }
+    },
+    "FedFoA": {
+      "status": "completed",
+      "accuracy": {
+        "n": 3,
+        "mean": 0.1125,
+        "std": 0.009375,
+        "ci95": 0.010609,
+        "min": 0.103125,
+        "max": 0.121875
+      },
+      "val_accuracy": {
+        "n": 3,
+        "mean": 0.131818,
+        "std": 0.043835,
+        "ci95": 0.049603,
+        "min": 0.1,
+        "max": 0.181818
+      },
+      "upload_mb": {
+        "n": 3,
+        "mean": 0.03125,
+        "std": 0.0,
+        "ci95": 0.0,
+        "min": 0.03125,
+        "max": 0.03125
+      },
+      "download_mb": {
+        "n": 3,
+        "mean": 0.019531,
+        "std": 0.010335,
+        "ci95": 0.011695,
+        "min": 0.011719,
+        "max": 0.03125
+      },
+      "comm_mb": {
+        "n": 3,
+        "mean": 0.050781,
+        "std": 0.010335,
+        "ci95": 0.011695,
+        "min": 0.042969,
+        "max": 0.0625
+      },
+      "train_time_sec": {
+        "n": 3,
+        "mean": 0.843733,
+        "std": 0.131976,
+        "ci95": 0.149345,
+        "min": 0.737,
+        "max": 0.9913
+      },
+      "eval_time_sec": {
+        "n": 3,
+        "mean": 1.268967,
+        "std": 0.050648,
+        "ci95": 0.057313,
+        "min": 1.2171,
+        "max": 1.3183
+      },
+      "comm_agg_time_sec": {
+        "n": 3,
+        "mean": 0.000233,
+        "std": 5.8e-05,
+        "ci95": 6.5e-05,
+        "min": 0.0002,
+        "max": 0.0003
+      },
+      "runtime_sec": {
+        "n": 3,
+        "mean": 2.305233,
+        "std": 0.147448,
+        "ci95": 0.166853,
+        "min": 2.151,
+        "max": 2.4448
+      },
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "public_data_free",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 0,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "eee29cae4752",
+        "data_access_assumptions": "Public-data-free federated SSL exchanging upper-triangular R matrices only; evaluated downstream via linear probing on train_sub."
+      },
+      "client_profiles": [
+        {
+          "client_id": 0,
+          "model_name": "SimpleCNN",
+          "num_params": 52714,
+          "feature_dim": 32
+        },
+        {
+          "client_id": 1,
+          "model_name": "ResNetMini",
+          "num_params": 107610,
+          "feature_dim": 32
+        },
+        {
+          "client_id": 2,
+          "model_name": "MobileNetMini",
+          "num_params": 6890,
+          "feature_dim": 32
+        },
+        {
+          "client_id": 3,
+          "model_name": "EfficientNetMini",
+          "num_params": 38002,
+          "feature_dim": 32
+        }
+      ]
+    },
+    "MAPSeg": {
+      "status": "skipped_incompatible",
+      "reason": "MAPSeg is a 3D volumetric segmentation UDA method, not compatible with 2D classification benchmarks."
+    }
+  },
+  "runs": [
+    {
+      "experiment_id": "bench_fedavg_dirichlet_s42_2a7460",
+      "method": "FedAvg",
+      "seed": 42,
+      "status": "skipped_incompatible",
+      "reason": "FedAvg requires homogeneous state_dict structures and cannot aggregate heterogeneous models.",
+      "metrics": null
+    },
+    {
+      "experiment_id": "bench_fedavg_dirichlet_s123_661ed5",
+      "method": "FedAvg",
+      "seed": 123,
+      "status": "skipped_incompatible",
+      "reason": "FedAvg requires homogeneous state_dict structures and cannot aggregate heterogeneous models.",
+      "metrics": null
+    },
+    {
+      "experiment_id": "bench_fedavg_dirichlet_s456_f4005a",
+      "method": "FedAvg",
+      "seed": 456,
+      "status": "skipped_incompatible",
+      "reason": "FedAvg requires homogeneous state_dict structures and cannot aggregate heterogeneous models.",
+      "metrics": null
+    },
+    {
+      "experiment_id": "bench_fccl_dirichlet_s42_fb8230",
+      "method": "FCCL",
+      "seed": 42,
+      "status": "completed",
+      "git_commit": "f299796",
+      "dataset_fingerprint": "eee29cae4752",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "unlabeled_public_proxy",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 27,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "eee29cae4752",
+        "data_access_assumptions": "Clients align logits on an unlabeled public proxy batch strictly disjoint from private train, validation, and held-out test splits."
+      },
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "local_epochs": 1,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ],
+        "client_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          },
+          {
+            "client_id": 1,
+            "model_name": "ResNetMini",
+            "num_params": 835162,
+            "feature_dim": 256
+          },
+          {
+            "client_id": 2,
+            "model_name": "MobileNetMini",
+            "num_params": 9322,
+            "feature_dim": 64
+          },
+          {
+            "client_id": 3,
+            "model_name": "EfficientNetMini",
+            "num_params": 47986,
+            "feature_dim": 96
+          }
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.096875,
+        "final_val_accuracy": 0.109091,
+        "macro_f1": 0.019745,
+        "upload_mb": 0.00824,
+        "download_mb": 0.00824,
+        "comm_mb": 0.016479,
+        "train_time_sec": 4.4872,
+        "eval_time_sec": 1.2559,
+        "comm_agg_time_sec": 0.0004,
+        "runtime_sec": 6.0023,
+        "val_curve": [
+          0.1227,
+          0.1091
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.096875,
+          "std_client_accuracy": 0.020492,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.290802
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.0625,
+              "macro_f1": 0.020348,
+              "loss": 2.319437
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.1,
+              "macro_f1": 0.018182,
+              "loss": 2.313383
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.296528
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fccl_dirichlet_s123_b16924",
+      "method": "FCCL",
+      "seed": 123,
+      "status": "completed",
+      "git_commit": "f299796",
+      "dataset_fingerprint": "2bcbb35ce1aa",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 123,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "unlabeled_public_proxy",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 27,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "2bcbb35ce1aa",
+        "data_access_assumptions": "Clients align logits on an unlabeled public proxy batch strictly disjoint from private train, validation, and held-out test splits."
+      },
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "local_epochs": 1,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ],
+        "client_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          },
+          {
+            "client_id": 1,
+            "model_name": "ResNetMini",
+            "num_params": 835162,
+            "feature_dim": 256
+          },
+          {
+            "client_id": 2,
+            "model_name": "MobileNetMini",
+            "num_params": 9322,
+            "feature_dim": 64
+          },
+          {
+            "client_id": 3,
+            "model_name": "EfficientNetMini",
+            "num_params": 47986,
+            "feature_dim": 96
+          }
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.1,
+        "final_val_accuracy": 0.104545,
+        "macro_f1": 0.022213,
+        "upload_mb": 0.00824,
+        "download_mb": 0.00824,
+        "comm_mb": 0.016479,
+        "train_time_sec": 3.2614,
+        "eval_time_sec": 0.5737,
+        "comm_agg_time_sec": 0.0003,
+        "runtime_sec": 4.0711,
+        "val_curve": [
+          0.0818,
+          0.1045
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.1,
+          "std_client_accuracy": 0.029315,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.1125,
+              "macro_f1": 0.036883,
+              "loss": 2.386418
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.05,
+              "macro_f1": 0.009524,
+              "loss": 2.320799
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.316944
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.125,
+              "macro_f1": 0.022222,
+              "loss": 2.295458
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fccl_dirichlet_s456_6f8573",
+      "method": "FCCL",
+      "seed": 456,
+      "status": "completed",
+      "git_commit": "f299796",
+      "dataset_fingerprint": "568fe6243c7d",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 456,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "unlabeled_public_proxy",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 27,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "568fe6243c7d",
+        "data_access_assumptions": "Clients align logits on an unlabeled public proxy batch strictly disjoint from private train, validation, and held-out test splits."
+      },
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "local_epochs": 1,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ],
+        "client_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          },
+          {
+            "client_id": 1,
+            "model_name": "ResNetMini",
+            "num_params": 835162,
+            "feature_dim": 256
+          },
+          {
+            "client_id": 2,
+            "model_name": "MobileNetMini",
+            "num_params": 9322,
+            "feature_dim": 64
+          },
+          {
+            "client_id": 3,
+            "model_name": "EfficientNetMini",
+            "num_params": 47986,
+            "feature_dim": 96
+          }
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.096875,
+        "final_val_accuracy": 0.145455,
+        "macro_f1": 0.017588,
+        "upload_mb": 0.00824,
+        "download_mb": 0.00824,
+        "comm_mb": 0.016479,
+        "train_time_sec": 2.6544,
+        "eval_time_sec": 0.5526,
+        "comm_agg_time_sec": 0.0003,
+        "runtime_sec": 3.4178,
+        "val_curve": [
+          0.1045,
+          0.1455
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.096875,
+          "std_client_accuracy": 0.022317,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.125,
+              "macro_f1": 0.022222,
+              "loss": 2.281116
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.075,
+              "macro_f1": 0.013953,
+              "loss": 2.305732
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.304216
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.075,
+              "macro_f1": 0.013953,
+              "loss": 2.304862
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fcclplus_dirichlet_s42_89b980",
+      "method": "FCCL+",
+      "seed": 42,
+      "status": "completed",
+      "git_commit": "f299796",
+      "dataset_fingerprint": "eee29cae4752",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "unlabeled_public_proxy",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 27,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "eee29cae4752",
+        "data_access_assumptions": "Clients compute cross-correlation (FCCM) and instance similarity (FISL) on an unlabeled public proxy batch disjoint from val/test."
+      },
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "local_epochs": 1,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ],
+        "client_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          },
+          {
+            "client_id": 1,
+            "model_name": "ResNetMini",
+            "num_params": 835162,
+            "feature_dim": 256
+          },
+          {
+            "client_id": 2,
+            "model_name": "MobileNetMini",
+            "num_params": 9322,
+            "feature_dim": 64
+          },
+          {
+            "client_id": 3,
+            "model_name": "EfficientNetMini",
+            "num_params": 47986,
+            "feature_dim": 96
+          }
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.096875,
+        "final_val_accuracy": 0.131818,
+        "macro_f1": 0.022042,
+        "upload_mb": 0.029663,
+        "download_mb": 0.029663,
+        "comm_mb": 0.059326,
+        "train_time_sec": 2.0474,
+        "eval_time_sec": 0.5938,
+        "comm_agg_time_sec": 0.0004,
+        "runtime_sec": 2.8988,
+        "val_curve": [
+          0.1,
+          0.1318
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.096875,
+          "std_client_accuracy": 0.013622,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.075,
+              "macro_f1": 0.030007,
+              "loss": 2.323227
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.1,
+              "macro_f1": 0.019753,
+              "loss": 2.333338
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.1,
+              "macro_f1": 0.018182,
+              "loss": 2.313258
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.297387
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fcclplus_dirichlet_s123_435b72",
+      "method": "FCCL+",
+      "seed": 123,
+      "status": "completed",
+      "git_commit": "f299796",
+      "dataset_fingerprint": "2bcbb35ce1aa",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 123,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "unlabeled_public_proxy",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 27,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "2bcbb35ce1aa",
+        "data_access_assumptions": "Clients compute cross-correlation (FCCM) and instance similarity (FISL) on an unlabeled public proxy batch disjoint from val/test."
+      },
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "local_epochs": 1,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ],
+        "client_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          },
+          {
+            "client_id": 1,
+            "model_name": "ResNetMini",
+            "num_params": 835162,
+            "feature_dim": 256
+          },
+          {
+            "client_id": 2,
+            "model_name": "MobileNetMini",
+            "num_params": 9322,
+            "feature_dim": 64
+          },
+          {
+            "client_id": 3,
+            "model_name": "EfficientNetMini",
+            "num_params": 47986,
+            "feature_dim": 96
+          }
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.084375,
+        "final_val_accuracy": 0.081818,
+        "macro_f1": 0.015178,
+        "upload_mb": 0.029663,
+        "download_mb": 0.029663,
+        "comm_mb": 0.059326,
+        "train_time_sec": 1.5497,
+        "eval_time_sec": 0.4571,
+        "comm_agg_time_sec": 0.0005,
+        "runtime_sec": 2.2457,
+        "val_curve": [
+          0.0818,
+          0.0818
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.084375,
+          "std_client_accuracy": 0.049509,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.025,
+              "macro_f1": 0.004878,
+              "loss": 2.463042
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.05,
+              "macro_f1": 0.009524,
+              "loss": 2.314841
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.314784
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.15,
+              "macro_f1": 0.026087,
+              "loss": 2.295727
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fcclplus_dirichlet_s456_dae665",
+      "method": "FCCL+",
+      "seed": 456,
+      "status": "completed",
+      "git_commit": "f299796",
+      "dataset_fingerprint": "568fe6243c7d",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 456,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "unlabeled_public_proxy",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 27,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "568fe6243c7d",
+        "data_access_assumptions": "Clients compute cross-correlation (FCCM) and instance similarity (FISL) on an unlabeled public proxy batch disjoint from val/test."
+      },
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "local_epochs": 1,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ],
+        "client_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          },
+          {
+            "client_id": 1,
+            "model_name": "ResNetMini",
+            "num_params": 835162,
+            "feature_dim": 256
+          },
+          {
+            "client_id": 2,
+            "model_name": "MobileNetMini",
+            "num_params": 9322,
+            "feature_dim": 64
+          },
+          {
+            "client_id": 3,
+            "model_name": "EfficientNetMini",
+            "num_params": 47986,
+            "feature_dim": 96
+          }
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.109375,
+        "final_val_accuracy": 0.095454,
+        "macro_f1": 0.023454,
+        "upload_mb": 0.029663,
+        "download_mb": 0.029663,
+        "comm_mb": 0.059326,
+        "train_time_sec": 1.4413,
+        "eval_time_sec": 0.4248,
+        "comm_agg_time_sec": 0.0003,
+        "runtime_sec": 2.0869,
+        "val_curve": [
+          0.0818,
+          0.0955
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.109375,
+          "std_client_accuracy": 0.013622,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.125,
+              "macro_f1": 0.022222,
+              "loss": 2.305036
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.0875,
+              "macro_f1": 0.031145,
+              "loss": 2.307214
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.306742
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.303924
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fedharm_dirichlet_s42_d8da96",
+      "method": "FedHARM",
+      "seed": 42,
+      "status": "completed",
+      "git_commit": "f299796",
+      "dataset_fingerprint": "eee29cae4752",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "labeled_shared_subset",
+        "proxy_labels_available": true,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 27,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "eee29cae4752",
+        "data_access_assumptions": "Per Kastellos et al. (ECCV 2024 Sec. 3.1 & Alg. 1), all clients share a small labeled subset C carved from the pool disjoint from val and test."
+      },
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "local_epochs": 1,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ],
+        "client_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          },
+          {
+            "client_id": 1,
+            "model_name": "ResNetMini",
+            "num_params": 835162,
+            "feature_dim": 256
+          },
+          {
+            "client_id": 2,
+            "model_name": "MobileNetMini",
+            "num_params": 9322,
+            "feature_dim": 64
+          },
+          {
+            "client_id": 3,
+            "model_name": "EfficientNetMini",
+            "num_params": 47986,
+            "feature_dim": 96
+          }
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.1375,
+        "final_val_accuracy": 0.122727,
+        "macro_f1": 0.032524,
+        "upload_mb": 1.582031,
+        "download_mb": 1.582031,
+        "comm_mb": 3.164062,
+        "train_time_sec": 1.7607,
+        "eval_time_sec": 0.3982,
+        "comm_agg_time_sec": 0.0008,
+        "runtime_sec": 2.3777,
+        "val_curve": [
+          0.0955,
+          0.1227
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.1375,
+          "std_client_accuracy": 0.05796,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.2375,
+              "macro_f1": 0.073506,
+              "loss": 2.292598
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.1,
+              "macro_f1": 0.018182,
+              "loss": 2.323296
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.1,
+              "macro_f1": 0.018182,
+              "loss": 2.311285
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.296499
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fedharm_dirichlet_s123_6d4d7f",
+      "method": "FedHARM",
+      "seed": 123,
+      "status": "completed",
+      "git_commit": "f299796",
+      "dataset_fingerprint": "2bcbb35ce1aa",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 123,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "labeled_shared_subset",
+        "proxy_labels_available": true,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 27,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "2bcbb35ce1aa",
+        "data_access_assumptions": "Per Kastellos et al. (ECCV 2024 Sec. 3.1 & Alg. 1), all clients share a small labeled subset C carved from the pool disjoint from val and test."
+      },
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "local_epochs": 1,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ],
+        "client_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          },
+          {
+            "client_id": 1,
+            "model_name": "ResNetMini",
+            "num_params": 835162,
+            "feature_dim": 256
+          },
+          {
+            "client_id": 2,
+            "model_name": "MobileNetMini",
+            "num_params": 9322,
+            "feature_dim": 64
+          },
+          {
+            "client_id": 3,
+            "model_name": "EfficientNetMini",
+            "num_params": 47986,
+            "feature_dim": 96
+          }
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.084375,
+        "final_val_accuracy": 0.081818,
+        "macro_f1": 0.015178,
+        "upload_mb": 1.582031,
+        "download_mb": 1.582031,
+        "comm_mb": 3.164062,
+        "train_time_sec": 1.6254,
+        "eval_time_sec": 0.4167,
+        "comm_agg_time_sec": 0.0008,
+        "runtime_sec": 2.2439,
+        "val_curve": [
+          0.0909,
+          0.0818
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.084375,
+          "std_client_accuracy": 0.049509,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.025,
+              "macro_f1": 0.004878,
+              "loss": 2.426896
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.05,
+              "macro_f1": 0.009524,
+              "loss": 2.319223
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.315713
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.15,
+              "macro_f1": 0.026087,
+              "loss": 2.294888
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fedharm_dirichlet_s456_6fc1c8",
+      "method": "FedHARM",
+      "seed": 456,
+      "status": "completed",
+      "git_commit": "f299796",
+      "dataset_fingerprint": "568fe6243c7d",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 456,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "labeled_shared_subset",
+        "proxy_labels_available": true,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 27,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "568fe6243c7d",
+        "data_access_assumptions": "Per Kastellos et al. (ECCV 2024 Sec. 3.1 & Alg. 1), all clients share a small labeled subset C carved from the pool disjoint from val and test."
+      },
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "local_epochs": 1,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ],
+        "client_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 152074,
+            "feature_dim": 128
+          },
+          {
+            "client_id": 1,
+            "model_name": "ResNetMini",
+            "num_params": 835162,
+            "feature_dim": 256
+          },
+          {
+            "client_id": 2,
+            "model_name": "MobileNetMini",
+            "num_params": 9322,
+            "feature_dim": 64
+          },
+          {
+            "client_id": 3,
+            "model_name": "EfficientNetMini",
+            "num_params": 47986,
+            "feature_dim": 96
+          }
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.1,
+        "final_val_accuracy": 0.118182,
+        "macro_f1": 0.019251,
+        "upload_mb": 1.582031,
+        "download_mb": 1.582031,
+        "comm_mb": 3.164062,
+        "train_time_sec": 1.5362,
+        "eval_time_sec": 0.4005,
+        "comm_agg_time_sec": 0.0007,
+        "runtime_sec": 2.1219,
+        "val_curve": [
+          0.0955,
+          0.1182
+        ],
+        "per_client": {
+          "mean_client_accuracy": 0.1,
+          "std_client_accuracy": 0.015309,
+          "per_client": [
+            {
+              "client_id": 0,
+              "accuracy": 0.075,
+              "macro_f1": 0.013953,
+              "loss": 2.29663
+            },
+            {
+              "client_id": 1,
+              "accuracy": 0.1125,
+              "macro_f1": 0.024,
+              "loss": 2.30604
+            },
+            {
+              "client_id": 2,
+              "accuracy": 0.1,
+              "macro_f1": 0.018824,
+              "loss": 2.307826
+            },
+            {
+              "client_id": 3,
+              "accuracy": 0.1125,
+              "macro_f1": 0.020225,
+              "loss": 2.305016
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fedfoa_dirichlet_s42_12fd3f",
+      "method": "FedFoA",
+      "seed": 42,
+      "status": "completed",
+      "git_commit": "f299796",
+      "dataset_fingerprint": "eee29cae4752",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "public_data_free",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 0,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "eee29cae4752",
+        "data_access_assumptions": "Public-data-free federated SSL exchanging upper-triangular R matrices only; evaluated downstream via linear probing on train_sub."
+      },
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "local_epochs": 1,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ],
+        "client_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 52714,
+            "feature_dim": 32
+          },
+          {
+            "client_id": 1,
+            "model_name": "ResNetMini",
+            "num_params": 107610,
+            "feature_dim": 32
+          },
+          {
+            "client_id": 2,
+            "model_name": "MobileNetMini",
+            "num_params": 6890,
+            "feature_dim": 32
+          },
+          {
+            "client_id": 3,
+            "model_name": "EfficientNetMini",
+            "num_params": 38002,
+            "feature_dim": 32
+          }
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.103125,
+        "final_val_accuracy": 0.113637,
+        "macro_f1": null,
+        "upload_mb": 0.03125,
+        "download_mb": 0.011719,
+        "comm_mb": 0.042969,
+        "train_time_sec": 0.9913,
+        "eval_time_sec": 1.2715,
+        "comm_agg_time_sec": 0.0003,
+        "runtime_sec": 2.4448,
+        "val_curve": [],
+        "per_client": {
+          "mean_client_accuracy": 0.103125,
+          "std_client_accuracy": 0.005413,
+          "per_client": [
+            {
+              "client_id": 0,
+              "linear_probe_accuracy": 0.1,
+              "val_linear_probe_accuracy": 0.127273
+            },
+            {
+              "client_id": 1,
+              "linear_probe_accuracy": 0.1,
+              "val_linear_probe_accuracy": 0.127273
+            },
+            {
+              "client_id": 2,
+              "linear_probe_accuracy": 0.1125,
+              "val_linear_probe_accuracy": 0.072727
+            },
+            {
+              "client_id": 3,
+              "linear_probe_accuracy": 0.1,
+              "val_linear_probe_accuracy": 0.127273
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fedfoa_dirichlet_s123_4a0b58",
+      "method": "FedFoA",
+      "seed": 123,
+      "status": "completed",
+      "git_commit": "f299796",
+      "dataset_fingerprint": "2bcbb35ce1aa",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 123,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "public_data_free",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 0,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "2bcbb35ce1aa",
+        "data_access_assumptions": "Public-data-free federated SSL exchanging upper-triangular R matrices only; evaluated downstream via linear probing on train_sub."
+      },
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "local_epochs": 1,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ],
+        "client_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 52714,
+            "feature_dim": 32
+          },
+          {
+            "client_id": 1,
+            "model_name": "ResNetMini",
+            "num_params": 107610,
+            "feature_dim": 32
+          },
+          {
+            "client_id": 2,
+            "model_name": "MobileNetMini",
+            "num_params": 6890,
+            "feature_dim": 32
+          },
+          {
+            "client_id": 3,
+            "model_name": "EfficientNetMini",
+            "num_params": 38002,
+            "feature_dim": 32
+          }
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.1125,
+        "final_val_accuracy": 0.181818,
+        "macro_f1": null,
+        "upload_mb": 0.03125,
+        "download_mb": 0.015625,
+        "comm_mb": 0.046875,
+        "train_time_sec": 0.737,
+        "eval_time_sec": 1.2171,
+        "comm_agg_time_sec": 0.0002,
+        "runtime_sec": 2.151,
+        "val_curve": [],
+        "per_client": {
+          "mean_client_accuracy": 0.1125,
+          "std_client_accuracy": 0.0125,
+          "per_client": [
+            {
+              "client_id": 0,
+              "linear_probe_accuracy": 0.1,
+              "val_linear_probe_accuracy": 0.2
+            },
+            {
+              "client_id": 1,
+              "linear_probe_accuracy": 0.125,
+              "val_linear_probe_accuracy": 0.163636
+            },
+            {
+              "client_id": 2,
+              "linear_probe_accuracy": 0.1,
+              "val_linear_probe_accuracy": 0.2
+            },
+            {
+              "client_id": 3,
+              "linear_probe_accuracy": 0.125,
+              "val_linear_probe_accuracy": 0.163636
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_fedfoa_dirichlet_s456_fbba71",
+      "method": "FedFoA",
+      "seed": 456,
+      "status": "completed",
+      "git_commit": "f299796",
+      "dataset_fingerprint": "568fe6243c7d",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 456,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "public_data_free",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 192,
+          "proxy": 0,
+          "val": 55,
+          "test": 80
+        },
+        "dataset_fingerprint": "568fe6243c7d",
+        "data_access_assumptions": "Public-data-free federated SSL exchanging upper-triangular R matrices only; evaluated downstream via linear probing on train_sub."
+      },
+      "config": {
+        "partition": "dirichlet",
+        "use_domain_shift": false,
+        "rounds": 2,
+        "local_epochs": 1,
+        "num_clients": 4,
+        "samples_per_client": 48,
+        "heterogeneous": true,
+        "models": [
+          "SimpleCNN",
+          "ResNetMini",
+          "MobileNetMini",
+          "EfficientNetMini"
+        ],
+        "client_profiles": [
+          {
+            "client_id": 0,
+            "model_name": "SimpleCNN",
+            "num_params": 52714,
+            "feature_dim": 32
+          },
+          {
+            "client_id": 1,
+            "model_name": "ResNetMini",
+            "num_params": 107610,
+            "feature_dim": 32
+          },
+          {
+            "client_id": 2,
+            "model_name": "MobileNetMini",
+            "num_params": 6890,
+            "feature_dim": 32
+          },
+          {
+            "client_id": 3,
+            "model_name": "EfficientNetMini",
+            "num_params": 38002,
+            "feature_dim": 32
+          }
+        ]
+      },
+      "metrics": {
+        "final_accuracy": 0.121875,
+        "final_val_accuracy": 0.1,
+        "macro_f1": null,
+        "upload_mb": 0.03125,
+        "download_mb": 0.03125,
+        "comm_mb": 0.0625,
+        "train_time_sec": 0.8029,
+        "eval_time_sec": 1.3183,
+        "comm_agg_time_sec": 0.0002,
+        "runtime_sec": 2.3199,
+        "val_curve": [],
+        "per_client": {
+          "mean_client_accuracy": 0.121875,
+          "std_client_accuracy": 0.005413,
+          "per_client": [
+            {
+              "client_id": 0,
+              "linear_probe_accuracy": 0.125,
+              "val_linear_probe_accuracy": 0.109091
+            },
+            {
+              "client_id": 1,
+              "linear_probe_accuracy": 0.125,
+              "val_linear_probe_accuracy": 0.109091
+            },
+            {
+              "client_id": 2,
+              "linear_probe_accuracy": 0.1125,
+              "val_linear_probe_accuracy": 0.072727
+            },
+            {
+              "client_id": 3,
+              "linear_probe_accuracy": 0.125,
+              "val_linear_probe_accuracy": 0.109091
+            }
+          ]
+        }
+      }
+    },
+    {
+      "experiment_id": "bench_mapseg_dirichlet_s42_3e5222",
+      "method": "MAPSeg",
+      "seed": 42,
+      "status": "skipped_incompatible",
+      "reason": "MAPSeg is a 3D volumetric segmentation UDA method, not compatible with 2D classification benchmarks.",
+      "metrics": null
+    },
+    {
+      "experiment_id": "bench_mapseg_dirichlet_s123_e40e74",
+      "method": "MAPSeg",
+      "seed": 123,
+      "status": "skipped_incompatible",
+      "reason": "MAPSeg is a 3D volumetric segmentation UDA method, not compatible with 2D classification benchmarks.",
+      "metrics": null
+    },
+    {
+      "experiment_id": "bench_mapseg_dirichlet_s456_83a297",
+      "method": "MAPSeg",
+      "seed": 456,
+      "status": "skipped_incompatible",
+      "reason": "MAPSeg is a 3D volumetric segmentation UDA method, not compatible with 2D classification benchmarks.",
+      "metrics": null
+    }
+  ]
+}

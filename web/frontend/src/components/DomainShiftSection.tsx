@@ -126,10 +126,10 @@ export const DomainShiftSection: React.FC = () => {
           <div className="surface-card flex flex-col justify-between overflow-hidden rounded-3xl lg:col-span-6">
             <div className="relative bg-[#090d0b] p-3">
               <img
-                src="/research-figures/domain_shift_failure_investigation.png"
-                alt="Domain Shift Failure Investigation Plot"
+                src="/research-atlas/fig_adv_04_domain_shift_recreated.png"
+                alt="Controlled Domain Shift Failure Investigation Plot"
                 loading="lazy"
-                className="h-72 w-full object-contain sm:h-80"
+                className="h-72 w-full rounded-xl bg-[#f8fafc] object-contain sm:h-80"
               />
               <button
                 type="button"
@@ -142,7 +142,7 @@ export const DomainShiftSection: React.FC = () => {
             </div>
             <div className="p-6">
               <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">
-                Authentic Research Artifact · results/figures/domain_shift_failure_investigation.png
+                FIG-X04 · results/domain_shift_investigation.json (Task 33 Standardized Plot)
               </div>
               <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
                 Retained without artificial score inflation: isolates conflicting RGB channel permutations (`np.roll`) combined with Dirichlet (`α=0.5`) skew as the primary cause of Case 7’s 7.5% mode collapse—motivating representation-alignment algorithms such as FCCL+ and FedFoA.
@@ -165,7 +165,7 @@ export const DomainShiftSection: React.FC = () => {
           >
             <div className="mb-3 flex items-center justify-between">
               <span className="font-mono text-xs text-[var(--ink-primary)]">
-                domain_shift_failure_investigation.png
+                fig_adv_04_domain_shift_recreated.png
               </span>
               <button
                 type="button"
@@ -177,9 +177,9 @@ export const DomainShiftSection: React.FC = () => {
               </button>
             </div>
             <img
-              src="/research-figures/domain_shift_failure_investigation.png"
+              src="/research-atlas/fig_adv_04_domain_shift_recreated.png"
               alt="Domain Shift Failure Investigation Enlarged"
-              className="max-h-[72vh] w-auto rounded-xl bg-[#090d0b] p-2 object-contain"
+              className="max-h-[72vh] w-auto rounded-xl bg-[#f8fafc] p-2 object-contain"
             />
           </div>
         </div>

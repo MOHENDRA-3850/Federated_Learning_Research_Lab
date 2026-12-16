@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="1032.84pt" height="588.566156pt" viewBox="0 0 1032.84 588.566156" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-12T23:21:33.671670</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 588.566156 
+L 1032.84 588.566156 
+L 1032.84 0 
+L 0 0 
+z
+" style="fill: #f8fafc"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 22.23216 71.7768 
+L 1010.60784 71.7768 
+Q 1019.72196 71.7768 1019.72196 66.72888 
+L 1019.72196 19.61496 
+Q 1019.72196 14.56704 1010.60784 14.56704 
+L 22.23216 14.56704 
+Q 13.11804 14.56704 13.11804 19.61496 
+L 13.11804 66.72888 
+Q 13.11804 71.7768 22.23216 71.7768 
+z
+" clip-path="url(#p4b973f4b2f)" style="fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 15.1434 70.65504 
+L 26.78922 70.65504 
+L 26.78922 15.6888 
+L 15.1434 15.6888 
+z
+" clip-path="url(#p4b973f4b2f)" style="fill: #dc2626"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 36.91602 302.57892 
+L 499.71078 302.57892 
+Q 507.81222 302.57892 507.81222 298.09188 
+L 507.81222 92.24892 
+Q 507.81222 87.76188 499.71078 87.76188 
+L 36.91602 87.76188 
+Q 28.81458 87.76188 28.81458 92.24892 
+L 28.81458 298.09188 
+Q 28.81458 302.57892 36.91602 302.57892 
+z
+" clip-path="url(#p4b973f4b2f)" style="fill: #fef3c7; stroke: #d97706; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 35.397 114.12324 
+L 501.2298 114.12324 
+Q 507.81222 114.12324 507.81222 110.47752 
+L 507.81222 91.4076 
+Q 507.81222 87.76188 501.2298 87.76188 
+L 35.397 87.76188 
+Q 28.81458 87.76188 28.81458 91.4076 
+L 28.81458 110.47752 
+Q 28.81458 114.12324 35.397 114.12324 
+z
+" clip-path="url(#p4b973f4b2f)" style="fill: #d97706"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 29.32092 113.8428 
+L 507.30588 113.8428 
+L 507.30588 107.67312 
+L 29.32092 107.67312 
+z
+" clip-path="url(#p4b973f4b2f)" style="fill: #d97706"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 533.12922 302.57892 
+L 995.92398 302.57892 
+Q 1004.02542 302.57892 1004.02542 298.09188 
+L 1004.02542 92.24892 
+Q 1004.02542 87.76188 995.92398 87.76188 
+L 533.12922 87.76188 
+Q 525.02778 87.76188 525.02778 92.24892 
+L 525.02778 298.09188 
+Q 525.02778 302.57892 533.12922 302.57892 
+z
+" clip-path="url(#p4b973f4b2f)" style="fill: #fee2e2; stroke: #dc2626; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 531.6102 114.12324 
+L 997.443 114.12324 
+Q 1004.02542 114.12324 1004.02542 110.47752 
+L 1004.02542 91.4076 
+Q 1004.02542 87.76188 997.443 87.76188 
+L 531.6102 87.76188 
+Q 525.02778 87.76188 525.02778 91.4076 
+L 525.02778 110.47752 
+Q 525.02778 114.12324 531.6102 114.12324 
+z
+" clip-path="url(#p4b973f4b2f)" style="fill: #dc2626"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 525.53412 113.8428 
+L 1003.51908 113.8428 
+L 1003.51908 107.67312 
+L 525.53412 107.67312 
+z
+" clip-path="url(#p4b973f4b2f)" style="fill: #dc2626"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 36.91602 532.53972 
+L 995.92398 532.53972 
+Q 1004.02542 532.53972 1004.02542 528.05268 
+L 1004.02542 325.01412 
+Q 1004.02542 320.52708 995.92398 320.52708 
+L 36.91602 320.52708 
+Q 28.81458 320.52708 28.81458 325.01412 
+L 28.81458 528.05268 
+Q 28.81458 532.53972 36.91602 532.53972 
+z
+" clip-path="url(#p4b973f4b2f)" style="fill: #ffffff; stroke: #0f172a; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 35.397 346.88844 
+L 997.443 346.88844 
+Q 1004.02542 346.88844 1004.02542 343.24272 
+L 1004.02542 324.1728 
+Q 1004.02542 320.52708 997.443 320.52708 
+L 35.397 320.52708 
+Q 28.81458 320.52708 28.81458 324.1728 
+L 28.81458 343.24272 
+Q 28.81458 346.88844 35.397 346.88844 
+z
+" clip-path="url(#p4b973f4b2f)" style="fill: #0f172a"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 29.32092 346.608 
+L 1003.51908 346.608 
+L 1003.51908 340.43832 
+L 29.32092 340.43832 
+z
+" clip-path="url(#p4b973f4b2f)" style="fill: #0f172a"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #dc2626" x="36.40968" y="32.47918" transform="rotate(-0 36.40968 32.47918)">FIGURE X05 · FORENSIC PROVENANCE &amp; UNAVAILABLE DATA GOVERNANCE</text>
+   </g>
+   <g id="text_2">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="36.40968" y="51.195366" transform="rotate(-0 36.40968 51.195366)">Audit of Excluded Prototype Figures &amp; Unavailable Representation / Saliency Tensors</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 8.1px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #334155" x="36.40968" y="64.925173" transform="rotate(-0 36.40968 64.925173)">Why prototype_run.json and prototype_instrumented_matrices.npz Are Removed from Current Research Views</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #ffffff" x="42.48576" y="103.221388" transform="rotate(-0 42.48576 103.221388)">PROTOTYPE FIGURE 1: accuracy_curve.png -&gt; VERIFIED BUT HISTORICAL</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="128.106797" transform="rotate(-0 42.48576 128.106797)">Provenance: results/prototype_run.json (2026-11-27T13:29:22Z)</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="143.530997" transform="rotate(-0 42.48576 143.530997)">Config: Synthetic 3×32×32 RGB, 200 samples/client, 5 rounds, homogeneous SimpleCNN</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="156.711677" transform="rotate(-0 42.48576 156.711677)">(NOT MNIST!).</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="172.135877" transform="rotate(-0 42.48576 172.135877)">Plotted Curve: [8.0%, 14.5%, 25.0%, 31.0%, 47.0%].</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="187.868077" transform="rotate(-0 42.48576 187.868077)">Forensic Finding: In that older pre-Task 3 code version, per-round `test_accuracy`</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="201.048757" transform="rotate(-0 42.48576 201.048757)">literally duplicated `val_accuracy` (actual final test accuracy = 46.0%).</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="216.164957" transform="rotate(-0 42.48576 216.164957)">Decision: REMOVED from current MNIST/verified showcase sections; preserved</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="229.345637" transform="rotate(-0 42.48576 229.345637)">untouched on disk solely as historical artifact.</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #ffffff" x="538.69896" y="103.300841" transform="rotate(-0 538.69896 103.300841)">PROTOTYPE FIGURE 2: client_linear_cka_matrix.png -&gt; UNVERIFIED / REMOVED</text>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="538.69896" y="128.106797" transform="rotate(-0 538.69896 128.106797)">Provenance Claimed: results/matrices/prototype_instrumented_matrices.npz</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="538.69896" y="143.530997" transform="rotate(-0 538.69896 143.530997)">Forensic Contradiction: The .npz file (mtime 2026-12-11T11:08Z) contains</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="538.69896" y="156.711677" transform="rotate(-0 538.69896 156.711677)">CKA[0,1..3] = [1.0, 0.7746, 0.8921, 0.7446], which DISAGREES with</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="538.69896" y="169.892357" transform="rotate(-0 538.69896 169.892357)">prototype_instrumented_run.json (2026-11-27T13:30Z: [1.0, 0.6812, 0.7495,</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="538.69896" y="183.073037" transform="rotate(-0 538.69896 183.073037)">0.6828]).</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="538.69896" y="198.497237" transform="rotate(-0 538.69896 198.497237)">Missing Activations: Raw (K, N, D) activation tensors were NOT persisted, and both</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="538.69896" y="211.677917" transform="rotate(-0 538.69896 211.677917)">artifacts came from homogeneous SimpleCNN synthetic runs — NOT current</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="538.69896" y="224.858597" transform="rotate(-0 538.69896 224.858597)">heterogeneous MNIST models!</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="538.69896" y="240.282797" transform="rotate(-0 538.69896 240.282797)">Decision: UNVERIFIED — REMOVED FROM PUBLIC RESEARCH PRESENTATION.</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #ffffff" x="42.48576" y="336.191197" transform="rotate(-0 42.48576 336.191197)">CURRENT UNAVAILABLE ADVANCED DATA REGISTRY (NEVER MANUFACTURED)</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="360.871997" transform="rotate(-0 42.48576 360.871997)">1. MNIST Heterogeneous Client Linear CKA Matrix: NOT AVAILABLE —</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="374.360677" transform="rotate(-0 42.48576 374.360677)">`mnist_pilot_results.json` stores logits, predictions, and scalar metrics but did</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="387.233357" transform="rotate(-0 42.48576 387.233357)">NOT extract or save (K, N_probe, D_k) hidden-layer activation tensors across</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="400.414037" transform="rotate(-0 42.48576 400.414037)">SimpleCNN/ResNetMini/MobileNetMini/EfficientNetMini.</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="415.838237" transform="rotate(-0 42.48576 415.838237)">2. Feature-Dimension Correlation &amp; Cosine Similarity Matrices (MNIST): NOT</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="429.018917" transform="rotate(-0 42.48576 429.018917)">AVAILABLE — Same dependency; requires passing a deterministic unlabeled shared</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="442.199597" transform="rotate(-0 42.48576 442.199597)">probe batch through all 4 saved MNIST client checkpoints after training and</text>
+   </g>
+   <g id="text_31">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="455.688277" transform="rotate(-0 42.48576 455.688277)">running `src/visualization/matrices.py`.</text>
+   </g>
+   <g id="text_32">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="470.804477" transform="rotate(-0 42.48576 470.804477)">3. FedHARM Raw Gradient-Saliency Distribution Histograms: NOT AVAILABLE — Top-k</text>
+   </g>
+   <g id="text_33">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="484.018844" transform="rotate(-0 42.48576 484.018844)">indices and |d p_c / d F^b| scalar histograms were not logged during the Task 28B</text>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="497.473837" transform="rotate(-0 42.48576 497.473837)">CPU pilot run (`fedharm_pilot.json`).</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="512.590037" transform="rotate(-0 42.48576 512.590037)">4. Post-Task 6 Real-Data / Synthetic Method Component Ablations: NOT AVAILABLE —</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="526.078717" transform="rotate(-0 42.48576 526.078717)">`results/benchmarks/ablation_studies.json` is pre-Task 6 historical only</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 7.7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="42.48576" y="538.951397" transform="rotate(-0 42.48576 538.951397)">(~11.25%); no post-fix multi-seed ablation run has been executed.</text>
+   </g>
+  </g>
+  <g id="text_38">
+   <text style="font-size: 7.8px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #64748b" x="15.3" y="576.864" transform="rotate(-0 15.3 576.864)">Task 32 + Task 33 Forensic Verification Standard: Unavailable matrices are explicitly documented rather than interpolated or backfilled from legacy prototype runs.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p4b973f4b2f">
+   <rect x="10.08" y="10.08" width="1012.68" height="560.88"/>
+  </clipPath>
+ </defs>
+</svg>

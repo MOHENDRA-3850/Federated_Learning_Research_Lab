@@ -160,6 +160,48 @@ export const ArchitectureSection: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {/* Verified Static System Blueprints */}
+        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {[
+            {
+              title: 'FIG-S01 · Master Research Lab Pipeline',
+              src: '/research-atlas/fig_sys_01_lab_architecture.png',
+              caption:
+                'Pure Python engine, 4-way SHA-256 split guard, atomic experiment runners, and offline static showcase publisher (FastAPI/SQLite permanently retired).',
+            },
+            {
+              title: 'FIG-S02 · Homogeneous vs. Heterogeneous FL Foundations',
+              src: '/research-atlas/fig_sys_02_fl_paradigms.png',
+              caption:
+                'Contrasts FedAvg coordinate weight averaging (Group A) against non-parameter bridges used across incompatible client architectures (Groups B, C, D).',
+            },
+          ].map((plate) => (
+            <figure
+              key={plate.src}
+              className="surface-card overflow-hidden rounded-2xl border border-[var(--border-hairline)]"
+            >
+              <div className="bg-[#f8fafc] p-2">
+                <a href={plate.src} target="_blank" rel="noopener noreferrer" className="block">
+                  <img
+                    src={plate.src}
+                    alt={plate.title}
+                    loading="lazy"
+                    className="h-64 w-full rounded-xl object-contain transition duration-300 hover:scale-[1.01] sm:h-72"
+                  />
+                </a>
+              </div>
+              <figcaption className="border-t border-[var(--border-hairline)] px-4 py-3">
+                <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
+                  {plate.title}
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                  {plate.caption}
+                </p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
     </section>
   );

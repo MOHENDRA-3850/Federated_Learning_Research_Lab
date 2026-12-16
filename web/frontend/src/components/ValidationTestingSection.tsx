@@ -30,7 +30,7 @@ export const ValidationTestingSection: React.FC = () => {
               Scientific Validation &amp; Testing
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">
-              Deterministic breakdown across all 7 repository test categories. Every metric is sourced strictly from verified <code className="font-mono text-xs text-[var(--accent)]">unittest</code> execution logs.
+              Deterministic breakdown across all 6 pure scientific test categories. Every metric is sourced strictly from verified <code className="font-mono text-xs text-[var(--accent)]">unittest</code> execution logs.
             </p>
           </div>
 
@@ -86,7 +86,7 @@ export const ValidationTestingSection: React.FC = () => {
           </div>
         </div>
 
-        {/* 7-Category Timeline & Expandable Module Logs */}
+        {/* 6-Category Timeline & Expandable Module Logs */}
         <div className="mt-6 space-y-3">
           {TEST_CATEGORIES.map((cat) => {
             const isOpen = expandedCat === cat.id;

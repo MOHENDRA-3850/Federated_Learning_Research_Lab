@@ -1,0 +1,693 @@
+{
+  "suite": "ablation_studies",
+  "git_commit": "f299796",
+  "seed": 42,
+  "fccl_plus": [
+    {
+      "experiment_id": "ablate_fcclplus_full_fccl_plus_s42_64b9f7",
+      "method": "FCCL+",
+      "variant": "full_fccl_plus",
+      "seed": 42,
+      "git_commit": "f299796",
+      "dataset_fingerprint": "40c9bcb68f1a",
+      "config": {
+        "rounds": 2,
+        "variant": "full_fccl_plus"
+      },
+      "metrics": {
+        "accuracy": 0.15
+      },
+      "status": "completed",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "unlabeled_public_proxy",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 84,
+          "proxy": 12,
+          "val": 24,
+          "test": 40
+        },
+        "dataset_fingerprint": "40c9bcb68f1a",
+        "data_access_assumptions": "Clients compute cross-correlation (FCCM) and instance similarity (FISL) on an unlabeled public proxy batch disjoint from val/test."
+      }
+    },
+    {
+      "experiment_id": "ablate_fcclplus_without_fccm_s42_5192a2",
+      "method": "FCCL+",
+      "variant": "without_fccm",
+      "seed": 42,
+      "git_commit": "f299796",
+      "dataset_fingerprint": "40c9bcb68f1a",
+      "config": {
+        "rounds": 2,
+        "variant": "without_fccm"
+      },
+      "metrics": {
+        "accuracy": 0.125
+      },
+      "status": "completed",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "unlabeled_public_proxy",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 84,
+          "proxy": 12,
+          "val": 24,
+          "test": 40
+        },
+        "dataset_fingerprint": "40c9bcb68f1a",
+        "data_access_assumptions": "Clients compute cross-correlation (FCCM) and instance similarity (FISL) on an unlabeled public proxy batch disjoint from val/test."
+      }
+    },
+    {
+      "experiment_id": "ablate_fcclplus_without_fisl_s42_0715e4",
+      "method": "FCCL+",
+      "variant": "without_fisl",
+      "seed": 42,
+      "git_commit": "f299796",
+      "dataset_fingerprint": "40c9bcb68f1a",
+      "config": {
+        "rounds": 2,
+        "variant": "without_fisl"
+      },
+      "metrics": {
+        "accuracy": 0.125
+      },
+      "status": "completed",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "unlabeled_public_proxy",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 84,
+          "proxy": 12,
+          "val": 24,
+          "test": 40
+        },
+        "dataset_fingerprint": "40c9bcb68f1a",
+        "data_access_assumptions": "Clients compute cross-correlation (FCCM) and instance similarity (FISL) on an unlabeled public proxy batch disjoint from val/test."
+      }
+    },
+    {
+      "experiment_id": "ablate_fcclplus_without_fntd_s42_03a5dc",
+      "method": "FCCL+",
+      "variant": "without_fntd",
+      "seed": 42,
+      "git_commit": "f299796",
+      "dataset_fingerprint": "40c9bcb68f1a",
+      "config": {
+        "rounds": 2,
+        "variant": "without_fntd"
+      },
+      "metrics": {
+        "accuracy": 0.125
+      },
+      "status": "completed",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "unlabeled_public_proxy",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 84,
+          "proxy": 12,
+          "val": 24,
+          "test": 40
+        },
+        "dataset_fingerprint": "40c9bcb68f1a",
+        "data_access_assumptions": "Clients compute cross-correlation (FCCM) and instance similarity (FISL) on an unlabeled public proxy batch disjoint from val/test."
+      }
+    },
+    {
+      "experiment_id": "ablate_fcclplus_without_private_ce_s42_1897fb",
+      "method": "FCCL+",
+      "variant": "without_private_ce",
+      "seed": 42,
+      "git_commit": "f299796",
+      "dataset_fingerprint": "40c9bcb68f1a",
+      "config": {
+        "rounds": 2,
+        "variant": "without_private_ce"
+      },
+      "metrics": {
+        "accuracy": 0.0625
+      },
+      "status": "completed",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "unlabeled_public_proxy",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 84,
+          "proxy": 12,
+          "val": 24,
+          "test": 40
+        },
+        "dataset_fingerprint": "40c9bcb68f1a",
+        "data_access_assumptions": "Clients compute cross-correlation (FCCM) and instance similarity (FISL) on an unlabeled public proxy batch disjoint from val/test."
+      }
+    }
+  ],
+  "fedfoa": [
+    {
+      "experiment_id": "ablate_fedfoa_contrastive_only_s42_de8339",
+      "method": "FedFoA",
+      "variant": "contrastive_only",
+      "seed": 42,
+      "git_commit": "f299796",
+      "dataset_fingerprint": "0b833cee0cd6",
+      "config": {
+        "use_lc": true,
+        "use_la": false,
+        "lam": 0.01,
+        "clients": 2
+      },
+      "metrics": {
+        "linear_probe_accuracy": 0.1125
+      },
+      "status": "completed",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.8,
+          "proxy": 0.0,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "iid",
+        "public_proxy_protocol": "public_data_free",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 80,
+          "proxy": 0,
+          "val": 20,
+          "test": 40
+        },
+        "dataset_fingerprint": "0b833cee0cd6",
+        "data_access_assumptions": "Public-data-free federated SSL exchanging upper-triangular R matrices only; evaluated downstream via linear probing on train_sub."
+      }
+    },
+    {
+      "experiment_id": "ablate_fedfoa_calibration_only_s42_865177",
+      "method": "FedFoA",
+      "variant": "calibration_only",
+      "seed": 42,
+      "git_commit": "f299796",
+      "dataset_fingerprint": "0b833cee0cd6",
+      "config": {
+        "use_lc": false,
+        "use_la": true,
+        "lam": 0.01,
+        "clients": 2
+      },
+      "metrics": {
+        "linear_probe_accuracy": 0.1375
+      },
+      "status": "completed",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.8,
+          "proxy": 0.0,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "iid",
+        "public_proxy_protocol": "public_data_free",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 80,
+          "proxy": 0,
+          "val": 20,
+          "test": 40
+        },
+        "dataset_fingerprint": "0b833cee0cd6",
+        "data_access_assumptions": "Public-data-free federated SSL exchanging upper-triangular R matrices only; evaluated downstream via linear probing on train_sub."
+      }
+    },
+    {
+      "experiment_id": "ablate_fedfoa_full_fedfoa_s42_f1db73",
+      "method": "FedFoA",
+      "variant": "full_fedfoa",
+      "seed": 42,
+      "git_commit": "f299796",
+      "dataset_fingerprint": "0b833cee0cd6",
+      "config": {
+        "use_lc": true,
+        "use_la": true,
+        "lam": 0.01,
+        "clients": 2
+      },
+      "metrics": {
+        "linear_probe_accuracy": 0.1125
+      },
+      "status": "completed",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.8,
+          "proxy": 0.0,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "iid",
+        "public_proxy_protocol": "public_data_free",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 80,
+          "proxy": 0,
+          "val": 20,
+          "test": 40
+        },
+        "dataset_fingerprint": "0b833cee0cd6",
+        "data_access_assumptions": "Public-data-free federated SSL exchanging upper-triangular R matrices only; evaluated downstream via linear probing on train_sub."
+      }
+    },
+    {
+      "experiment_id": "ablate_fedfoa_lambda_0.1_s42_180cd2",
+      "method": "FedFoA",
+      "variant": "lambda_0.1",
+      "seed": 42,
+      "git_commit": "f299796",
+      "dataset_fingerprint": "0b833cee0cd6",
+      "config": {
+        "use_lc": true,
+        "use_la": true,
+        "lam": 0.1,
+        "clients": 2
+      },
+      "metrics": {
+        "linear_probe_accuracy": 0.1
+      },
+      "status": "completed",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.8,
+          "proxy": 0.0,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "iid",
+        "public_proxy_protocol": "public_data_free",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 80,
+          "proxy": 0,
+          "val": 20,
+          "test": 40
+        },
+        "dataset_fingerprint": "0b833cee0cd6",
+        "data_access_assumptions": "Public-data-free federated SSL exchanging upper-triangular R matrices only; evaluated downstream via linear probing on train_sub."
+      }
+    },
+    {
+      "experiment_id": "ablate_fedfoa_clients_3_s42_137b40",
+      "method": "FedFoA",
+      "variant": "clients_3",
+      "seed": 42,
+      "git_commit": "f299796",
+      "dataset_fingerprint": "c673f4192f91",
+      "config": {
+        "use_lc": true,
+        "use_la": true,
+        "lam": 0.01,
+        "clients": 3
+      },
+      "metrics": {
+        "linear_probe_accuracy": 0.108333
+      },
+      "status": "completed",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.8,
+          "proxy": 0.0,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "iid",
+        "public_proxy_protocol": "public_data_free",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 120,
+          "proxy": 0,
+          "val": 30,
+          "test": 40
+        },
+        "dataset_fingerprint": "c673f4192f91",
+        "data_access_assumptions": "Public-data-free federated SSL exchanging upper-triangular R matrices only; evaluated downstream via linear probing on train_sub."
+      }
+    }
+  ],
+  "fedharm": [
+    {
+      "experiment_id": "ablate_fedharm_without_alignment_s42_7cb306",
+      "method": "FedHARM",
+      "variant": "without_alignment",
+      "seed": 42,
+      "git_commit": "f299796",
+      "dataset_fingerprint": "3ce5f1adb1f4",
+      "config": {
+        "rounds": 2,
+        "variant": "without_alignment"
+      },
+      "metrics": {
+        "accuracy": 0.0875
+      },
+      "status": "completed",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "labeled_shared_subset",
+        "proxy_labels_available": true,
+        "sample_counts": {
+          "train": 95,
+          "proxy": 14,
+          "val": 27,
+          "test": 40
+        },
+        "dataset_fingerprint": "3ce5f1adb1f4",
+        "data_access_assumptions": "Per Kastellos et al. (ECCV 2024 Sec. 3.1 & Alg. 1), all clients share a small labeled subset C carved from the pool disjoint from val and test."
+      }
+    },
+    {
+      "experiment_id": "ablate_fedharm_without_iterative_refinement_s42_2483e1",
+      "method": "FedHARM",
+      "variant": "without_iterative_refinement",
+      "seed": 42,
+      "git_commit": "f299796",
+      "dataset_fingerprint": "3ce5f1adb1f4",
+      "config": {
+        "rounds": 1,
+        "variant": "without_iterative_refinement"
+      },
+      "metrics": {
+        "accuracy": 0.1125
+      },
+      "status": "completed",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "labeled_shared_subset",
+        "proxy_labels_available": true,
+        "sample_counts": {
+          "train": 95,
+          "proxy": 14,
+          "val": 27,
+          "test": 40
+        },
+        "dataset_fingerprint": "3ce5f1adb1f4",
+        "data_access_assumptions": "Per Kastellos et al. (ECCV 2024 Sec. 3.1 & Alg. 1), all clients share a small labeled subset C carved from the pool disjoint from val and test."
+      }
+    },
+    {
+      "experiment_id": "ablate_fedharm_cosine_only_s42_531e8b",
+      "method": "FedHARM",
+      "variant": "cosine_only",
+      "seed": 42,
+      "git_commit": "f299796",
+      "dataset_fingerprint": "3ce5f1adb1f4",
+      "config": {
+        "rounds": 2,
+        "variant": "cosine_only"
+      },
+      "metrics": {
+        "accuracy": 0.1
+      },
+      "status": "completed",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "labeled_shared_subset",
+        "proxy_labels_available": true,
+        "sample_counts": {
+          "train": 95,
+          "proxy": 14,
+          "val": 27,
+          "test": 40
+        },
+        "dataset_fingerprint": "3ce5f1adb1f4",
+        "data_access_assumptions": "Per Kastellos et al. (ECCV 2024 Sec. 3.1 & Alg. 1), all clients share a small labeled subset C carved from the pool disjoint from val and test."
+      }
+    },
+    {
+      "experiment_id": "ablate_fedharm_full_fedharm_s42_9f8650",
+      "method": "FedHARM",
+      "variant": "full_fedharm",
+      "seed": 42,
+      "git_commit": "f299796",
+      "dataset_fingerprint": "3ce5f1adb1f4",
+      "config": {
+        "rounds": 2,
+        "variant": "full_fedharm"
+      },
+      "metrics": {
+        "accuracy": 0.1125
+      },
+      "status": "completed",
+      "data_protocol": {
+        "dataset_name": "SyntheticDomainDataset",
+        "dataset_version": "1.0_synthetic",
+        "split_proportions": {
+          "train": 0.7,
+          "proxy": 0.1,
+          "val": 0.2
+        },
+        "split_seed": 42,
+        "partition_method": "dirichlet",
+        "public_proxy_protocol": "labeled_shared_subset",
+        "proxy_labels_available": true,
+        "sample_counts": {
+          "train": 95,
+          "proxy": 14,
+          "val": 27,
+          "test": 40
+        },
+        "dataset_fingerprint": "3ce5f1adb1f4",
+        "data_access_assumptions": "Per Kastellos et al. (ECCV 2024 Sec. 3.1 & Alg. 1), all clients share a small labeled subset C carved from the pool disjoint from val and test."
+      }
+    }
+  ],
+  "mapseg": [
+    {
+      "experiment_id": "ablate_mapseg_without_mae_s42_243cd2",
+      "method": "MAPSeg",
+      "variant": "without_mae",
+      "seed": 42,
+      "git_commit": "f299796",
+      "dataset_fingerprint": "d1d3d023e2f9",
+      "config": {
+        "volume_size": 32,
+        "variant": "without_mae"
+      },
+      "metrics": {
+        "dice_mean": 0.035663,
+        "iou_mean": 0.01884
+      },
+      "status": "completed",
+      "data_protocol": {
+        "dataset_name": "SyntheticVolumetricSegDataset",
+        "dataset_version": "1.0_synthetic_3d",
+        "split_proportions": {
+          "train": 1.0,
+          "proxy": 0.0,
+          "val": 0.0
+        },
+        "split_seed": 42,
+        "partition_method": "synthetic_3d_uda",
+        "public_proxy_protocol": "3d_unlabeled_target_uda",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 2,
+          "proxy": 0,
+          "val": 0,
+          "test": 0
+        },
+        "dataset_fingerprint": "d1d3d023e2f9",
+        "data_access_assumptions": "Source server trains on labeled 3D volumes; clients adapt on unlabeled 3D target volumes without target labels."
+      }
+    },
+    {
+      "experiment_id": "ablate_mapseg_without_mpl_s42_b2e482",
+      "method": "MAPSeg",
+      "variant": "without_mpl",
+      "seed": 42,
+      "git_commit": "f299796",
+      "dataset_fingerprint": "d1d3d023e2f9",
+      "config": {
+        "volume_size": 32,
+        "variant": "without_mpl"
+      },
+      "metrics": {
+        "dice_mean": 0.035663,
+        "iou_mean": 0.01884
+      },
+      "status": "completed",
+      "data_protocol": {
+        "dataset_name": "SyntheticVolumetricSegDataset",
+        "dataset_version": "1.0_synthetic_3d",
+        "split_proportions": {
+          "train": 1.0,
+          "proxy": 0.0,
+          "val": 0.0
+        },
+        "split_seed": 42,
+        "partition_method": "synthetic_3d_uda",
+        "public_proxy_protocol": "3d_unlabeled_target_uda",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 2,
+          "proxy": 0,
+          "val": 0,
+          "test": 0
+        },
+        "dataset_fingerprint": "d1d3d023e2f9",
+        "data_access_assumptions": "Source server trains on labeled 3D volumes; clients adapt on unlabeled 3D target volumes without target labels."
+      }
+    },
+    {
+      "experiment_id": "ablate_mapseg_without_glc_s42_41929d",
+      "method": "MAPSeg",
+      "variant": "without_glc",
+      "seed": 42,
+      "git_commit": "f299796",
+      "dataset_fingerprint": "d1d3d023e2f9",
+      "config": {
+        "volume_size": 32,
+        "variant": "without_glc"
+      },
+      "metrics": {
+        "dice_mean": 0.035663,
+        "iou_mean": 0.01884
+      },
+      "status": "completed",
+      "data_protocol": {
+        "dataset_name": "SyntheticVolumetricSegDataset",
+        "dataset_version": "1.0_synthetic_3d",
+        "split_proportions": {
+          "train": 1.0,
+          "proxy": 0.0,
+          "val": 0.0
+        },
+        "split_seed": 42,
+        "partition_method": "synthetic_3d_uda",
+        "public_proxy_protocol": "3d_unlabeled_target_uda",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 2,
+          "proxy": 0,
+          "val": 0,
+          "test": 0
+        },
+        "dataset_fingerprint": "d1d3d023e2f9",
+        "data_access_assumptions": "Source server trains on labeled 3D volumes; clients adapt on unlabeled 3D target volumes without target labels."
+      }
+    },
+    {
+      "experiment_id": "ablate_mapseg_full_mapseg_s42_9f5ed0",
+      "method": "MAPSeg",
+      "variant": "full_mapseg",
+      "seed": 42,
+      "git_commit": "f299796",
+      "dataset_fingerprint": "d1d3d023e2f9",
+      "config": {
+        "volume_size": 32,
+        "variant": "full_mapseg"
+      },
+      "metrics": {
+        "dice_mean": 0.035663,
+        "iou_mean": 0.01884
+      },
+      "status": "completed",
+      "data_protocol": {
+        "dataset_name": "SyntheticVolumetricSegDataset",
+        "dataset_version": "1.0_synthetic_3d",
+        "split_proportions": {
+          "train": 1.0,
+          "proxy": 0.0,
+          "val": 0.0
+        },
+        "split_seed": 42,
+        "partition_method": "synthetic_3d_uda",
+        "public_proxy_protocol": "3d_unlabeled_target_uda",
+        "proxy_labels_available": false,
+        "sample_counts": {
+          "train": 2,
+          "proxy": 0,
+          "val": 0,
+          "test": 0
+        },
+        "dataset_fingerprint": "d1d3d023e2f9",
+        "data_access_assumptions": "Source server trains on labeled 3D volumes; clients adapt on unlabeled 3D target volumes without target labels."
+      }
+    }
+  ]
+}

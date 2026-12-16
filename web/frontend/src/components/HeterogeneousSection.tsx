@@ -2,6 +2,13 @@ import React, { useState } from 'react';
 import { HETEROGENEOUS_MODELS } from '../data/researchData';
 import { AlertTriangle, Cpu } from 'lucide-react';
 
+const MODEL_DIAGRAMS: Record<string, string> = {
+  SimpleCNN: '/research-atlas/fig_mod_01_simplecnn.png',
+  ResNetMini: '/research-atlas/fig_mod_02_resnetmini.png',
+  MobileNetMini: '/research-atlas/fig_mod_03_mobilenetmini.png',
+  EfficientNetMini: '/research-atlas/fig_mod_04_efficientnetmini.png',
+};
+
 export const HeterogeneousSection: React.FC = () => {
   const [selectedName, setSelectedName] = useState<string>('ResNetMini');
   const active =
@@ -162,6 +169,35 @@ export const HeterogeneousSection: React.FC = () => {
                 {active.blocks}
               </div>
             </div>
+
+            {MODEL_DIAGRAMS[active.name] && (
+              <div className="mt-4 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[#f8fafc] p-2">
+                <a href={MODEL_DIAGRAMS[active.name]} target="_blank" rel="noopener noreferrer" className="block">
+                  <img
+                    src={MODEL_DIAGRAMS[active.name]}
+                    alt={`${active.name} Verified Layer Architecture`}
+                    loading="lazy"
+                    className="max-h-52 w-full rounded-xl object-contain transition hover:scale-[1.01]"
+                  />
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="surface-card mt-8 overflow-hidden rounded-3xl border border-[var(--border-hairline)]">
+          <div className="bg-[#f8fafc] p-3">
+            <a href="/research-atlas/fig_mod_05_fleet_comparison.png" target="_blank" rel="noopener noreferrer" className="block">
+              <img
+                src="/research-atlas/fig_mod_05_fleet_comparison.png"
+                alt="Heterogeneous 4-Client Fleet Span & FedHARM Top-k Projection"
+                loading="lazy"
+                className="mx-auto max-h-[380px] w-full rounded-xl object-contain"
+              />
+            </a>
+          </div>
+          <div className="border-t border-[var(--border-hairline)] px-6 py-4 text-xs text-[var(--ink-secondary)]">
+            <strong className="font-mono text-[var(--accent)]">FIG-M05 ·</strong> Parameter span (9,034 to 834,874 = 92.4× on 1-ch MNIST) and spatial map alignments into FedHARM&apos;s canonical Top-(128, 256, 512, 1024) stages.
           </div>
         </div>
       </div>

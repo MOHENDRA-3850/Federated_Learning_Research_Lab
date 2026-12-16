@@ -8,6 +8,33 @@ import {
 } from 'lucide-react';
 import { ALGORITHMS } from '../data/researchData';
 
+const METHOD_DIAGRAMS: Record<string, { src: string; caption: string }> = {
+  fedavg: {
+    src: '/research-atlas/fig_alg_01_fedavg.png',
+    caption: 'FIG-A01 · FedAvg Architecture · Group A Homogeneous Baseline (MNIST Pilot: 97.36%)',
+  },
+  fccl: {
+    src: '/research-atlas/fig_alg_02_fccl.png',
+    caption: 'FIG-A02 · FCCL Architecture · Group B Unlabeled Proxy (MNIST Pilot: 81.27%, 0.0293 MiB)',
+  },
+  fccl_plus: {
+    src: '/research-atlas/fig_alg_03_fccl_plus.png',
+    caption: 'FIG-A03 · FCCL+ Architecture · Group B Dual-View FISL + FNTD (MNIST Pilot: 83.93%)',
+  },
+  fedharm: {
+    src: '/research-atlas/fig_alg_04_fedharm.png',
+    caption: 'FIG-A04 · FedHARM Reduced Labeled Variant · Task 26 Connected Graph (MNIST Pilot: 97.235%)',
+  },
+  fedfoa: {
+    src: '/research-atlas/fig_alg_05_fedfoa.png',
+    caption: 'FIG-A05 · FedFoA Architecture · Group D Public-Free QR + Procrustes (MNIST: NOT RUN)',
+  },
+  mapseg: {
+    src: '/research-atlas/fig_alg_06_mapseg.png',
+    caption: 'FIG-A06 · MAPSeg Architecture · 3D MAE + MPL + GLC (Synthetic 32³ Unit-Tested; Clinical: NOT RUN)',
+  },
+};
+
 export const AlgorithmsSection: React.FC = () => {
   const [activeId, setActiveId] = useState<string>('fccl_plus');
 
@@ -161,6 +188,34 @@ export const AlgorithmsSection: React.FC = () => {
                   ))}
                 </ol>
               </div>
+
+              {/* Architectural Flow Diagram */}
+              {METHOD_DIAGRAMS[active.id] && (
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-muted)]">
+                    Verified Architectural Diagram
+                  </div>
+                  <div className="mt-2 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[#f8fafc] p-2">
+                    <a
+                      href={METHOD_DIAGRAMS[active.id].src}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block"
+                      title="Open high-resolution PNG in new tab"
+                    >
+                      <img
+                        src={METHOD_DIAGRAMS[active.id].src}
+                        alt={METHOD_DIAGRAMS[active.id].caption}
+                        loading="lazy"
+                        className="max-h-[340px] w-full rounded-xl object-contain transition duration-300 hover:scale-[1.01]"
+                      />
+                    </a>
+                  </div>
+                  <p className="mt-1.5 font-mono text-[11px] text-[var(--ink-muted)]">
+                    {METHOD_DIAGRAMS[active.id].caption} (click image for full resolution)
+                  </p>
+                </div>
+              )}
 
               {/* Source, Deviations & Limitations */}
               <div className="grid grid-cols-1 gap-4 border-t border-[var(--border-hairline)] pt-5 md:grid-cols-2">

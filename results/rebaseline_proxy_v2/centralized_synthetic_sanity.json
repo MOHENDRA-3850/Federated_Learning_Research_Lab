@@ -1,0 +1,353 @@
+{
+  "experiment_id": "centralized_sanity_simplecnn_s42_56bd45",
+  "method": "CentralizedSanityBaseline",
+  "status": "completed",
+  "git_commit": "f299796",
+  "seed": 42,
+  "dataset_fingerprint": "eee29cae4752",
+  "data_protocol": {
+    "dataset_name": "SyntheticDomainDataset",
+    "dataset_version": "1.0_synthetic",
+    "split_proportions": {
+      "train": 0.7,
+      "proxy": 0.1,
+      "val": 0.2
+    },
+    "split_seed": 42,
+    "sample_counts": {
+      "train": 192,
+      "proxy_held_unused": 27,
+      "val": 55,
+      "test": 80
+    },
+    "dataset_fingerprint": "eee29cae4752",
+    "selection_protocol": "checkpoint_selected_on_validation_only_test_evaluated_once"
+  },
+  "training_config": {
+    "model_name": "SimpleCNN",
+    "num_params": 152074,
+    "optimizer": "Adam",
+    "learning_rate": 0.003,
+    "epochs": 15,
+    "batch_size": 32,
+    "seed": 42,
+    "selection_criterion": "best_val_accuracy_tiebreak_lowest_val_loss"
+  },
+  "selection_summary": {
+    "selected_epoch": 10,
+    "best_val_accuracy": 0.836364,
+    "best_val_loss": 0.96616,
+    "test_evaluations_performed": 1,
+    "val_history": [
+      {
+        "epoch": 1,
+        "train_loss": 2.335386,
+        "val_accuracy": 0.309091,
+        "val_macro_f1": 0.126349,
+        "val_loss": 2.229133
+      },
+      {
+        "epoch": 2,
+        "train_loss": 2.053931,
+        "val_accuracy": 0.4,
+        "val_macro_f1": 0.330252,
+        "val_loss": 1.954169
+      },
+      {
+        "epoch": 3,
+        "train_loss": 1.539665,
+        "val_accuracy": 0.654545,
+        "val_macro_f1": 0.475033,
+        "val_loss": 1.402858
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.93053,
+        "val_accuracy": 0.818182,
+        "val_macro_f1": 0.80771,
+        "val_loss": 0.873696
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.446227,
+        "val_accuracy": 0.818182,
+        "val_macro_f1": 0.794124,
+        "val_loss": 0.815065
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.205088,
+        "val_accuracy": 0.818182,
+        "val_macro_f1": 0.7975,
+        "val_loss": 0.797748
+      },
+      {
+        "epoch": 7,
+        "train_loss": 0.095038,
+        "val_accuracy": 0.8,
+        "val_macro_f1": 0.783417,
+        "val_loss": 0.897558
+      },
+      {
+        "epoch": 8,
+        "train_loss": 0.048143,
+        "val_accuracy": 0.8,
+        "val_macro_f1": 0.799221,
+        "val_loss": 0.941467
+      },
+      {
+        "epoch": 9,
+        "train_loss": 0.024179,
+        "val_accuracy": 0.818182,
+        "val_macro_f1": 0.812208,
+        "val_loss": 0.946116
+      },
+      {
+        "epoch": 10,
+        "train_loss": 0.014345,
+        "val_accuracy": 0.836364,
+        "val_macro_f1": 0.826638,
+        "val_loss": 0.96616
+      },
+      {
+        "epoch": 11,
+        "train_loss": 0.008662,
+        "val_accuracy": 0.836364,
+        "val_macro_f1": 0.826638,
+        "val_loss": 0.977834
+      },
+      {
+        "epoch": 12,
+        "train_loss": 0.006499,
+        "val_accuracy": 0.836364,
+        "val_macro_f1": 0.826638,
+        "val_loss": 0.97799
+      },
+      {
+        "epoch": 13,
+        "train_loss": 0.00531,
+        "val_accuracy": 0.836364,
+        "val_macro_f1": 0.826291,
+        "val_loss": 0.981998
+      },
+      {
+        "epoch": 14,
+        "train_loss": 0.004512,
+        "val_accuracy": 0.836364,
+        "val_macro_f1": 0.826291,
+        "val_loss": 0.986658
+      },
+      {
+        "epoch": 15,
+        "train_loss": 0.004001,
+        "val_accuracy": 0.836364,
+        "val_macro_f1": 0.826291,
+        "val_loss": 0.996297
+      }
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.8875,
+    "loss": 0.618756,
+    "balanced_accuracy": 0.881151,
+    "macro_accuracy": 0.881151,
+    "weighted_accuracy": 0.8875,
+    "macro_precision": 0.925505,
+    "macro_recall": 0.881151,
+    "macro_f1": 0.894476,
+    "weighted_precision": 0.905366,
+    "weighted_recall": 0.8875,
+    "weighted_f1": 0.889251,
+    "per_class_precision": [
+      1.0,
+      0.888889,
+      1.0,
+      1.0,
+      1.0,
+      0.75,
+      0.727273,
+      0.888889,
+      1.0,
+      1.0
+    ],
+    "per_class_recall": [
+      0.888889,
+      0.888889,
+      1.0,
+      0.875,
+      0.777778,
+      0.857143,
+      1.0,
+      1.0,
+      0.857143,
+      0.666667
+    ],
+    "per_class_f1": [
+      0.941176,
+      0.888889,
+      1.0,
+      0.933333,
+      0.875,
+      0.8,
+      0.842105,
+      0.941176,
+      0.923077,
+      0.8
+    ],
+    "confusion_matrix": [
+      [
+        8,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        7,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        7,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        0,
+        0,
+        12,
+        1,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        8,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        8,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        6,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        2
+      ]
+    ],
+    "pred_hist": [
+      8,
+      9,
+      5,
+      7,
+      7,
+      16,
+      11,
+      9,
+      6,
+      2
+    ],
+    "true_hist": [
+      9,
+      9,
+      5,
+      8,
+      9,
+      14,
+      8,
+      8,
+      7,
+      3
+    ],
+    "roc_auc_ovr": 0.976463,
+    "ece": 0.083782,
+    "brier_score": 0.180842
+  },
+  "timings": {
+    "train_time_sec": 5.3233,
+    "val_eval_time_sec": 0.5382,
+    "test_eval_time_sec": 0.0501,
+    "runtime_sec": 11.0255
+  }
+}

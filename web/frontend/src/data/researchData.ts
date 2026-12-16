@@ -592,16 +592,16 @@ export const CLIENT_CLASS_HISTOGRAMS = [
 ];
 
 export const REPRODUCIBILITY_AUDIT = {
-  totalUnitTests: 63,
-  passedTests: 63,
+  totalUnitTests: 135,
+  passedTests: 135,
   failedTests: 0,
   skippedTests: 0,
-  runtimeSeconds: 99.927,
+  runtimeSeconds: 308.87,
   pythonVersion: '3.14.0',
   torchVersion: '2.9.1+cpu',
   numpyVersion: '2.3.5',
   externalBenchmarksNotRun: [
-    'MNIST, USPS, SVHN, CIFAR-10, CIFAR-100, Office31, Office-Home (download gated; CPU-only compute)',
+    'FedFoA on real MNIST; multi-seed USPS, SVHN, CIFAR-10/100, Office31, Office-Home (cross-domain A_Inter NOT RUN)',
     'MMWHS_CT_MRI & 3D Brain MRI clinical segmentation (requires licensed download & GPU)',
   ],
 };
@@ -685,6 +685,6 @@ export const ARCHITECTURE_NODES = [
 export const TECH_STACK = [
   { category: 'Core ML & Scientific Computing', items: ['Python 3.14', 'PyTorch 2.9.1', 'TorchVision 0.17+', 'NumPy 2.3.5', 'SciPy 1.11+', 'scikit-learn 1.4+'] },
   { category: 'Visualization & Mathematics', items: ['Matplotlib 3.8+', 'Linear CKA Engine', 'QR / SVD Calibration', 'KaTeX Typography', 'SVG Scientific Plots'] },
-  { category: 'Backend & Provenance Registry', items: ['FastAPI 0.110+', 'Uvicorn 0.27+', 'Pydantic 2.6+', 'SQLite Registry', 'SHA Config Hashing'] },
+  { category: 'Archive & Reproducibility Tooling', items: ['PyTorch Research Engine', 'JSON Archive Publisher', 'Archive Manifest Builder', 'SHA-256 Integrity Checks', 'Reproducibility Bundles', 'Mathematical Validation', 'Scientific Visualization'] },
   { category: '3D WebGL & Frontend Architecture', items: ['React 18', 'TypeScript 5.7', 'Three.js & R3F', '@react-three/drei', 'Framer Motion', 'Tailwind CSS & Vite'] },
 ];

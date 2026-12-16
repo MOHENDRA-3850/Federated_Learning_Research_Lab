@@ -1,0 +1,10 @@
+{
+  "failures": [],
+  "warnings": [],
+  "method_notes": {
+    "FedAvg": "Homogeneous SimpleCNN baseline across 4 clients; per-client test diagnostics use pooled val split while held-out test evaluates global consensus model once.",
+    "FCCL": "Uses reduced-scale 4 mini-CNN heterogeneous clients on internal unlabeled MNIST proxy (max 5000 samples); cross-domain A_Inter undefined (K=1).",
+    "FCCL+": "Uses dual weak-to-strong proxy consistency variation with lightweight heterogeneous CNNs and internal unlabeled MNIST proxy.",
+    "FedHARM": "Explicit reduced_scale_full_shared_coverage_variant (3 rounds, 1 align epoch/round, constant Adam lr=0.001, shared subset N=5000 vs ECCV 2024 CIFAR-10 OneCycle)."
+  }
+}
